@@ -97,13 +97,13 @@
 .gp-var b{font-weight:500;font-size:15px}
 </style>
 <div class="gp">
-<style>.dr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}.dr-nav a{color:var(--text-secondary);text-decoration:none}.dr-nav a:hover{color:var(--text-primary)}.dr-tabs{display:inline-flex;padding:2px;gap:2px;border:0.5px solid var(--border);border-radius:8px}.dr-tabs a{padding:3px 10px;border-radius:6px}.dr-tabs a[aria-current]{background:var(--bg-accent);color:var(--text-accent);font-weight:500}</style><nav class="dr-nav" aria-label="Dry run navigation"><a href="./">← All dry runs</a><span class="dr-tabs" role="group" aria-label="Approach"><a href="gas-station-brute.html" aria-current="page">Brute Force</a><a href="gas-station-priority-queue.html">Better (Priority Queue)</a></span></nav>
+<style>.dr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}.dr-nav a{color:var(--text-secondary);text-decoration:none}.dr-nav a:hover{color:var(--text-primary)}.dr-tabs{display:inline-flex;padding:2px;gap:2px;border:0.5px solid var(--border);border-radius:8px}.dr-tabs a{padding:3px 10px;border-radius:6px}.dr-tabs a[aria-current]{background:var(--bg-accent);color:var(--text-accent);font-weight:500}.dr-controls{position:sticky;top:0;z-index:5;background:var(--surface-1);padding:8px 0;margin-top:-8px;box-shadow:0 1px 0 0 var(--border)}</style><nav class="dr-nav" aria-label="Dry run navigation"><a href="./">← All dry runs</a><span class="dr-tabs" role="group" aria-label="Approach"><a href="gas-station-brute.html" aria-current="page">Brute Force</a><a href="gas-station-priority-queue.html">Better (Priority Queue)</a></span></nav>
 <h2 class="sr-only">Interactive dry run of the brute force minimise max distance code for arr 1, 13, 17, 23 and k 5, with arrow pointers on active indexes.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<div class="dr-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="gp-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="gp-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="gp-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="gp-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<button id="gp-prev" title="Previous step (←)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="gp-next" title="Next step (→)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="gp-play" title="Play / pause (Space)"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
 <input type="range" id="gp-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
 <span id="gp-count" style="font-size:13px;color:var(--text-secondary);min-width:74px;text-align:right">Step 1</span>
 </div>
@@ -183,4 +183,5 @@ document.getElementById('gp-play').onclick=function(){if(timer){stop();return}
 if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
 timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
 render();
-</script></div></body></html>
+</script></div><script>document.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t.matches("input,textarea,select,[contenteditable]"))return;if(e.key===" "&&t.matches("button"))return;const id={ArrowRight:"gp-next",ArrowLeft:"gp-prev"," ":"gp-play"}[e.key];if(!id)return;e.preventDefault();document.getElementById(id).click();});</script>
+</body></html>
