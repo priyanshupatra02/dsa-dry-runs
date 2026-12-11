@@ -87,7 +87,7 @@
       }
       const buttons = el('div', { class: 'approaches' });
       p.approaches.forEach((a, i) => buttons.append(
-        el('a', { href: a.href }, el('b', {}, el('span', { class: 'step' }, String(i + 1)), a.label), el('small', {}, `${a.time} time`))
+        el('a', { href: a.href }, el('b', {}, el('span', { class: 'step' }, String(i + 1)), a.label), el('small', {}, `${a.time} time`), ...(a.input ? [el('small', {}, a.input)] : []))
       ));
       section.append(el('div', { class: 'problem' }, name, input, buttons));
     }

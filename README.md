@@ -16,7 +16,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n)<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n) |
+| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n)<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n)<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-binary-search.html), O(n log(range / ε)), on `arr = [1, 2, 3, 4, 5], k = 5` |
 | Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html) |
 | Median of two sorted arrays | `A = [1, 2, 4], B = [2, 6, 9]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
 

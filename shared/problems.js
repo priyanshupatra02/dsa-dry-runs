@@ -2,8 +2,9 @@
 // The home page cards and the approach tabs on each dry-run page are built from this list.
 // List approaches slowest first.
 //
-// Problem fields:   id (matches data-problem on the page), name, input, approaches
-// Approach fields:  href, label (home page), tab (short label for page tabs), time
+// Problem fields:   id (matches data-dry-run on the page), name, input, approaches
+// Approach fields:  href, label (home page), tab (short label for page tabs), time,
+//                   input (optional: only when this approach's page uses a different input)
 window.DRY_RUNS = [
   {
     topic: 'Binary search on arrays',
@@ -28,6 +29,7 @@ window.DRY_RUNS = [
         approaches: [
           { href: 'gas-station-brute.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(k·n)' },
           { href: 'gas-station-priority-queue.html', label: 'Better Approach (Priority Queue)', tab: 'Better (Priority Queue)', time: 'O(n log n + k log n)' },
+          { href: 'gas-station-binary-search.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(range / ε))', input: 'arr = [1, 2, 3, 4, 5], k = 5' },
         ],
       },
       {
