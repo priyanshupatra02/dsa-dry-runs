@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSA Dry Runs</title>
 <style>
-  :root { color-scheme: light dark; --fg: #1f1f1f; --muted: #6b6b6b; --bg: #fafaf8; --card: #ffffff; --line: #e4e4e0; --accent: #c2410c; }
+  :root { color-scheme: light dark; --fg: #1f1f1f; --muted: #6b6b6b; --bg: #fafaf8; --card: #ffffff; --soft: #f3f3ef; --line: #e4e4e0; --accent: #c2410c; }
   @media (prefers-color-scheme: dark) {
-    :root { --fg: #ececec; --muted: #9a9a9a; --bg: #161616; --card: #1f1f1f; --line: #2e2e2e; --accent: #fb923c; }
+    :root { --fg: #ececec; --muted: #9a9a9a; --bg: #161616; --card: #1f1f1f; --soft: #262626; --line: #2e2e2e; --accent: #fb923c; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -16,9 +16,23 @@
   h1 { font-size: 1.75rem; margin: 0 0 4px; }
   .sub { color: var(--muted); margin: 0 0 24px; }
   h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 10px; }
-  a { display: block; padding: 14px 16px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); text-decoration: none; font-weight: 600; }
-  a:hover, a:focus-visible, a.first { border-color: var(--accent); outline: none; }
-  a span { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
+  a { color: inherit; text-decoration: none; }
+  a:focus-visible, a.first { outline: none; border-color: var(--accent) !important; }
+
+  /* One card per problem */
+  .problem { display: block; padding: 14px 16px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  a.problem:hover { border-color: var(--accent); }
+  .problem .name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; }
+  .problem .input { display: block; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
+  .count { flex: none; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+
+  /* Approach buttons inside a multi-approach card */
+  .approaches { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+  .approaches a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--soft); border: 1px solid transparent; border-radius: 8px; }
+  .approaches a:hover { border-color: var(--accent); }
+  .approaches b { font-weight: 600; font-size: 0.9375rem; }
+  .approaches small { font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+  .step { color: var(--accent); font-weight: 600; margin-right: 6px; }
 
   .search { position: sticky; top: 0; z-index: 1; padding: 12px 0; margin: 0 0 -8px; background: var(--bg); }
   .search label { position: relative; display: block; }
@@ -39,21 +53,42 @@
   <div class="search" role="search">
     <label>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search problems, topics, inputs" autocomplete="off" spellcheck="false" aria-label="Search dry runs" aria-keyshortcuts="Meta+K Control+K">
+      <input id="q" type="search" placeholder="Search problems, approaches, inputs" autocomplete="off" spellcheck="false" aria-label="Search dry runs" aria-keyshortcuts="Meta+K Control+K">
       <kbd id="kbd">⌘K</kbd>
     </label>
   </div>
 
+  <!--
+    Single approach: the whole card is the link.
+      <a class="problem" href="page.html"><span class="name">Problem</span><span class="input">input</span></a>
+    Several approaches: a card with one button per approach, slowest first.
+      <div class="problem">
+        <span class="name">Problem <span class="count">2 approaches</span></span>
+        <span class="input">input</span>
+        <div class="approaches">
+          <a href="a.html"><b><span class="step">1</span>Brute force</b><small>O(...)</small></a>
+          ...
+        </div>
+      </div>
+  -->
+
   <section>
     <h2>Binary search on arrays</h2>
-    <a href="find-peak-element.html">Find peak element<span>arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]</span></a>
+    <a class="problem" href="find-peak-element.html"><span class="name">Find peak element</span><span class="input">arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]</span></a>
   </section>
 
   <section>
     <h2>Binary search on answers</h2>
-    <a href="gas-station-brute.html">Minimise max distance to gas station (brute force)<span>arr = [1, 13, 17, 23], k = 5</span></a>
-    <a href="aggressive-cows.html">Aggressive cows<span>stalls = [0, 3, 4, 7, 9, 10], cows = 4</span></a>
-    <a href="median-two-sorted-arrays.html">Median of two sorted arrays<span>A = [1, 2, 4], B = [2, 6, 9]</span></a>
+    <div class="problem">
+      <span class="name">Minimise max distance to gas station <span class="count">2 approaches</span></span>
+      <span class="input">arr = [1, 13, 17, 23], k = 5</span>
+      <div class="approaches">
+        <a href="gas-station-brute.html"><b><span class="step">1</span>Brute force</b><small>O(k·n) time</small></a>
+        <a href="gas-station-priority-queue.html"><b><span class="step">2</span>Priority queue</b><small>O(n log n + k log n) time</small></a>
+      </div>
+    </div>
+    <a class="problem" href="aggressive-cows.html"><span class="name">Aggressive cows</span><span class="input">stalls = [0, 3, 4, 7, 9, 10], cows = 4</span></a>
+    <a class="problem" href="median-two-sorted-arrays.html"><span class="name">Median of two sorted arrays</span><span class="input">A = [1, 2, 4], B = [2, 6, 9]</span></a>
   </section>
 
   <p class="empty" id="empty" hidden>No dry runs match your search.</p>
@@ -67,34 +102,41 @@
   if (!isMac) document.getElementById('kbd').textContent = 'Ctrl K';
 
   const norm = s => s.toLowerCase().replace(/\s+/g, ' ');
-  const visibleLinks = () => [...document.querySelectorAll('main section a:not([hidden])')];
+  // Every clickable link currently on screen, in page order.
+  const visibleLinks = () => [...document.querySelectorAll('main section a')].filter(a => a.offsetParent !== null);
 
   function filter() {
     const terms = norm(q.value).trim().split(' ').filter(Boolean);
-    let shown = 0;
+    const matches = s => terms.every(t => s.includes(t));
+    let shown = 0, first = null;
+    for (const a of document.querySelectorAll('a.first')) a.classList.remove('first');
     for (const sec of sections) {
       const topic = norm(sec.querySelector('h2').textContent);
       let any = false;
-      for (const a of sec.querySelectorAll('a')) {
-        const hay = topic + ' ' + norm(a.textContent);
-        const hit = terms.every(t => hay.includes(t));
-        a.hidden = !hit;
-        a.classList.remove('first');
-        if (hit) { any = true; shown++; }
+      for (const card of sec.querySelectorAll('.problem')) {
+        const hit = matches(topic + ' ' + norm(card.textContent));
+        card.hidden = !hit;
+        if (!hit) continue;
+        any = true; shown++;
+        if (!first) {
+          // Prefer the approach the query names (e.g. "priority"), else the first link in the card.
+          const links = card.matches('a') ? [card] : [...card.querySelectorAll('a')];
+          first = links.find(a => terms.some(t => norm(a.textContent).includes(t))) || links[0];
+        }
       }
       sec.hidden = !any;
     }
     empty.hidden = shown > 0;
-    const first = visibleLinks()[0];
     if (terms.length && first) first.classList.add('first');
+    return first;
   }
 
   q.addEventListener('input', filter);
 
   q.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
-      const first = visibleLinks()[0];
-      if (first) location.href = first.href;
+      const target = filter();
+      if (target) location.href = target.href;
     } else if (e.key === 'Escape') {
       q.value = '';
       filter();
@@ -120,8 +162,8 @@
     const links = visibleLinks();
     const i = links.indexOf(document.activeElement);
     if (i === -1) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); links[i + 1]?.focus(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); (links[i - 1] || q).focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); links[i + 1]?.focus(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); (links[i - 1] || q).focus(); }
     else if (e.key === 'Escape') { q.focus(); }
   });
 
