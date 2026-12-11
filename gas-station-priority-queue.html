@@ -82,28 +82,27 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }</style><style>body { padding: 16px; background: var(--surface-1); }
-#vis-container { overflow: visible; }</style></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+#vis-container { overflow: visible; }</style><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
   </svg><div id="vis-container"><style>
-.pq{padding:1rem 0;font-size:14px;max-width:550px;margin:0 auto}
+.pq{padding:1rem 0;font-size:14px}
 .pq-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
 .pq-code div.on{background:var(--bg-accent);color:var(--text-accent)}
 .pq-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
 .pq-var span{display:block;font-size:11px;color:var(--text-secondary)}
 .pq-var b{font-weight:500;font-size:14px}
 </style>
-<div class="pq">
-<style>.dr-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px}.dr-nav a{color:var(--text-secondary);text-decoration:none}.dr-nav a:hover{color:var(--text-primary)}.dr-tabs{display:inline-flex;padding:2px;gap:2px;border:0.5px solid var(--border);border-radius:8px}.dr-tabs a{padding:3px 10px;border-radius:6px}.dr-tabs a[aria-current]{background:var(--bg-accent);color:var(--text-accent);font-weight:500}.dr-controls{position:sticky;top:0;z-index:5;background:var(--surface-1);padding:8px 0;margin-top:-8px;box-shadow:0 1px 0 0 var(--border)}</style><nav class="dr-nav" aria-label="Dry run navigation"><a href="./">← All dry runs</a><span class="dr-tabs" role="group" aria-label="Approach"><a href="gas-station-brute.html">Brute Force</a><a href="gas-station-priority-queue.html" aria-current="page">Better (Priority Queue)</a></span></nav>
+<div class="pq" data-dry-run="gas-station" data-prefix="pq">
 <h2 class="sr-only">Single-line-per-step dry run of the priority queue approach for minimise max distance to gas station on 1, 13, 17, 23 with k 5.</h2>
-<div class="dr-controls" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="pq-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="pq-prev" title="Previous step (←)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="pq-next" title="Next step (→)">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="pq-play" title="Play / pause (Space)"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<button id="pq-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="pq-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="pq-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
 <input type="range" id="pq-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
 <span id="pq-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
@@ -186,5 +185,6 @@ document.getElementById('pq-play').onclick=function(){if(timer){stop();return}
 if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
 timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1300)};
 render();
-</script></div><script>document.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;if(t.matches("input,textarea,select,[contenteditable]"))return;if(e.key===" "&&t.matches("button"))return;const id={ArrowRight:"pq-next",ArrowLeft:"pq-prev"," ":"pq-play"}[e.key];if(!id)return;e.preventDefault();document.getElementById(id).click();});</script>
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
 </body></html>

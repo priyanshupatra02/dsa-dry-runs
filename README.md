@@ -33,25 +33,39 @@ On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</
 ## Project structure
 
 ```
-index.html                     Home page: list of dry runs with search
-<problem-name>.html            One self-contained page per dry run
+index.html                     Home page: cards built from shared/problems.js, with search
+<problem-name>.html            One dry-run page per approach
+shared/problems.js             Single list of problems, inputs and approaches
+shared/dry-run.css             Shared page styles: width cap, top bar, sticky controls
+shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
 
-There's no build step and there are no dependencies. Every page is a single static HTML file, and GitHub Pages serves `main` from the repository root.
+There's no build step and there are no dependencies. GitHub Pages serves `main` from the repository root.
+
+Each dry-run page keeps its own visualisation and step logic. Everything around it lives once in `shared/`. A page opts in by marking its root element and including the shared files:
+
+```html
+<div class="gp" data-dry-run="gas-station" data-prefix="gp">   <!-- problem id, control id prefix -->
+...
+<link rel="stylesheet" href="shared/dry-run.css">               <!-- in <head> -->
+<script src="shared/problems.js"></script>                      <!-- before </body> -->
+<script src="shared/dry-run.js"></script>
+```
+
+`shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, onNext, onPrev, onPlay })` with its own callbacks instead.
 
 ## Adding a dry run
 
 1. Save the page in the repository root with a lowercase, hyphenated name, for example `koko-eating-bananas.html`.
-2. Cap the content width so diagrams don't stretch on wide screens. Each page has a root class rule near the top of the file, such as `.ac{padding:1rem 0;font-size:14px}`. Add `max-width:550px;margin:0 auto` to it.
-3. Add the page to `index.html` inside the matching `<section>`. A problem with one approach is a single link card:
-   ```html
-   <a class="problem" href="koko-eating-bananas.html"><span class="name">Koko eating bananas</span><span class="input">piles = [3, 6, 7, 11], h = 8</span></a>
-   ```
-   A problem with several approaches is one card with a button per approach, slowest first. Copy the gas station card in `index.html` and set the `N approaches` count. If no section fits the topic, add a new `<section>` with an `<h2>`. Search picks up new cards automatically.
-4. Add a back link at the top of the new page, just inside its root `<div>`: copy the `<nav class="dr-nav">` line and the `<style>` before it from an existing page. For a problem with several approaches, add the same approach tabs to every one of its pages, and mark the current page with `aria-current="page"`.
-5. Add a row to the matching table in this README.
-6. Commit and push. The site updates within about a minute.
+2. Mark the page's root `<div>` with `data-dry-run="<problem id>"` and `data-prefix="<control id prefix>"`, and add the three include lines shown above.
+3. Add the page to `shared/problems.js`:
+   - **New problem:** add an entry under the matching topic, or add a new topic, with `id`, `name`, `input` and one approach.
+   - **New approach to an existing problem:** add one entry to that problem's `approaches`, in order from slowest to fastest.
+
+   The home page card, the approach count, the numbering and the tabs on every page of that problem all update from this one change.
+4. Add a row to the matching table in this README.
+5. Commit and push. The site updates within about a minute.
 
 ## Running locally
 

@@ -58,41 +58,43 @@
     </label>
   </div>
 
-  <!--
-    Single approach: the whole card is the link.
-      <a class="problem" href="page.html"><span class="name">Problem</span><span class="input">input</span></a>
-    Several approaches: a card with one button per approach, slowest first.
-      <div class="problem">
-        <span class="name">Problem <span class="count">2 approaches</span></span>
-        <span class="input">input</span>
-        <div class="approaches">
-          <a href="a.html"><b><span class="step">1</span>Brute Force Approach</b><small>O(...)</small></a>
-          ...
-        </div>
-      </div>
-  -->
-
-  <section>
-    <h2>Binary search on arrays</h2>
-    <a class="problem" href="find-peak-element.html"><span class="name">Find peak element</span><span class="input">arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]</span></a>
-  </section>
-
-  <section>
-    <h2>Binary search on answers</h2>
-    <div class="problem">
-      <span class="name">Minimise max distance to gas station <span class="count">2 approaches</span></span>
-      <span class="input">arr = [1, 13, 17, 23], k = 5</span>
-      <div class="approaches">
-        <a href="gas-station-brute.html"><b><span class="step">1</span>Brute Force Approach</b><small>O(k·n) time</small></a>
-        <a href="gas-station-priority-queue.html"><b><span class="step">2</span>Better Approach (Priority Queue)</b><small>O(n log n + k log n) time</small></a>
-      </div>
-    </div>
-    <a class="problem" href="aggressive-cows.html"><span class="name">Aggressive cows</span><span class="input">stalls = [0, 3, 4, 7, 9, 10], cows = 4</span></a>
-    <a class="problem" href="median-two-sorted-arrays.html"><span class="name">Median of two sorted arrays</span><span class="input">A = [1, 2, 4], B = [2, 6, 9]</span></a>
-  </section>
+  <div id="list"></div>
 
   <p class="empty" id="empty" hidden>No dry runs match your search.</p>
 </main>
+<script src="shared/problems.js"></script>
+<script>
+// Build the home page from shared/problems.js.
+(() => {
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    n.append(...kids);
+    return n;
+  };
+  const list = document.getElementById('list');
+  for (const { topic, problems } of window.DRY_RUNS) {
+    const section = el('section', {}, el('h2', {}, topic));
+    for (const p of problems) {
+      const many = p.approaches.length > 1;
+      const name = el('span', { class: 'name' }, p.name);
+      if (many) name.append(el('span', { class: 'count' }, `${p.approaches.length} approaches`));
+      const input = el('span', { class: 'input' }, p.input);
+      if (!many) {
+        // One approach: the whole card is the link.
+        section.append(el('a', { class: 'problem', href: p.approaches[0].href }, name, input));
+        continue;
+      }
+      const buttons = el('div', { class: 'approaches' });
+      p.approaches.forEach((a, i) => buttons.append(
+        el('a', { href: a.href }, el('b', {}, el('span', { class: 'step' }, String(i + 1)), a.label), el('small', {}, `${a.time} time`))
+      ));
+      section.append(el('div', { class: 'problem' }, name, input, buttons));
+    }
+    list.append(section);
+  }
+})();
+</script>
 <script>
 (() => {
   const q = document.getElementById('q');
