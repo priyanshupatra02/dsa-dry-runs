@@ -11,5 +11,14 @@
 .dr-tabs a { padding: 3px 10px; border-radius: 6px; }
 .dr-tabs a[aria-current] { background: var(--bg-accent); color: var(--text-accent); font-weight: 500; }
 
-/* Controls stay on screen while you scroll through long code. */
-.dr-controls { position: sticky; top: 0; z-index: 5; background: var(--surface-1); padding: 8px 0; margin-top: -8px; box-shadow: 0 1px 0 0 var(--border); }
+/* Step controls live in a bar fixed to the bottom of the screen, so they stay in reach while
+   you scroll through long code. Inner content lines up with the 550px page column.
+   !important beats the margin in the page's inline style. dry-run.js pads the page by the
+   bar's height so the bar never covers the end of the page. */
+.dr-controls {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  margin: 0 !important;
+  padding: 10px max(16px, calc((100vw - 550px) / 2)) calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface-1);
+  box-shadow: 0 -1px 0 0 var(--border), 0 -8px 24px -12px rgba(0, 0, 0, 0.25);
+}

@@ -24,7 +24,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 - **Next / Prev** step through the code one line at a time.
 - **Play** runs the steps automatically. The slider jumps to any step.
-- The controls bar stays pinned to the top of the screen while you scroll, so you can step through long code without scrolling back up. Keyboard: <kbd>→</kbd> next, <kbd>←</kbd> previous, <kbd>Space</kbd> play or pause.
+- The controls bar is fixed to the bottom of the screen, so you can step through long code without scrolling back up. Keyboard: <kbd>→</kbd> next, <kbd>←</kbd> previous, <kbd>Space</kbd> play or pause.
 - The highlighted line in the code panel is the line being executed, and the variable cards show current values.
 - **← All dry runs** at the top of each page goes back to the home page. When a problem has more than one approach, tabs next to it switch between them.
 
@@ -36,7 +36,7 @@ On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</
 index.html                     Home page: cards built from shared/problems.js, with search
 <problem-name>.html            One dry-run page per approach
 shared/problems.js             Single list of problems, inputs and approaches
-shared/dry-run.css             Shared page styles: width cap, top bar, sticky controls
+shared/dry-run.css             Shared page styles: width cap, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```

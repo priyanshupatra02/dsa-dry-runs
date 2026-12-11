@@ -55,7 +55,13 @@
 
   function mount({ root, problem, controls, onNext, onPrev, onPlay }) {
     root.prepend(buildNav(typeof problem === 'string' ? findProblem(problem) : problem));
-    if (controls) controls.classList.add('dr-controls');
+    if (controls) {
+      controls.classList.add('dr-controls');
+      // Leave room at the end of the page for the fixed bottom bar, whose height changes when it wraps.
+      const pad = () => { document.body.style.paddingBottom = `${controls.offsetHeight + 16}px`; };
+      pad();
+      new ResizeObserver(pad).observe(controls);
+    }
     bindKeys({ onNext, onPrev, onPlay });
   }
 
