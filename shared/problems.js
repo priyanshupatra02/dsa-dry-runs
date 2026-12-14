@@ -37,7 +37,7 @@ window.DRY_RUNS = [
         name: 'Aggressive cows',
         input: 'stalls = [0, 3, 4, 7, 9, 10], cows = 4',
         approaches: [
-          { href: 'aggressive-cows-brute-force.html', label: 'Brute Force Approach (Linear Search)', tab: 'Brute Force', time: 'O(n log n + n·(max - min))', input: 'stalls = [0, 3, 4, 7, 10, 9], cows = 4' },
+          { href: 'aggressive-cows-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n log n + n·(max - min))', input: 'stalls = [0, 3, 4, 7, 10, 9], cows = 4' },
           { href: 'aggressive-cows.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n + n log(max - min))' },
         ],
       },
