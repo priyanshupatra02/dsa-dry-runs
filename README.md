@@ -10,7 +10,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html) |
+| Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
 
 ### Binary search on answers
 

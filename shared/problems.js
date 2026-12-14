@@ -14,7 +14,8 @@ window.DRY_RUNS = [
         name: 'Find peak element',
         input: 'arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]',
         approaches: [
-          { href: 'find-peak-element.html', label: 'Binary search', tab: 'Binary search', time: 'O(log n)' },
+          { href: 'find-peak-element-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n)' },
+          { href: 'find-peak-element.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
         ],
       },
     ],
