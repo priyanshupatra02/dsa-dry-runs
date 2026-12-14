@@ -91,6 +91,7 @@
   </svg><div id="vis-container"><style>
 .md{padding:1rem 0;font-size:14px}
 .md-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.md-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
 .md-code div.on{background:var(--bg-accent);color:var(--text-accent)}
 .md-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
 .md-var span{display:block;font-size:11px;color:var(--text-secondary)}
@@ -115,7 +116,7 @@
 </div>
 <script>
 const A=[1,2,4],B=[2,6,9];
-const code=["double median(vector<int>& arr1, vector<int>& arr2) {","  int n1 = arr1.size(), n2 = arr2.size();","  if (n1 > n2) return median(arr2, arr1);","  int n = n1 + n2;","  int left = (n1 + n2 + 1) / 2;","  int low = 0, high = n1;","  while (low <= high) {","    int mid1 = (low + high) >> 1;","    int mid2 = left - mid1;","    int l1 = (mid1 > 0) ? arr1[mid1 - 1] : INT_MIN;","    int r1 = (mid1 < n1) ? arr1[mid1] : INT_MAX;","    int l2 = (mid2 > 0) ? arr2[mid2 - 1] : INT_MIN;","    int r2 = (mid2 < n2) ? arr2[mid2] : INT_MAX;","    if (l1 <= r2 && l2 <= r1) {","      if (n % 2 == 1) return max(l1, l2);","      else return (max(l1, l2) + min(r1, r2)) / 2.0;","    } else if (l1 > r2) {","      high = mid1 - 1;","    } else {","      low = mid1 + 1;","    }","  }","  return 0;","}"];
+const code=["// Median of two sorted arrays via a binary search on the cut in arr1", "double median(vector<int>& arr1, vector<int>& arr2) {", "  int n1 = arr1.size(), n2 = arr2.size();", "  // Binary search the smaller array: O(log min(n1, n2))", "  if (n1 > n2) return median(arr2, arr1);", "  int n = n1 + n2;", "  // Size of the left half. +1 puts the extra element on the left when n is odd", "  int left = (n1 + n2 + 1) / 2;", "  // arr1 can give anywhere from 0 to n1 elements to the left half", "  int low = 0, high = n1;", "  while (low <= high) {", "    // Try a cut: mid1 elements from arr1, the rest (mid2) from arr2", "    int mid1 = (low + high) >> 1;", "    int mid2 = left - mid1;", "    // Elements on each side of both cuts. INT_MIN / INT_MAX fill an empty side", "    int l1 = (mid1 > 0) ? arr1[mid1 - 1] : INT_MIN;", "    int r1 = (mid1 < n1) ? arr1[mid1] : INT_MAX;", "    int l2 = (mid2 > 0) ? arr2[mid2 - 1] : INT_MIN;", "    int r2 = (mid2 < n2) ? arr2[mid2] : INT_MAX;", "    // Valid split: every left element <= every right element", "    if (l1 <= r2 && l2 <= r1) {", "      // Odd total: the median is the biggest element on the left", "      if (n % 2 == 1) return max(l1, l2);", "      // Even total: average the two middle elements", "      else return (max(l1, l2) + min(r1, r2)) / 2.0;", "    } else if (l1 > r2) {", "      // l1 > r2: arr1 gave too many to the left, so move its cut left", "      high = mid1 - 1;", "    } else {", "      // l2 > r1: arr1 gave too few to the left, so move its cut right", "      low = mid1 + 1;", "    }", "  }", "  // Not reached when both arrays are sorted", "  return 0;", "}"];
 const f=v=>v===undefined?'–':v===-Infinity?'INT_MIN':v===Infinity?'INT_MAX':String(v);
 const S=[];const st={};const P=(line,msg,x)=>S.push(Object.assign({},st,{line,msg},x||{}));
 const n1=3,n2=3;st.n1=3;st.n2=3;P(1,"n1 = 3, n2 = 3.");
@@ -145,7 +146,8 @@ const g=st.l1>st.r2;
 P(16,`else if l1 > r2 → ${f(st.l1)} > ${f(st.r2)} is ${g}.`,{chk16:g});
 if(g){st.high=st.mid1-1;P(17,`arr1 gave too many elements to the left. Move its cut left: high = mid1 - 1 = ${st.high}.`)}
 else{st.low=st.mid1+1;P(19,`So l2 (${f(st.l2)}) > r1 (${f(st.r1)}): arr1 gave too few elements. Move its cut right: low = mid1 + 1 = ${st.low}.`)}}
-const codeEl=document.getElementById('md-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});
+// Comment lines are shown but not counted: step line numbers index the real code lines only.
+const codeEl=document.getElementById('md-code'),lineEls=[];code.forEach(t=>{const d=document.createElement('div');d.textContent=t;if(t.trim().startsWith('//'))d.className='cm';else lineEls.push(d);codeEl.appendChild(d)});
 const sl=document.getElementById('md-slider');sl.max=S.length-1;
 const X=j=>200+j*80,CX=j=>X(j)+35,CUT=c=>200+c*80-5;
 function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
@@ -188,7 +190,7 @@ else h+=`<text x="120" y="320" style="fill:var(--text-secondary);font-size:12px"
 document.getElementById('md-svg').innerHTML=h}
 let cur=0,timer=null;
 function render(){const s=S[cur];const m=document.getElementById('md-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));
+lineEls.forEach((d,i)=>d.classList.toggle('on',i===s.line));
 const v=[["n1",s.n1],["n2",s.n2],["n",s.n],["left",s.left],["low",s.low],["high",s.high],["mid1",s.mid1],["mid2",s.mid2],["l1",s.l1],["r1",s.r1],["l2",s.l2],["r2",s.r2]];
 document.getElementById('md-vars').innerHTML=v.map(([k,x])=>`<div class="md-var"><span>${k}</span><b>${f(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="md-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res.toFixed(1)}</b></div>`:'');
 draw(s);sl.value=cur;document.getElementById('md-count').textContent=`Step ${cur+1} / ${S.length}`}
