@@ -82,7 +82,7 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
 }</style><style>body { padding: 16px; background: var(--surface-1); }
-#vis-container { overflow: visible; }</style><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+#vis-container { overflow: visible; }</style><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/cow-stalls.css"><script src="shared/cow-stalls.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -110,7 +110,8 @@
 <span id="ac-count" style="font-size:13px;color:var(--text-secondary);min-width:74px;text-align:right">Step 1</span>
 </div>
 <div id="ac-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="ac-svg" viewBox="0 0 680 405" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="ac-svg" viewBox="0 0 680 112" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="cs" id="ac-cows"></div>
 <div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start">
 <div class="ac-code" id="ac-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
 <div>
@@ -146,10 +147,9 @@ else{low=mid+1;P({lines:[20,21],cows:[...cows],res,msg:`Gap ${mid} fits 4 cows. 
 P({lines:[24],done:true,msg:`return high = ${high}. high always ends on the last gap that worked, so the answer is ${high}. Cows at 0, 3, 7, 10.`,cows:[0,1,3,5]});
 const codeEl=document.getElementById('ac-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});
 const sl=document.getElementById('ac-slider');sl.max=S.length-1;
-const AX=v=>144+(v-1)*52,NX=j=>152+j*86,LX=v=>140+v*48;
+const AX=v=>144+(v-1)*52;
 const C={low:'var(--text-accent)',high:'#7F77DD',mid:'#BA7517',i:'var(--text-accent)',last:'var(--text-success)'};
 function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function up(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl-15}" x2="${x}" y2="${yt+8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt+9} ${x+6},${yt+9} ${x},${yt}" style="fill:${c}"/>`}
 function cell(cx,y,w,h,v,f,st){return `<rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${cx}" y="${y+h/2+6}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
 function draw(s){let h='';
 h+=`<text x="10" y="70" style="fill:var(--text-secondary);font-size:13px">gap to test</text>`;
@@ -161,25 +161,12 @@ const g={};[['low',s.low],['mid',s.mid],['high',s.high]].forEach(([k,v])=>{if(v!
 Object.keys(g).forEach(v=>{const ks=g[v];h+=down(AX(+v),16,44,ks.join(', '),ks.length>1?'var(--text-primary)':C[ks[0]])});
 [['low','var(--text-accent)'],['high','#7F77DD']].forEach(([k,c])=>{const v=s[k];if(v!==undefined&&(v<1||v>10))h+=`<text x="${v<1?118:660}" y="70" text-anchor="middle" style="fill:${c};font-size:12px;font-weight:500">${k}=${v}</text>`});
 h+=`<rect x="120" y="96" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="135" y="105" style="fill:var(--text-secondary);font-size:11px">proven to fit</text><rect x="225" y="96" width="10" height="10" rx="2" style="fill:var(--bg-danger);stroke:var(--border-danger)"/><text x="240" y="105" style="fill:var(--text-secondary);font-size:11px">proven too big</text><rect x="340" y="96" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong)"/><text x="355" y="105" style="fill:var(--text-secondary);font-size:11px">still in range</text>`;
-h+=`<line x1="10" y1="124" x2="670" y2="124" style="stroke:var(--border);stroke-width:1"/>`;
-h+=`<text x="10" y="196" style="fill:var(--text-secondary);font-size:13px">nums</text>`;
-const cows=s.cows||[];
-nums.forEach((v,j)=>{const isCow=cows.includes(j),isI=s.i===j;let f='var(--surface-2)',st='var(--border-strong)';
-if(isCow){f='var(--bg-success)';st='var(--border-success)'}else if(isI){f='var(--bg-accent)';st='var(--border-accent)'}
-h+=cell(NX(j),168,64,46,v,f,st);h+=`<text x="${NX(j)}" y="228" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`;
-if(isCow)h+=`<text x="${NX(j)}" y="244" text-anchor="middle" style="fill:var(--text-success);font-size:11px;font-weight:500">cow ${cows.indexOf(j)+1}</text>`});
-if(s.i!==undefined&&s.chk)h+=down(NX(s.i),140,168,'i',C.i);
-if(s.chk&&s.li!==undefined)h+=up(NX(s.li),292,250,'last_cow_placed',C.last);
-if(!s.chk&&!s.cows)h+=`<text x="152" y="150" style="fill:var(--text-secondary);font-size:12px">canCowsPlaced isn't running yet</text>`;
-if(s.cmp){const c=s.cmp;h+=`<text x="120" y="318" style="fill:var(--text-primary);font-size:13px">${c.a} - ${c.b} = ${c.d}  ${c.ok?'≥':'<'}  ${s.mid}  →  ${c.ok?'place cow':'skip stall'}</text>`}
-else if(s.res!==undefined&&s.chk)h+=`<text x="120" y="318" style="fill:${s.res?'var(--text-success)':'var(--text-danger)'};font-size:13px;font-weight:500">cowsCount = ${s.cnt} ${s.res?'≥':'<'} 4  →  return ${s.res}</text>`;
-h+=`<line x1="10" y1="332" x2="670" y2="332" style="stroke:var(--border);stroke-width:1"/>`;
-h+=`<text x="10" y="375" style="fill:var(--text-secondary);font-size:13px">to scale</text><line x1="${LX(0)}" y1="370" x2="${LX(10)}" y2="370" style="stroke:var(--border-strong);stroke-width:2"/>`;
-nums.forEach(v=>{h+=`<line x1="${LX(v)}" y1="364" x2="${LX(v)}" y2="376" style="stroke:var(--text-secondary);stroke-width:1.5"/><text x="${LX(v)}" y="394" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">${v}</text>`});
-const cp=cows.map(j=>nums[j]);
-for(let q=1;q<cp.length;q++){const a=LX(cp[q-1]),b=LX(cp[q]),d=cp[q]-cp[q-1];h+=`<text x="${(a+b)/2}" y="354" text-anchor="middle" style="fill:${s.mid!==undefined&&d<s.mid&&!s.done?'var(--text-danger)':'var(--text-primary)'};font-size:12px">${d}</text>`}
-cp.forEach(v=>{h+=`<circle cx="${LX(v)}" cy="370" r="7" style="fill:var(--text-success)"/>`});
-document.getElementById('ac-svg').innerHTML=h}
+document.getElementById('ac-svg').innerHTML=h;
+const cows=s.cows||[],upto=!s.chk?-1:s.i!==undefined?s.i:s.res!==undefined?nums.length-1:0;
+const skip=nums.map((_,j)=>j).filter(j=>j>0&&j<=upto&&!cows.includes(j));
+const cap=s.done?`Answer ${s.high}: cows at ${cows.map(j=>nums[j]).join(', ')}.`:!s.chk&&!s.cows?"canCowsPlaced isn't running yet.":s.chk&&s.i===undefined&&s.res===undefined?`First cow 🐄 always goes on nums[0] = ${nums[0]}.`:s.chk&&s.res!==undefined?`cowsCount = ${s.cnt} ${s.res?'≥':'<'} ${K} → return ${s.res}.`:'';
+CowStalls.render(document.getElementById('ac-cows'),{title:`With sort: [${nums.join(', ')}]`,nums,cows,skip,cur:s.chk?s.i:undefined,count:s.chk?s.cnt:undefined,k:K,
+ cmp:s.cmp?{from:s.cmp.b,to:s.cmp.a,gap:s.mid,ok:s.cmp.ok}:null,caption:cap})}
 const fmt=v=>v===undefined?'–':String(v);
 let cur=0,timer=null;
 function render(){const s=S[cur];const m=document.getElementById('ac-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';

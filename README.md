@@ -38,6 +38,7 @@ index.html                     Home page: cards built from shared/problems.js, w
 shared/problems.js             Single list of problems, inputs and approaches
 shared/dry-run.css             Shared page styles: width cap, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts
+shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
 
