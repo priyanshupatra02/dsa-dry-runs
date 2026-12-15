@@ -43,6 +43,14 @@ window.DRY_RUNS = [
         ],
       },
       {
+        id: 'book-allocation',
+        name: 'Book allocation problem',
+        input: 'nums = [25, 46, 28, 49, 24], m = 4',
+        approaches: [
+          { href: 'book-allocation.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum - max))' },
+        ],
+      },
+      {
         id: 'median-two-sorted-arrays',
         name: 'Median of two sorted arrays',
         input: 'odd: A = [2, 4], B = [1, 3, 4]; even: A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]',
