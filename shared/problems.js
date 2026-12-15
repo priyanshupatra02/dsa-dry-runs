@@ -50,6 +50,14 @@ window.DRY_RUNS = [
           { href: 'median-two-sorted-arrays.html', label: 'Binary search', tab: 'Binary search', time: 'O(log min(n1, n2))' },
         ],
       },
+      {
+        id: 'kth-element-two-sorted-arrays',
+        name: 'Kth element of two sorted arrays',
+        input: 'a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5; a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7',
+        approaches: [
+          { href: 'kth-element-two-sorted-arrays.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log min(k, n1))' },
+        ],
+      },
     ],
   },
 ];
