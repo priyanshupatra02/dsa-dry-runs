@@ -45,7 +45,7 @@ window.DRY_RUNS = [
       {
         id: 'median-two-sorted-arrays',
         name: 'Median of two sorted arrays',
-        input: 'A = [1, 2, 4], B = [2, 6, 9]',
+        input: 'odd: A = [2, 4], B = [1, 3, 4]; even: A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]',
         approaches: [
           { href: 'median-two-sorted-arrays.html', label: 'Binary search', tab: 'Binary search', time: 'O(log min(n1, n2))' },
         ],
