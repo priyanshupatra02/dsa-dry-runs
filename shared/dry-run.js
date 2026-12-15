@@ -4,7 +4,7 @@
 //   <div class="gp" data-dry-run="gas-station" data-prefix="gp">
 // data-dry-run is the problem id from problems.js. data-prefix is the prefix of the page's
 // control ids (gp-prev, gp-next, gp-play). Pages that need custom behaviour can call
-// DryRun.mount({ root, problem, controls, onNext, onPrev, onPlay }) themselves instead.
+// DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay }) themselves instead.
 (() => {
   const findProblem = id => {
     for (const section of window.DRY_RUNS || []) {
@@ -53,7 +53,29 @@
     });
   }
 
-  function mount({ root, problem, controls, onNext, onPrev, onPlay }) {
+  // Split the page into a main column (message, diagram, variables) and a side column for the
+  // code. dry-run.css puts them side by side on wide screens and stacks them otherwise.
+  function splitColumns(root, code) {
+    const host = code.parentElement;
+    // Pages used to fit code and variables side by side in one grid; the code now has its own column.
+    if (host !== root && getComputedStyle(host).display === 'grid') host.style.gridTemplateColumns = 'minmax(0, 1fr)';
+    const main = el('div', { class: 'dr-main' }), side = el('div', { class: 'dr-side' });
+    main.append(...root.childNodes);
+    side.append(code);
+    root.append(main, side);
+    root.classList.add('dr-split');
+    // When the code column scrolls on its own (wide screens), keep the highlighted line in view.
+    // Only the column scrolls, never the page.
+    new MutationObserver(() => {
+      const on = code.querySelector('.on');
+      if (!on || side.scrollHeight <= side.clientHeight) return;
+      const top = on.getBoundingClientRect().top - side.getBoundingClientRect().top + side.scrollTop;
+      if (top < side.scrollTop + 24 || top > side.scrollTop + side.clientHeight - 48) side.scrollTop = top - side.clientHeight / 3;
+    }).observe(code, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
+  }
+
+  function mount({ root, problem, controls, code, onNext, onPrev, onPlay }) {
+    if (code) splitColumns(root, code);
     root.prepend(buildNav(typeof problem === 'string' ? findProblem(problem) : problem));
     if (controls) {
       controls.classList.add('dr-controls');
@@ -77,6 +99,7 @@
       root,
       problem: root.dataset.dryRun,
       controls: btn('next')?.parentElement,
+      code: btn('code'),
       onNext: () => btn('next')?.click(),
       onPrev: () => btn('prev')?.click(),
       onPlay: () => btn('play')?.click(),

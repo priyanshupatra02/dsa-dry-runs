@@ -36,7 +36,7 @@ On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</
 index.html                     Home page: cards built from shared/problems.js, with search
 <problem-name>.html            One dry-run page per approach
 shared/problems.js             Single list of problems, inputs and approaches
-shared/dry-run.css             Shared page styles: width cap, top bar, bottom controls bar
+shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is
@@ -54,7 +54,7 @@ Each dry-run page keeps its own visualisation and step logic. Everything around 
 <script src="shared/dry-run.js"></script>
 ```
 
-`shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, onNext, onPrev, onPlay })` with its own callbacks instead.
+`shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons, and moves `<prefix>-code` into its own column: beside the diagram on screens 1100px and wider (sticky, scrolling to the active line), below it on narrower ones. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay })` with its own callbacks instead.
 
 ## Adding a dry run
 
