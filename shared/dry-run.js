@@ -53,6 +53,52 @@
     });
   }
 
+  // Drag handle between the columns (wide screens only, hidden otherwise by dry-run.css).
+  // It sets the left column's width; the code column takes the rest. Remembered across pages.
+  const GRIP_KEY = 'dr-main-width', MIN_MAIN = 360, MIN_CODE = 320;
+  function bindGrip(root, main, grip) {
+    const set = w => {
+      const max = root.clientWidth - grip.offsetWidth - MIN_CODE;
+      w = Math.round(Math.max(MIN_MAIN, Math.min(max, w)));
+      root.style.setProperty('--dr-main', `${w}px`);
+      grip.setAttribute('aria-valuenow', w);
+      return w;
+    };
+    const save = w => { try { localStorage.setItem(GRIP_KEY, w); } catch {} };
+    const reset = () => { root.style.removeProperty('--dr-main'); try { localStorage.removeItem(GRIP_KEY); } catch {} };
+    let saved = null;
+    try { saved = +localStorage.getItem(GRIP_KEY) || null; } catch {}
+    const wide = matchMedia('(min-width: 1100px)');
+    const restore = () => { if (wide.matches && saved) set(saved); };
+    restore();
+    wide.addEventListener('change', restore);
+
+    grip.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try { grip.setPointerCapture(e.pointerId); } catch {}
+      root.classList.add('dr-dragging');
+      const left = main.getBoundingClientRect().left;
+      const move = ev => { saved = set(ev.clientX - left - grip.offsetWidth / 2); };
+      const up = () => {
+        root.classList.remove('dr-dragging');
+        grip.removeEventListener('pointermove', move);
+        if (saved) save(saved);
+      };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up, { once: true });
+      grip.addEventListener('pointercancel', up, { once: true });
+    });
+    grip.addEventListener('dblclick', () => { saved = null; reset(); });
+    // Keyboard: ← / → move the divider by 24px (Shift: 96px). Stop them reaching the step shortcuts.
+    grip.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault(); e.stopPropagation();
+      const d = (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 96 : 24);
+      saved = set(main.getBoundingClientRect().width + d);
+      save(saved);
+    });
+  }
+
   // Split the page into a main column (message, diagram, variables) and a side column for the
   // code. dry-run.css puts them side by side on wide screens and stacks them otherwise.
   function splitColumns(root, code) {
@@ -62,8 +108,13 @@
     const main = el('div', { class: 'dr-main' }), side = el('div', { class: 'dr-side' });
     main.append(...root.childNodes);
     side.append(code);
-    root.append(main, side);
+    const grip = el('div', {
+      class: 'dr-grip', role: 'separator', 'aria-orientation': 'vertical', tabindex: '0',
+      'aria-label': 'Resize code panel', title: 'Drag to resize the code. Double-click to reset.',
+    });
+    root.append(main, grip, side);
     root.classList.add('dr-split');
+    bindGrip(root, main, grip);
     // When the code column scrolls on its own (wide screens), keep the highlighted line in view.
     // Only the column scrolls, never the page.
     new MutationObserver(() => {

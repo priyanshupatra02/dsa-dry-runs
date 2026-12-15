@@ -6,11 +6,20 @@
 /* Code gets its own column (dry-run.js moves it into .dr-side). Narrow screens: below the rest.
    Wide screens: beside the diagram, sticky, scrolling on its own so the active line stays in view. */
 .dr-side { margin-top: 12px; }
+.dr-grip { display: none; }
 @media (min-width: 1100px) {
   [data-dry-run].dr-split {
-    --dr-w: 1160px;
-    display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); column-gap: 20px; align-items: start;
+    /* Use the screen: the code column grows into whatever width is free. */
+    --dr-w: min(1600px, calc(100vw - 48px));
+    display: grid; grid-template-columns: minmax(0, var(--dr-main, 560px)) 20px minmax(0, 1fr); align-items: start;
   }
+  /* Drag handle between the columns: a thin line that lights up on hover, focus and drag. */
+  .dr-split > .dr-grip { display: block; align-self: stretch; position: relative; cursor: col-resize; touch-action: none; outline: none; }
+  .dr-grip::before { content: ''; position: absolute; top: 0; bottom: 0; left: 9px; width: 2px; border-radius: 2px; background: var(--border); transition: background .15s; }
+  .dr-grip::after { content: ''; position: sticky; top: 45vh; display: block; margin: 0 auto; width: 6px; height: 36px; border-radius: 3px; background: var(--border-strong); transition: background .15s; }
+  .dr-grip:hover::before, .dr-grip:focus-visible::before, .dr-dragging > .dr-grip::before,
+  .dr-grip:hover::after, .dr-grip:focus-visible::after, .dr-dragging > .dr-grip::after { background: var(--fill-accent); }
+  .dr-dragging { cursor: col-resize; user-select: none; }
   .dr-split > .dr-nav { grid-column: 1 / -1; }
   .dr-split > .dr-side { margin-top: 0; position: sticky; top: 16px; max-height: calc(100vh - 120px); overflow: auto; border-radius: 12px; }
 }

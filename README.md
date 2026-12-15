@@ -27,6 +27,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 - **Play** runs the steps automatically. The slider jumps to any step.
 - The controls bar is fixed to the bottom of the screen, so you can step through long code without scrolling back up. Keyboard: <kbd>→</kbd> next, <kbd>←</kbd> previous, <kbd>Space</kbd> play or pause.
 - The highlighted line in the code panel is the line being executed, and the variable cards show current values.
+- On wide screens, drag the handle between the diagram and the code to resize them (or focus it and use <kbd>←</kbd> <kbd>→</kbd>). Double-click it to reset. The width is remembered across pages.
 - **← All dry runs** at the top of each page goes back to the home page. When a problem has more than one approach, tabs next to it switch between them.
 
 On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</kbd>, or <kbd>/</kbd>) to search by problem name, approach, topic or input. <kbd>Enter</kbd> opens the first match, the arrow keys move through results, and <kbd>Esc</kbd> clears the search.
@@ -55,7 +56,7 @@ Each dry-run page keeps its own visualisation and step logic. Everything around 
 <script src="shared/dry-run.js"></script>
 ```
 
-`shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons, and moves `<prefix>-code` into its own column: beside the diagram on screens 1100px and wider (sticky, scrolling to the active line), below it on narrower ones. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay })` with its own callbacks instead.
+`shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons, and moves `<prefix>-code` into its own column: beside the diagram on screens 1100px and wider (sticky, scrolling to the active line, with a drag handle between the columns), below it on narrower ones. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay })` with its own callbacks instead.
 
 ## Adding a dry run
 
