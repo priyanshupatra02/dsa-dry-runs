@@ -1,0 +1,169 @@
+// Subtle step animations for every dry-run page. Loaded by shared/dry-run.js.
+//
+// Pages redraw a step by replacing innerHTML, so the old elements are gone and CSS transitions
+// have nothing to run on. Instead, this file keeps a snapshot of the last step, compares it with
+// the new one after each redraw (before the browser paints), and animates only what changed:
+//   diagram   pointers and labels slide, bars resize, colours fade, new shapes fade in
+//   values    variable cards with a new value pulse
+//   the rest  changed text, new rows and highlighted code lines fade
+// Pages need no code for this. Skipped for prefers-reduced-motion and while dragging the slider.
+(() => {
+  const MOVE = { duration: 320, easing: 'cubic-bezier(.3, .7, .3, 1)' };
+  const FADE = { duration: 240, easing: 'ease-out' };
+  const PULSE = { duration: 650, easing: 'ease-out' };
+  const SHAPES = 'rect, circle, line, text, polygon, path, g';
+  const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], text: ['x', 'y'], line: ['x1', 'y1', 'x2', 'y2'] };
+  const SVG_STYLE = ['fill', 'stroke', 'opacity', 'fillOpacity', 'strokeWidth'];
+  const HTML_STYLE = ['backgroundColor', 'color', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'opacity'];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const pick = (cs, props) => Object.fromEntries(props.map(p => [p, cs[p]]));
+  const same = (a, b) => a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.01);
+  const sameStyle = (a, b) => Object.keys(b).every(k => a[k] === b[k]);
+  const ownText = n => [...n.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join('').trim();
+
+  // Numbers that place a shape. Polygon points and path data are read as a flat list.
+  function geometry(n, tag) {
+    if (GEO[tag]) return GEO[tag].map(a => parseFloat(n.getAttribute(a)) || 0);
+    if (tag === 'g') return n.firstElementChild ? geometry(n.firstElementChild, n.firstElementChild.localName) : [];
+    return ((n.getAttribute(tag === 'path' ? 'd' : 'points') || '').match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number);
+  }
+
+  function readSvg(svg) {
+    return [...svg.querySelectorAll(SHAPES)].filter(n => !n.closest('defs')).map(n => {
+      const tag = n.localName, cs = getComputedStyle(n);
+      return { n, tag, geo: geometry(n, tag), text: tag === 'text' ? n.textContent.trim() : '', style: pick(cs, SVG_STYLE), dash: cs.strokeDasharray };
+    });
+  }
+
+  // Flat maps of the whole root: HTML elements by position in the tree, and the shapes of each svg.
+  function snapshot(root) {
+    const html = new Map(), svgs = new Map(), paths = new Map();
+    const walk = (n, path) => {
+      if (n.matches('button, input, script, style, .dr-nav, .dr-controls, .dr-grip')) return;
+      if (n.localName === 'svg') { svgs.set(path, readSvg(n)); paths.set(path, n); return; }
+      html.set(path, { n, tag: n.localName, text: ownText(n), style: pick(getComputedStyle(n), HTML_STYLE) });
+      [...n.children].forEach((c, i) => walk(c, `${path}/${i}`));
+    };
+    walk(root, '');
+    return { html, svgs, paths };
+  }
+
+  // Constant offset between two point lists, or null when the shape itself changed.
+  function shift(tag, a, b) {
+    if (!b.length || a.length !== b.length || a.length % 2) return null;
+    const dx = a[0] - b[0], dy = a[1] - b[1];
+    return a.every((v, i) => Math.abs(v - b[i] - (i % 2 ? dy : dx)) < 0.5) ? [dx, dy] : null;
+  }
+
+  function animateSvg(before, after) {
+    let olds = before.slice(), news = after.slice();
+    const pairs = [];
+    // Pair leftovers that `test` accepts, nearest first choice, and take them off both lists.
+    const match = test => {
+      news = news.filter(b => {
+        let best = null, dist = Infinity;
+        for (const a of olds) {
+          if (a.tag !== b.tag || !test(a, b)) continue;
+          const d = Math.hypot((a.geo[0] || 0) - (b.geo[0] || 0), (a.geo[1] || 0) - (b.geo[1] || 0));
+          if (d < dist) { best = a; dist = d; }
+        }
+        if (!best) return true;
+        olds.splice(olds.indexOf(best), 1);
+        pairs.push([best, b]);
+        return false;
+      });
+    };
+    const label = t => t.replace(/[-\d.,\s]+/g, ' ').trim();
+    const look = (a, b) => a.dash === b.dash && sameStyle(a.style, b.style);
+    match((a, b) => same(a.geo, b.geo) && a.text === b.text && look(a, b)); // unchanged
+    match((a, b) => b.tag === 'text' && label(b.text) !== '' && a.text === b.text); // same label, moved
+    match((a, b) => b.tag === 'text' && label(b.text) !== '' && label(a.text) === label(b.text)); // "mid 4" -> "mid 7"
+    match((a, b) => same(a.geo, b.geo)); // same place, new colour or text
+    match((a, b) => b.tag !== 'text' && b.tag !== 'g' && look(a, b)); // same look, moved or resized
+
+    for (const [a, b] of pairs) {
+      const from = {}, to = {};
+      for (const k of SVG_STYLE) if (a.style[k] !== b.style[k]) { from[k] = a.style[k]; to[k] = b.style[k]; }
+      if (Object.keys(from).length) b.n.animate([from, to], FADE);
+      if (b.tag === 'g') continue;
+      if (!same(a.geo, b.geo)) {
+        if (b.tag === 'rect' || b.tag === 'circle') {
+          const frame = g => Object.fromEntries(GEO[b.tag].map((k, i) => [k, `${g[i]}px`]));
+          b.n.animate([frame(a.geo), frame(b.geo)], MOVE);
+        } else {
+          const d = shift(b.tag, a.geo, b.geo);
+          if (d) b.n.animate([{ transform: `translate(${d[0]}px, ${d[1]}px)` }, { transform: 'translate(0px, 0px)' }], MOVE);
+          else b.n.animate([{ opacity: 0 }, { opacity: b.style.opacity }], FADE);
+        }
+      } else if (a.text !== b.text) b.n.animate([{ opacity: 0.2 }, { opacity: b.style.opacity }], FADE);
+    }
+    for (const b of news) if (b.tag !== 'g') b.n.animate([{ opacity: 0 }, { opacity: b.style.opacity }], FADE);
+  }
+
+  function animateHtml(before, after, vars) {
+    const fresh = new Set(), pulsed = new Set();
+    for (const [path, b] of after) {
+      const a = before.get(path), parent = path.slice(0, path.lastIndexOf('/'));
+      if (path && fresh.has(parent)) { fresh.add(path); continue; } // the new ancestor already fades in
+      if (!a || a.tag !== b.tag) {
+        fresh.add(path);
+        // Table rows ignore transforms in some browsers, so only fade them.
+        const rise = b.tag === 'tr' || b.tag === 'td' ? {} : { transform: 'translateY(4px)' };
+        b.n.animate([{ opacity: 0, ...rise }, { opacity: b.style.opacity }], FADE);
+        continue;
+      }
+      if (a.text !== b.text) {
+        let card = vars && vars.contains(b.n) ? b.n : null;
+        while (card && card !== vars && card.parentElement !== vars) card = card.parentElement;
+        if (card && card !== vars) {
+          // A value cleared back to "–" is not news, so it changes quietly.
+          if (!pulsed.has(card) && b.text !== '–') card.animate([{ boxShadow: 'inset 0 0 0 1.5px var(--text-accent)' }, { boxShadow: 'inset 0 0 0 1.5px transparent' }], PULSE);
+          pulsed.add(card);
+        } else b.n.animate([{ opacity: 0.25 }, { opacity: b.style.opacity }], FADE);
+      }
+      const from = {}, to = {};
+      for (const k of HTML_STYLE) if (a.style[k] !== b.style[k]) { from[k] = a.style[k]; to[k] = b.style[k]; }
+      if (Object.keys(from).length) b.n.animate([from, to], FADE);
+    }
+  }
+
+  function watch(root) {
+    const vars = document.getElementById(`${root.dataset.prefix}-vars`);
+    // Finish anything still running, so snapshots hold final colours and fast stepping never piles up.
+    const settle = () => {
+      for (const a of root.getAnimations({ subtree: true })) {
+        if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip')) a.cancel();
+      }
+    };
+    let last = snapshot(root), lastTime = 0, scrubbing = false;
+    document.addEventListener('input', e => {
+      if (!e.target.matches('input[type="range"]')) return;
+      scrubbing = true;
+      setTimeout(() => { scrubbing = false; });
+    }, true);
+    new MutationObserver(records => {
+      const chrome = '.dr-nav, .dr-controls, .dr-grip';
+      if (records.every(r => r.target === root || (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest(chrome))) return;
+      // A page that redraws only its svg frame after frame is running its own animation (gas station
+      // binary search zooms its axis). Keep the snapshot current and leave the drawing alone.
+      const time = performance.now(), gap = time - lastTime;
+      lastTime = time;
+      if (gap < 80 && records.every(r => r.target.nodeType === 1 && r.target.closest('svg'))) {
+        for (const svg of new Set(records.map(r => r.target.closest('svg')))) {
+          for (const path of last.svgs.keys()) if (last.paths.get(path) === svg) last.svgs.set(path, readSvg(svg));
+        }
+        return;
+      }
+      settle();
+      const now = snapshot(root), before = last;
+      last = now;
+      if (scrubbing || reduced.matches) return;
+      animateHtml(before.html, now.html, vars);
+      for (const [path, shapes] of now.svgs) if (before.svgs.has(path)) animateSvg(before.svgs.get(path), shapes);
+    }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+
+  const root = document.querySelector('[data-dry-run]');
+  if (root && root.animate && root.getAnimations) watch(root);
+})();

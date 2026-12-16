@@ -6,6 +6,8 @@
 // control ids (gp-prev, gp-next, gp-play). Pages that need custom behaviour can call
 // DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay }) themselves instead.
 (() => {
+  const HERE = document.currentScript.src;
+
   const findProblem = id => {
     for (const section of window.DRY_RUNS || []) {
       const p = section.problems.find(p => p.id === id);
@@ -155,6 +157,8 @@
       onPrev: () => btn('prev')?.click(),
       onPlay: () => btn('play')?.click(),
     });
+    // Step animations. Loaded last, once the page is in its final layout.
+    document.head.append(el('script', { src: new URL('motion.js', HERE).href }));
   }
 
   window.DryRun = { mount, findProblem };
