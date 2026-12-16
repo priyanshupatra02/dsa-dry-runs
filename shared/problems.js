@@ -68,4 +68,17 @@ window.DRY_RUNS = [
       },
     ],
   },
+  {
+    topic: '2D arrays',
+    problems: [
+      {
+        id: 'row-with-max-1s',
+        name: 'Row with maximum number of 1s',
+        input: 'mat = [[0, 0, 1], [0, 1, 1], [0, 1, 1]]',
+        approaches: [
+          { href: 'row-with-max-1s.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
+        ],
+      },
+    ],
+  },
 ];

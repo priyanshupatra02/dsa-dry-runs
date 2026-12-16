@@ -22,6 +22,12 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Median of two sorted arrays | Odd: `A = [2, 4], B = [1, 3, 4]`<br>Even: `A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
 | Kth element of two sorted arrays | Ex 1: `a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5`<br>Ex 2: `a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-element-two-sorted-arrays.html), O(log min(k, n1)) |
 
+### 2D arrays
+
+| Problem | Input | Approaches |
+| --- | --- | --- |
+| Row with maximum number of 1s | `mat = [[0, 0, 1], [0, 1, 1], [0, 1, 1]]` | [Optimal Approach (Staircase Search)](https://priyanshupatra02.github.io/dsa-dry-runs/row-with-max-1s.html), O(n + m) |
+
 ## Using a dry run
 
 - **Next / Prev** step through the code one line at a time.
