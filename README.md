@@ -27,6 +27,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Problem | Input | Approaches |
 | --- | --- | --- |
 | Row with maximum number of 1s | `mat = [[0, 0, 1], [0, 1, 1], [0, 1, 1]]` | [Optimal Approach (Staircase Search)](https://priyanshupatra02.github.io/dsa-dry-runs/row-with-max-1s.html), O(n + m) |
+| Search in 2D matrix - II | `matrix = [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target = 13` | [Optimal Approach (Staircase Search)](https://priyanshupatra02.github.io/dsa-dry-runs/search-2d-matrix-ii.html), O(n + m) |
 
 ## Using a dry run
 
