@@ -47,7 +47,7 @@ index.html                     Home page: cards built from shared/problems.js, w
 <problem-name>.html            One dry-run page per approach
 shared/problems.js             Single list of problems, inputs and approaches
 shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
-shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts
+shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is

@@ -103,6 +103,50 @@
 
   // Split the page into a main column (message, diagram, variables) and a side column for the
   // code. dry-run.css puts them side by side on wide screens and stacks them otherwise.
+  // Code as plain text: one line per child of the code panel, without line-number spans.
+  // Pages draw an empty line as a single space so it keeps its height; copy it as empty.
+  const codeText = code => [...code.children].map(line => {
+    const copy = line.cloneNode(true);
+    copy.querySelectorAll('.n').forEach(n => n.remove());
+    const t = copy.textContent;
+    return t.trim() ? t : '';
+  }).join('\n') + '\n';
+
+  async function writeClipboard(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    // Older browsers, and pages opened from file://, may not allow the Clipboard API.
+    const ta = el('textarea', { readonly: '', style: 'position:fixed;opacity:0;pointer-events:none' });
+    ta.value = text;
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+
+  const ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
+  const ICON_DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  // Copy button pinned to the top-right corner of the code panel, staying in view while it scrolls.
+  function addCopyButton(side, code) {
+    const bar = el('div', { class: 'dr-copy-bar' });
+    const btn = el('button', { type: 'button', class: 'dr-copy', 'aria-label': 'Copy code', title: 'Copy code' });
+    const status = el('span', { class: 'dr-copy-status', role: 'status' });
+    btn.innerHTML = ICON_COPY;
+    let timer;
+    btn.addEventListener('click', async () => {
+      const ok = await writeClipboard(codeText(code));
+      btn.innerHTML = ok ? ICON_DONE : ICON_COPY;
+      btn.classList.toggle('done', ok);
+      status.textContent = ok ? 'Copied' : 'Copy failed';
+      clearTimeout(timer);
+      timer = setTimeout(() => { btn.innerHTML = ICON_COPY; btn.classList.remove('done'); status.textContent = ''; }, 1600);
+    });
+    bar.append(status, btn);
+    side.prepend(bar);
+  }
+
   function splitColumns(root, code) {
     const host = code.parentElement;
     // Pages used to fit code and variables side by side in one grid; the code now has its own column.
@@ -110,6 +154,7 @@
     const main = el('div', { class: 'dr-main' }), side = el('div', { class: 'dr-side' });
     main.append(...root.childNodes);
     side.append(code);
+    addCopyButton(side, code);
     const grip = el('div', {
       class: 'dr-grip', role: 'separator', 'aria-orientation': 'vertical', tabindex: '0',
       'aria-label': 'Resize code panel', title: 'Drag to resize the code. Double-click to reset.',
