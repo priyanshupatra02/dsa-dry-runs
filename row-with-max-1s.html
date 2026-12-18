@@ -128,16 +128,13 @@
 </div>
 <script>
 const mat=[[0,0,1],[0,1,1],[0,1,1]];
-const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the row with the maximum number of 1s.", "    int rowWithMax1s(vector<vector<int>>& mat) {", "        // Store the number of rows and columns in the matrix.", "        int n = mat.size();", "        int m = mat[0].size();", "", "        // Start from the top-right corner of the matrix.", "        int row = 0;", "        int col = m - 1;", "        int ans = -1;", "", "        // Traverse the matrix by moving left or down.", "        while (row < n && col >= 0) {", "            // If the current element is 1, move left to find more 1s.", "            if (mat[row][col] == 1) {", "                ans = row;", "                col--;", "            }", "            // If the current element is 0, move down to the next row.", "            else {", "                row++;", "            }", "        }", "", "        // Return the row index with the maximum number of 1s.", "        return ans;", "    }", "};", "", "int main() {", "    // Create a row-wise sorted binary matrix.", "    vector<vector<int>> matrix = {", "        {0, 0, 1},", "        {0, 1, 1},", "        {0, 1, 1}", "    };", "", "    // Create an instance of the Solution class.", "    Solution sol;", "", "    // Print the answer.", "    cout << \"The row with maximum number of 1's is: \"", "         << sol.rowWithMax1s(matrix) << '\\n';", "", "    return 0;", "}"];
+const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the row with the maximum number of 1s.", "    int rowWithMax1s(vector<vector<int>>& mat) {", "        // Store the number of rows and columns in the matrix.", "        int n = mat.size();", "        int m = mat[0].size();", "", "        // Start from the top-right corner of the matrix.", "        int row = 0;", "        int col = m - 1;", "        int ans = -1;", "", "        // Traverse the matrix by moving left or down.", "        while (row < n && col >= 0) {", "            // If the current element is 1, move left to find more 1s.", "            if (mat[row][col] == 1) {", "                ans = row;", "                col--;", "            }", "            // If the current element is 0, move down to the next row.", "            else {", "                row++;", "            }", "        }", "", "        // Return the row index with the maximum number of 1s.", "        return ans;", "    }", "};"];
 // Steps point at code lines by their text, so blank and comment lines never shift them. `from` skips to a later match.
 const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const MAT0=LN('vector<vector<int>> matrix'),MATLINES=[];for(let i=MAT0;i<=LN('};',MAT0);i++)MATLINES.push(i);
 // path: cells checked so far, in order. left: rows we have moved down from, with the column where a 0 was found.
 const S=[],st={path:[],left:{},hist:[]};
 const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),path:st.path.map(p=>[...p]),left:{...st.left},hist:st.hist.map(r=>({...r}))},x||{}));
-P(MATLINES,'main creates a 3 × 3 matrix of 0s and 1s. Every row is sorted, so all its 1s sit together at the right end.');
-P(['Solution sol;'],'Create the Solution object sol.');
-P(['<< sol.rowWithMax1s(matrix)','int rowWithMax1s'],'Call rowWithMax1s(matrix). mat is a reference to matrix, so nothing is copied.',{});
+P(['int rowWithMax1s'],'rowWithMax1s is called on a 3 × 3 matrix mat of 0s and 1s. Every row is sorted, so all its 1s sit together at the right end.');
 st.n=mat.length;P(['int n = mat.size()'],`n = mat.size() = ${st.n} rows.`);
 st.m=mat[0].length;P(['int m = mat[0].size()'],`m = mat[0].size() = ${st.m} columns. (This line needs at least one row: on an empty matrix, mat[0] would be out of bounds.)`);
 st.row=0;P(['int row = 0'],'row = 0. Start at the top row.');
@@ -157,9 +154,7 @@ while(true){const a=st.row<st.n,b=st.col>=0,go=a&&b;
  else{st.row++;st.left[r]=c;st.hist.push({it,r,c,v,move:'down',ans:st.ans});
   P([LN('else {'),'row++;'],`Not a 1, so the else branch runs: row++ → row = ${st.row}. `+(st.row<st.n?`Row ${r} is finished. Move down and stay in column ${c}: only a 1 here would beat the best row so far.`:`Row ${r} is finished, and there are no more rows below it.`))}}
 const tie=mat.map((r,i)=>[r.filter(x=>x===1).length,i]).filter(([k])=>k===Math.max(...mat.map(r=>r.filter(x=>x===1).length))).map(([,i])=>i);
-P(['return ans;'],`return ans = ${st.ans}.`+(tie.length>1?` Rows ${tie.join(' and ')} tie with the most 1s. The first one wins, because a later row only replaces ans if it has strictly more.`:''),{res:st.ans});
-P(['cout << "The row',LN('<< sol.rowWithMax1s(matrix)')],`Back in main. Prints: The row with maximum number of 1's is: ${st.ans}`,{res:st.ans,out:true});
-P(['return 0;'],`main returns 0. Answer: row ${st.ans}. Only ${st.path.length} of the ${st.n*st.m} cells were checked: each step moves left or down, so there are at most n + m = ${st.n+st.m} steps, which is O(n + m).`,{res:st.ans,out:true,done:true});
+P(['return ans;'],`return ans = ${st.ans}.`+(tie.length>1?` Rows ${tie.join(' and ')} tie with the most 1s. The first one wins, because a later row only replaces ans if it has strictly more.`:'')+` Only ${st.path.length} of the ${st.n*st.m} cells were checked: each step moves left or down, so there are at most n + m = ${st.n+st.m} steps, which is O(n + m).`,{res:st.ans,done:true});
 
 const codeEl=document.getElementById('rm-code'),lineEls=[];code.forEach(t=>{const d=document.createElement('div');d.textContent=t||' ';if(t.trim().startsWith('//'))d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
 const sl=document.getElementById('rm-slider');sl.max=S.length-1;
@@ -193,7 +188,6 @@ function draw(s){let h='';const has=s.row!==undefined&&s.col!==undefined,seen={}
  const cond=document.getElementById('rm-cond'),pill=(t,c)=>`<span class="${c}">${t}</span>`;
  if(s.loop){const l=s.loop;cond.innerHTML=pill(`row &lt; n: ${s.row} &lt; ${s.n} ${l.a?'✓':'✗'}`,l.a?'t':'f')+'<i>&amp;&amp;</i>'+(l.a?pill(`col ≥ 0: ${s.col} ≥ 0 ${l.b?'✓':'✗'}`,l.b?'t':'f'):pill('col ≥ 0: not checked',''))}
  else if(s.cmp){const c=s.cmp;cond.innerHTML=pill(`mat[${c.r}][${c.c}] == 1: ${c.v} == 1 ${c.v?'✓':'✗'}`,c.v?'t':'f')+`<i>${c.v?'save row, move left':'move down'}</i>`}
- else if(s.out)cond.innerHTML=pill(`The row with maximum number of 1's is: ${s.res}`,'t');
  else if(s.res!==undefined)cond.innerHTML=pill(`answer = ${s.res}`,'t');
  else cond.innerHTML='<i>1 → move left, 0 → move down</i>'}
 const fmt=v=>v===undefined?'–':String(v);
