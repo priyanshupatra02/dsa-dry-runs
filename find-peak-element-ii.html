@@ -117,7 +117,7 @@
 <span id="pg-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
 <div id="pg-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="pg-svg" viewBox="0 0 680 350" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="pg-svg" viewBox="0 0 788 350" width="100%" style="display:block;margin-bottom:10px"></svg>
 <div class="pg-cond" id="pg-cond"></div>
 <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
 <div class="pg-code" id="pg-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
@@ -135,14 +135,16 @@ const isCm=(()=>{let inB=false;return code.map(t=>{const s=t.trim();let c=inB||s
 // Steps point at code lines by their text, so comment and blank lines never shift them. `from` skips to a later match.
 const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
 const fv=v=>v===-Infinity?'INT_MIN':v;
-const CS=54,GX=64,GY=50,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+24,MY=r=>CY(r)+24,AMB='#BA7517',TX=GX+M*CS+26;
+const CS=54,GX=118,GY=50,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+24,MY=r=>CY(r)+24,AMB='#BA7517',TX=GX+(M+1)*CS+26;
 // One cell. k: null | 'accent' | 'success' | 'danger' fill; ring: outline colour; dim: fade it.
 const cell=(r,c,{k,ring,dim,dash}={})=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
  let h=`<g style="opacity:${dim?0.3:1}"><rect x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${mat[r][c]}</text></g>`;
  if(ring)h+=`<rect x="${CX(c)-3}" y="${CY(r)-3}" width="54" height="54" rx="9" style="fill:none;stroke:${ring};stroke-width:2.5;${dash?'stroke-dasharray:5 4':''}"/>`;return h};
-const axes=(hc,hr)=>{let h='';for(let c=0;c<M;c++)h+=`<text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:${hc===c?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hc===c?500:400}">${c}</text>`;
- for(let r=0;r<N;r++)h+=`<text x="${GX-12}" y="${MY(r)+5}" text-anchor="end" style="fill:${hr===r?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hr===r?500:400}">${r}</text>`;return h};
+const axes=(hc,hr,gl)=>{let h='';for(let c=0;c<M;c++)h+=`<text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:${hc===c?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hc===c?500:400}">${c}</text>`;
+ for(let r=0;r<N;r++)h+=`<text x="${gl===r?GX-CS-12:GX-12}" y="${MY(r)+5}" text-anchor="end" style="fill:${hr===r?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hr===r?500:400}">${r}</text>`;return h};
 const note=(y,t,c,w)=>`<text x="${TX}" y="${y}" style="fill:${c||'var(--text-secondary)'};font-size:${w?13:12}px;font-weight:${w?500:400}">${t}</text>`;
+// A dashed cell outside the matrix for a neighbour the code reads as INT_MIN.
+const ghost=(r,c,lbl,hdr)=>`<g><rect x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:none;stroke:var(--text-accent);stroke-width:1.5;stroke-dasharray:4 3"/><text x="${MX(c)}" y="${MY(r)+2}" text-anchor="middle" style="fill:var(--text-accent);font-size:10px;font-weight:500">INT_MIN</text><text x="${MX(c)}" y="${CY(r)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">${lbl}</text><text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:var(--text-muted);font-size:12px;font-style:italic">${hdr}</text><text x="${MX(c)}" y="${CY(r)+62}" text-anchor="middle" style="fill:var(--text-muted);font-size:9px">outside</text></g>`;
 // The four neighbours of a peak, with -1 outside the matrix.
 const nbrs=(r,c)=>[[r-1,c,'top'],[r+1,c,'bottom'],[r,c-1,'left'],[r,c+1,'right']].map(([a,b,n])=>({r:a,c:b,n,v:a>=0&&a<N&&b>=0&&b<M?mat[a][b]:-1}));
 const IM=-Infinity;
@@ -189,7 +191,9 @@ while(true){const go=st.low<=st.high;
  else{st.low=st.mid+1;H.move='low = mid + 1';st.hist.push(H);
   P([LN('else {'),'low = mid + 1;'],`So right (${st.right}) > ${v}. low = mid + 1 = ${st.low}. Climbing right from ${v} must reach a peak in columns ${st.low} to ${st.high}, so drop the left side.`)}}
 if(!st.peak)P(['return {-1, -1};'],'No peak found: return {-1, -1}. (With no two neighbours equal this never happens.)',{res:[-1,-1]});
-function draw(s){let h=axes(s.mid,s.inCall?s.i:s.row);
+function draw(s){const live=s.row!==undefined&&!s.inCall&&!s.done,gL=live&&s.mid===0&&s.left===IM,gR=live&&s.mid===M-1&&s.right===IM;
+ let h=axes(s.mid,s.inCall?s.i:s.row,gL?s.row:undefined);
+ if(gL)h+=ghost(s.row,-1,'left','-1');if(gR)h+=ghost(s.row,M,'right',String(M));
  const inRange=c=>s.low===undefined||s.high===undefined||s.peak&&s.res||(c>=s.low&&c<=s.high);
  if(s.mid!==undefined&&!s.check)h+=`<rect x="${CX(s.mid)-6}" y="${GY-6}" width="60" height="${N*CS+6}" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
  const nb=s.row!==undefined&&!s.inCall&&!s.done?{[s.mid-1]:1,[s.mid+1]:1}:{};
