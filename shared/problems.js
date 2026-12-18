@@ -87,6 +87,15 @@ window.DRY_RUNS = [
           { href: 'search-2d-matrix-ii.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
         ],
       },
+      {
+        id: 'find-peak-element-ii',
+        name: 'Find peak element - II',
+        input: 'mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]',
+        approaches: [
+          { href: 'find-peak-element-ii-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m)' },
+          { href: 'find-peak-element-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m)' },
+        ],
+      },
     ],
   },
 ];
