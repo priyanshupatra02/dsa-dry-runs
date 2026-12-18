@@ -102,7 +102,8 @@
 .pg-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
 .pg-cond i{font-style:normal;color:var(--text-muted)}
 .pg-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
-.pg-h th{font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
+.pg-h th{vertical-align:bottom;font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
+.pg-var>span{overflow-wrap:anywhere}
 .pg-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
 </style>
 <div class="pg" data-dry-run="find-peak-element-ii" data-prefix="pg">
@@ -122,13 +123,13 @@
 <div class="pg-code" id="pg-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
 <div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px" id="pg-vars"></div>
-<table class="pg-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th>row</th><th>value</th><th>left</th><th>right</th><th>move</th></tr></thead><tbody id="pg-hist"></tbody></table>
+<table class="pg-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th style="width:20%">row_index_<wbr>with_<wbr>max_value</th><th>value</th><th>left</th><th>right</th><th>move</th></tr></thead><tbody id="pg-hist"></tbody></table>
 </div>
 </div>
 </div>
 <script>
 const mat=[[4,2,5,1,4,5],[2,9,3,2,3,2],[1,7,6,0,1,3],[3,6,2,3,7,2]],N=mat.length,M=mat[0].length;
-const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    /* Helper function to find the index of the row", "    with the maximum element in a given column*/", "    int maxElement(vector<vector<int>>& arr, int col) {", "        int n = arr.size();", "        int max_val = INT_MIN;", "        int index = -1;", "        ", "        /* Iterate through each row to find the", "        maximum element in the specified column*/", "        for (int i = 0; i < n; i++) {", "            if (arr[i][col] > max_val) {", "                max_val = arr[i][col];", "                index = i;", "            }", "        }", "        // Return the index", "        return index;", "    }", "    ", "    /* Function to find a peak element in ", "     the 2D matrix using binary search */", "    vector<int> findPeakGrid(vector<vector<int>>& arr) {", "        int n = arr.size();     ", "        int m = arr[0].size();  ", "        ", "        /* Initialize the lower bound for ", "        and upper bound for binary search */", "        int low = 0;           ", "        int high = m - 1;      ", "        ", "        // Perform binary search on columns", "        while (low <= high) {", "            int mid = (low + high) / 2;  ", "            ", "            /* Find the index of the row with the ", "            maximum element in the middle column*/", "            int row = maxElement(arr, mid);", "            ", "            /* Determine the elements to left and ", "            right of middle element in the found row */", "            int left = mid - 1 >= 0 ? arr[row][mid - 1] : INT_MIN;", "            int right = mid + 1 < m ? arr[row][mid + 1] : INT_MIN;", "            ", "            /* Check if the middle element ", "             is greater than its neighbors */", "            if (arr[row][mid] > left && arr[row][mid] > right) {", "                return {row, mid};  ", "            } ", "            else if (left > arr[row][mid]) {", "                high = mid - 1;  ", "            } ", "            else {", "                low = mid + 1;", "            }", "        }", "        ", "        // Return {-1, -1} if no peak element is found", "        return {-1, -1};  ", "    }", "};"];
+const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    /* Helper function to find the index of the row", "    with the maximum element in a given column*/", "    int maxElement(vector<vector<int>>& arr, int col) {", "        int n = arr.size();", "        int max_val = INT_MIN;", "        int index = -1;", "        ", "        /* Iterate through each row to find the", "        maximum element in the specified column*/", "        for (int i = 0; i < n; i++) {", "            if (arr[i][col] > max_val) {", "                max_val = arr[i][col];", "                index = i;", "            }", "        }", "        // Return the index", "        return index;", "    }", "    ", "    /* Function to find a peak element in ", "     the 2D matrix using binary search */", "    vector<int> findPeakGrid(vector<vector<int>>& arr) {", "        int n = arr.size();     ", "        int m = arr[0].size();  ", "        ", "        /* Initialize the lower bound for ", "        and upper bound for binary search */", "        int low = 0;           ", "        int high = m - 1;      ", "        ", "        // Perform binary search on columns", "        while (low <= high) {", "            int mid = (low + high) / 2;  ", "            ", "            /* Find the index of the row with the ", "            maximum element in the middle column*/", "            int row_index_with_max_value = maxElement(arr, mid);", "            ", "            /* Determine the elements to left and ", "            right of middle element in the found row */", "            int left = mid - 1 >= 0 ? arr[row_index_with_max_value][mid - 1] : INT_MIN;", "            int right = mid + 1 < m ? arr[row_index_with_max_value][mid + 1] : INT_MIN;", "            ", "            /* Check if the middle element ", "             is greater than its neighbors */", "            if (arr[row_index_with_max_value][mid] > left && arr[row_index_with_max_value][mid] > right) {", "                return {row_index_with_max_value, mid};  ", "            } ", "            else if (left > arr[row_index_with_max_value][mid]) {", "                high = mid - 1;  ", "            } ", "            else {", "                low = mid + 1;", "            }", "        }", "        ", "        // Return {-1, -1} if no peak element is found", "        return {-1, -1};  ", "    }", "};"];
 // Comment lines: // lines, and every line of a /* ... */ block. Steps never point at these.
 const isCm=(()=>{let inB=false;return code.map(t=>{const s=t.trim();let c=inB||s.startsWith('//')||s.startsWith('/*');if(s.startsWith('/*'))inB=!s.includes('*/');else if(inB&&s.includes('*/')){inB=false;c=true}return c})})();
 // Steps point at code lines by their text, so comment and blank lines never shift them. `from` skips to a later match.
@@ -161,7 +162,7 @@ while(true){const go=st.low<=st.high;
  P(['int mid = (low + high) / 2;'],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${st.mid}. Look at column ${st.mid}.`);
  // maxElement(arr, mid)
  st.inCall=true;st.col=st.mid;st.i=undefined;st.cn=undefined;st.max_val=undefined;st.index=undefined;
- P(['int row = maxElement(arr, mid);','int maxElement('],`Call maxElement(arr, ${st.mid}): find the row holding the largest value in column ${st.mid}. col = ${st.mid}.`);
+ P(['int row_index_with_max_value = maxElement(arr, mid);','int maxElement('],`Call maxElement(arr, ${st.mid}): find the row holding the largest value in column ${st.mid}. col = ${st.mid}.`);
  st.cn=N;P([N1],`Inside maxElement: n = arr.size() = ${N}.`);
  st.max_val=IM;P(['int max_val = INT_MIN;'],'max_val = INT_MIN, smaller than any value in the matrix.');
  st.index=-1;P(['int index = -1;'],'index = -1: no row picked yet.');
@@ -171,18 +172,18 @@ while(true){const go=st.low<=st.high;
  st.i=N;P(['for (int i = 0; i < n; i++)'],`i = ${N}: i < n is false. Every row of column ${st.col} has been checked.`);
  P(['return index;'],`return index = ${st.index}. The largest value in column ${st.col} is ${st.max_val}, in row ${st.index}.`);
  st.inCall=false;st.row=st.index;const v=mat[st.row][st.mid];
- P(['int row = maxElement(arr, mid);'],`row = ${st.row}. arr[${st.row}][${st.mid}] = ${v} is the biggest in its column, so it already beats the cells above and below it. Only left and right are left to check.`);
+ P(['int row_index_with_max_value = maxElement(arr, mid);'],`row_index_with_max_value = ${st.row}. arr[${st.row}][${st.mid}] = ${v} is the biggest in its column, so it already beats the cells above and below it. Only left and right are left to check.`);
  st.left=st.mid-1>=0?mat[st.row][st.mid-1]:IM;
  P(['int left = mid - 1 >= 0'],st.mid-1>=0?`mid - 1 = ${st.mid-1} >= 0, so left = arr[${st.row}][${st.mid-1}] = ${st.left}.`:`mid - 1 = -1 is outside the matrix, so left = INT_MIN.`);
  st.right=st.mid+1<M?mat[st.row][st.mid+1]:IM;
  P(['int right = mid + 1 < m'],st.mid+1<M?`mid + 1 = ${st.mid+1} < m, so right = arr[${st.row}][${st.mid+1}] = ${st.right}.`:`mid + 1 = ${M} is outside the matrix, so right = INT_MIN.`);
  const a=v>st.left,b=v>st.right;
- P(['if (arr[row][mid] > left && arr[row][mid] > right)'],`${v} > left (${fv(st.left)}) is ${a}`+(a?` and ${v} > right (${fv(st.right)}) is ${b}`:' (&& stops here, right is not compared)')+`. ${a&&b?`${v} beats all four neighbours.`:'Not a peak.'}`,{cmp:{k:'peak',v,a,b}});
+ P(['if (arr[row_index_with_max_value][mid] > left && arr[row_index_with_max_value][mid] > right)'],`${v} > left (${fv(st.left)}) is ${a}`+(a?` and ${v} > right (${fv(st.right)}) is ${b}`:' (&& stops here, right is not compared)')+`. ${a&&b?`${v} beats all four neighbours.`:'Not a peak.'}`,{cmp:{k:'peak',v,a,b}});
  const H={it,low:st.low,high:st.high,mid:st.mid,row:st.row,v,left:st.left,right:st.right};
  if(a&&b){st.peak=[st.row,st.mid];H.move='peak';st.hist.push(H);
-  P(['return {row, mid};'],`return {${st.row}, ${st.mid}}. arr[${st.row}][${st.mid}] = ${v} beats ${nbrs(st.row,st.mid).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. (Not the largest value overall, 9 at [1, 1]: any peak is a valid answer.) Only ${S.filter(s=>s.cmp&&s.cmp.k==='max').length} of the ${N*M} cells were scanned, one column per iteration: O(n log m).`,{res:[st.row,st.mid],check:true,done:true});break}
+  P(['return {row_index_with_max_value, mid};'],`return {${st.row}, ${st.mid}}. arr[${st.row}][${st.mid}] = ${v} beats ${nbrs(st.row,st.mid).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. (Not the largest value overall, 9 at [1, 1]: any peak is a valid answer.) Only ${S.filter(s=>s.cmp&&s.cmp.k==='max').length} of the ${N*M} cells were scanned, one column per iteration: O(n log m).`,{res:[st.row,st.mid],check:true,done:true});break}
  const lt=st.left>v;
- P(['else if (left > arr[row][mid])'],`left (${st.left}) > ${v} is ${lt}.`,{cmp:{k:'left',v,lt}});
+ P(['else if (left > arr[row_index_with_max_value][mid])'],`left (${st.left}) > ${v} is ${lt}.`,{cmp:{k:'left',v,lt}});
  if(lt){st.high=st.mid-1;H.move='high = mid - 1';st.hist.push(H);
   P(['high = mid - 1;'],`high = mid - 1 = ${st.high}. Climbing from ${v} to its bigger left neighbour ${st.left} and on uphill must reach a peak somewhere in columns ${st.low} to ${st.high}, so drop the right side.`)}
  else{st.low=st.mid+1;H.move='low = mid + 1';st.hist.push(H);
@@ -227,7 +228,7 @@ function draw(s){let h=axes(s.mid,s.inCall?s.i:s.row);
  else if(c&&c.k==='left')cond.innerHTML=pill(`left &gt; ${c.v}: ${s.left} &gt; ${c.v} ${c.lt?'✓':'✗'}`,c.lt?'t':'f')+`<i>${c.lt?'→ high = mid - 1':'→ else: low = mid + 1'}</i>`;
  else if(s.res)cond.innerHTML=pill(`peak = [${s.res.join(', ')}]`,'t');
  else cond.innerHTML='<i>column max beats top and bottom; then compare left and right</i>'}
-const vars=s=>[["n",s.n],["m",s.m],["low",s.low],["high",s.high],["mid",s.mid],["row",s.row],["left",s.left],["right",s.right],["col",s.inCall?s.col:undefined],["i",s.inCall?s.i:undefined],["max_val",s.inCall?s.max_val:undefined],["index",s.inCall?s.index:undefined]];
+const vars=s=>[["n",s.n],["m",s.m],["low",s.low],["high",s.high],["mid",s.mid],["row_index_<wbr>with_<wbr>max_value",s.row],["left",s.left],["right",s.right],["col",s.inCall?s.col:undefined],["i",s.inCall?s.i:undefined],["max_val",s.inCall?s.max_val:undefined],["index",s.inCall?s.index:undefined]];
 const hist=r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td>${r.row}</td><td>${r.v}</td><td>${fv(r.left)}</td><td>${fv(r.right)}</td><td style="color:${r.move==='peak'?'var(--text-success)':'var(--text-secondary)'}">${r.move}</td></tr>`;
 const HIST_EMPTY='Fills in after each iteration';
 
