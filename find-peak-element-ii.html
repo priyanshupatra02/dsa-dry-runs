@@ -189,7 +189,7 @@ while(true){const go=st.low<=st.high;
   P([LN('else {'),'low = mid + 1;'],`So right (${st.right}) > ${v}. low = mid + 1 = ${st.low}. Climbing right from ${v} must reach a peak in columns ${st.low} to ${st.high}, so drop the left side.`)}}
 if(!st.peak)P(['return {-1, -1};'],'No peak found: return {-1, -1}. (With no two neighbours equal this never happens.)',{res:[-1,-1]});
 function draw(s){let h=axes(s.mid,s.inCall?s.i:s.row);
- const inRange=c=>s.low===undefined||s.peak&&s.res||(c>=s.low&&c<=s.high);
+ const inRange=c=>s.low===undefined||s.high===undefined||s.peak&&s.res||(c>=s.low&&c<=s.high);
  if(s.mid!==undefined&&!s.check)h+=`<rect x="${CX(s.mid)-6}" y="${GY-6}" width="60" height="${N*CS+6}" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
  const nb=s.row!==undefined&&!s.inCall?{[s.mid-1]:1,[s.mid+1]:1}:{};
  const pk=s.res&&s.check?nbrs(s.res[0],s.res[1]):[];
@@ -201,13 +201,13 @@ function draw(s){let h=axes(s.mid,s.inCall?s.i:s.row);
   h+=cell(r,c,o)}
  if(s.row!==undefined&&!s.inCall&&!s.check){if(s.mid>0)h+=`<text x="${MX(s.mid-1)}" y="${CY(s.row)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">left</text>`;if(s.mid<M-1)h+=`<text x="${MX(s.mid+1)}" y="${CY(s.row)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">right</text>`}
  // low / mid / high under the grid; labels sharing a column stack.
- if(s.low!==undefined&&!s.check){const by={};const add=(c,t,col)=>{if(c<0||c>=M)return;(by[c]=by[c]||[]).push([t,col])};
+ if(s.low!==undefined&&!s.check){const by={};const add=(c,t,col)=>{if(c===undefined||c<0||c>=M)return;(by[c]=by[c]||[]).push([t,col])};
   add(s.low,'low','var(--text-accent)');if(s.mid!==undefined&&!s.res)add(s.mid,'mid',AMB);add(s.high,'high','#7F77DD');
   for(const c in by)by[c].forEach(([t,col],k)=>{h+=`<text x="${MX(+c)}" y="${GY+N*CS+18+k*15}" text-anchor="middle" style="fill:${col};font-size:12px;font-weight:500">${t}</text>`});
-  if(s.low>s.high)h+=`<text x="${GX}" y="${GY+N*CS+52}" style="fill:var(--text-muted);font-size:12px">low (${s.low}) > high (${s.high})</text>`}
+  if(s.high!==undefined&&s.low>s.high)h+=`<text x="${GX}" y="${GY+N*CS+52}" style="fill:var(--text-muted);font-size:12px">low (${s.low}) > high (${s.high})</text>`}
  // Right panel
  let y=44;
- if(s.low!==undefined){h+=note(y,`columns in play: ${s.low<=s.high?`${s.low} to ${s.high}`:'none'}`);y+=24}
+ if(s.low!==undefined&&s.high!==undefined){h+=note(y,`columns in play: ${s.low<=s.high?`${s.low} to ${s.high}`:'none'}`);y+=24}
  if(s.inCall){h+=note(y,`maxElement(arr, col = ${s.col})`,AMB,1);y+=22;h+=note(y,`max_val = ${fv(s.max_val)}${s.index>=0?` at row ${s.index}`:''}`,s.index>=0?'var(--text-success)':undefined);y+=22;
   if(s.i!==undefined&&s.i<N)h+=note(y,`checking row ${s.i}: ${mat[s.i][s.col]}`,'var(--text-accent)')}
  else if(s.row!==undefined&&!s.check){const v=mat[s.row][s.mid];
