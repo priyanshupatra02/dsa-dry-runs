@@ -192,8 +192,8 @@ if(!st.peak)P(['return {-1, -1};'],'No peak found: return {-1, -1}. (With no two
 function draw(s){let h=axes(s.mid,s.inCall?s.i:s.row);
  const inRange=c=>s.low===undefined||s.high===undefined||s.peak&&s.res||(c>=s.low&&c<=s.high);
  if(s.mid!==undefined&&!s.check)h+=`<rect x="${CX(s.mid)-6}" y="${GY-6}" width="60" height="${N*CS+6}" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
- const nb=s.row!==undefined&&!s.inCall?{[s.mid-1]:1,[s.mid+1]:1}:{};
- const pk=s.res&&s.check?nbrs(s.res[0],s.res[1]):[];
+ const nb=s.row!==undefined&&!s.inCall&&!s.done?{[s.mid-1]:1,[s.mid+1]:1}:{};
+ const pk=s.res&&s.check&&!s.done?nbrs(s.res[0],s.res[1]):[];
  for(let r=0;r<N;r++)for(let c=0;c<M;c++){const o={dim:!inRange(c)};
   if(s.inCall&&c===s.col){if(r===s.index)o.k='success';if(r===s.i)o.ring='var(--text-accent)'}
   if(!s.inCall&&s.row===r){if(c===s.mid)o.k=s.res?'success':'success';if(nb[c])o.ring='var(--text-accent)'}

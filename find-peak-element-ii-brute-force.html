@@ -162,7 +162,7 @@ const R=st.ans;
 P(['return ans;'],`return ans = [${R.join(', ')}]. ${st.maxi} is the largest value, so it beats ${nbrs(R[0],R[1]).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. Every cell was looked at once: O(n × m).`,{res:R,check:true,done:true});
 
 function draw(s){const inLoop=s.row!==undefined&&s.row<N&&s.col!==undefined&&s.col<M;let h=axes(inLoop?s.col:undefined,s.row<N?s.row:undefined);
- const pk=s.check?nbrs(s.res[0],s.res[1]):[];
+ const pk=s.check&&!s.done?nbrs(s.res[0],s.res[1]):[];
  for(let r=0;r<N;r++)for(let c=0;c<M;c++){const k=r*M+c,o={};
   o.dim=!s.check&&k>=s.seen;
   if(s.ans&&s.ans[0]===r&&s.ans[1]===c)o.k='success';
