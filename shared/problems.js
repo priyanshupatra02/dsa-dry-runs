@@ -96,6 +96,14 @@ window.DRY_RUNS = [
           { href: 'find-peak-element-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m)' },
         ],
       },
+      {
+        id: 'matrix-median',
+        name: 'Matrix median',
+        input: 'matrix = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]',
+        approaches: [
+          { href: 'matrix-median-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m log(n·m))' },
+        ],
+      },
     ],
   },
 ];
