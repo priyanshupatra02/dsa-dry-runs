@@ -102,6 +102,7 @@ window.DRY_RUNS = [
         input: 'matrix = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]',
         approaches: [
           { href: 'matrix-median-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m log(n·m))' },
+          { href: 'matrix-median.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m · log(max - min))', input: 'matrix = [[1, 2, 3, 4, 5], [8, 9, 11, 12, 13], [21, 23, 25, 27, 29]]' },
         ],
       },
     ],
