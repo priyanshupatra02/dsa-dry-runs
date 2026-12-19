@@ -106,4 +106,17 @@ window.DRY_RUNS = [
       },
     ],
   },
+  {
+    topic: 'Arrays',
+    problems: [
+      {
+        id: 'count-subarrays-given-sum',
+        name: 'Count subarrays with given sum',
+        input: 'nums = [1, 1, 1], k = 2; nums = [1, 2, 3], k = 3',
+        approaches: [
+          { href: 'count-subarrays-given-sum.html', label: 'Optimal Approach (Prefix Sum)', tab: 'Optimal (Prefix Sum)', time: 'O(n log n)' },
+        ],
+      },
+    ],
+  },
 ];

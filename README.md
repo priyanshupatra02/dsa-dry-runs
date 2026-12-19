@@ -31,6 +31,12 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Find peak element - II | `mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-ii-brute-force.html), O(n·m)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-ii.html), O(n log m) |
 | Matrix median | `matrix = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]` | [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/matrix-median-brute-force.html), O(n·m log(n·m)) |
 
+### Arrays
+
+| Problem | Input | Approaches |
+| --- | --- | --- |
+| Count subarrays with given sum | Ex 1: `nums = [1, 1, 1], k = 2`<br>Ex 2: `nums = [1, 2, 3], k = 3` | [Optimal Approach (Prefix Sum)](https://priyanshupatra02.github.io/dsa-dry-runs/count-subarrays-given-sum.html), O(n log n) |
+
 ## Using a dry run
 
 - **Next / Prev** step through the code one line at a time.
