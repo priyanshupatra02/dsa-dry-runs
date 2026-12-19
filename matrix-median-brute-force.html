@@ -101,9 +101,14 @@
 .mmb-cond span.t{background:var(--bg-success);color:var(--text-success)}
 .mmb-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
 .mmb-cond i{font-style:normal;color:var(--text-muted)}
+.mmb-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.mmb-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mmb-cases button{font-size:13px}
+.mmb-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
 </style>
 <div class="mmb" data-dry-run="matrix-median" data-prefix="mmb">
-<h2 class="sr-only">Line-by-line dry run of the brute force matrix median: copy every value of the row-wise sorted matrix [1,3,5], [2,6,9], [3,6,9] into one list, sort it and return the middle element, 5.</h2>
+<h2 class="sr-only">Line-by-line dry run of the brute force matrix median: copy every value of the row-wise sorted matrix [1,3,5], [2,6,9], [3,6,9] into one list, sort it and return the middle element, 5. A second example, [1,4,9], [2,5,6], [3,7,8], [10,11,12], has 12 values: the code returns 7, but the median of an even count is (6 + 7) / 2 = 6.5.</h2>
+<div class="mmb-cases" id="mmb-cases" role="group" aria-label="Test case"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="mmb-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
 <button id="mmb-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
@@ -121,56 +126,79 @@
 </div>
 </div>
 <script>
-const mat=[[1,3,5],[2,6,9],[3,6,9]];
-const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};", "", "// Driver code", "int main() {", "    vector<vector<int>> matrix = {", "        {1, 3, 5},", "        {2, 6, 9},", "        {3, 6, 9}", "    };", "    Solution sol;", "    cout << sol.findMedian(matrix) << endl;  // Output: 5", "    return 0;", "}"];
+// Two inputs. main() in the code panel shows the chosen matrix, so the code always matches the run.
+const CASES={
+ main:{tab:'Example 1: 3 × 3 (odd count)',mat:[[1,3,5],[2,6,9],[3,6,9]]},
+ even:{tab:'Example 2: 4 × 3 (even count)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
+};
+const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};", "", "// Driver code", "int main() {", "    vector<vector<int>> matrix = {", "        {1, 3, 5},", "        {2, 6, 9},", "        {3, 6, 9}", "    };", "    Solution sol;", "    cout << sol.findMedian(matrix) << endl;  // Output: 5", "    return 0;", "}"];
+let mat,code,isCm,S,st,N,W,FS,FY,which;
+const list=a=>`[${a.join(', ')}]`;
+// The user's code, with main()'s matrix rows and output comment set to the chosen case.
+function codeFor(m,out){const a=BASE.indexOf('    vector<vector<int>> matrix = {'),b=BASE.indexOf('    };',a);
+ return [...BASE.slice(0,a+1),...m.map((R,i)=>`        {${R.join(', ')}}${i<m.length-1?',':''}`),...BASE.slice(b)].map(t=>t.replace('// Output: 5',`// Output: ${out}`))}
 // Steps point at code lines by their text, so blank and comment lines never shift them.
-const isCm=code.map(t=>t.trim().startsWith('//'));
 const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
 // flat: the flattened list, each value with the cell it came from, so the sort can show where values move.
-const S=[],st={flat:[],copied:[]};
 const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),flat:st.flat.map(f=>({...f})),copied:st.copied.slice()},x||{}));
-const list=a=>`[${a.join(', ')}]`;
-const mLine=LN('vector<vector<int>> matrix = {');
-P([mLine,'{1, 3, 5}','{2, 6, 9}','{3, 6, 9}',LN('};',mLine)],`main builds a 3 × 3 matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not.`,{inMain:true});
-P(['Solution sol;'],'Create a Solution object to call findMedian on.',{inMain:true});
-P(['cout << sol.findMedian(matrix)','int findMedian('],'cout needs the value of sol.findMedian(matrix), so findMedian runs first. matrix is passed by reference: no copy is made.',{inCall:true});
-st.has=true;P(['vector<int> flattened;'],'flattened starts as an empty vector. Step 1 copies every value of the matrix into it.');
-mat.forEach((R,r)=>{
- st.r=r;st.row=R;st.c=undefined;st.val=undefined;
- P(['for (auto& row : matrix)'],`Outer loop: row = matrix[${r}] = ${list(R)}. auto& makes row a reference to that row, not a copy.`);
- R.forEach((v,c)=>{
-  st.c=c;st.val=v;
-  P(['for (int val : row)'],`Inner loop: val = row[${c}] = ${v}, the value at matrix[${r}][${c}].`,{at:[r,c]});
-  st.flat.push({v,r,c});st.copied.push(r+','+c);
-  P(['flattened.push_back(val);'],`flattened.push_back(${v}). flattened = ${list(st.flat.map(f=>f.v))}, size ${st.flat.length}.`,{at:[r,c],push:true});
+function build(k){
+ mat=CASES[k].mat;N=mat.length;W=mat[0].length;
+ const sortedAll=mat.flat().sort((a,b)=>a-b),total=sortedAll.length,ans=sortedAll[Math.floor(total/2)];
+ code=codeFor(mat,ans);isCm=code.map(t=>t.trim().startsWith('//'));
+ S=[];st={flat:[],copied:[]};
+ const mLine=LN('vector<vector<int>> matrix = {');
+ P([mLine,...mat.map(R=>`{${R.join(', ')}}`),LN('};',mLine)],`main builds a ${N} × ${W} matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not.`+(k!=='main'?' (main() in the code panel shows this example’s matrix in place of the original one.)':''),{inMain:true});
+ P(['Solution sol;'],'Create a Solution object to call findMedian on.',{inMain:true});
+ P(['cout << sol.findMedian(matrix)','int findMedian('],'cout needs the value of sol.findMedian(matrix), so findMedian runs first. matrix is passed by reference: no copy is made.',{inCall:true});
+ st.has=true;P(['vector<int> flattened;'],'flattened starts as an empty vector. Step 1 copies every value of the matrix into it.');
+ mat.forEach((R,r)=>{
+  st.r=r;st.row=R;st.c=undefined;st.val=undefined;
+  P(['for (auto& row : matrix)'],`Outer loop: row = matrix[${r}] = ${list(R)}. auto& makes row a reference to that row, not a copy.`);
+  R.forEach((v,c)=>{
+   st.c=c;st.val=v;
+   P(['for (int val : row)'],`Inner loop: val = row[${c}] = ${v}, the value at matrix[${r}][${c}].`,{at:[r,c]});
+   st.flat.push({v,r,c});st.copied.push(r+','+c);
+   P(['flattened.push_back(val);'],`flattened.push_back(${v}). flattened = ${list(st.flat.map(f=>f.v))}, size ${st.flat.length}.`,{at:[r,c],push:true});
+  });
+  st.c=undefined;st.val=undefined;
+  P(['for (int val : row)'],`No values left in row ${r}, so the inner loop ends.`+(r<N-1?` Back to the outer loop for row ${r+1}.`:''),{rowDone:true});
  });
- st.c=undefined;st.val=undefined;
- P(['for (int val : row)'],`No values left in row ${r}, so the inner loop ends.`+(r<mat.length-1?` Back to the outer loop for row ${r+1}.`:''),{rowDone:true});
-});
-st.r=undefined;st.row=undefined;
-P(['for (auto& row : matrix)'],`No rows left, so the outer loop ends. All ${st.flat.length} values are in flattened, in row order: ${list(st.flat.map(f=>f.v))}. Not sorted: each row was sorted, but row 1 starts with 2, which is smaller than 3 and 5 from row 0.`,{loopDone:true});
-const before=st.flat.map(f=>f.v);
-st.flat.sort((a,b)=>a.v-b.v||a.r-b.r||a.c-b.c);st.sorted=true;
-P(['sort(flattened.begin(), flattened.end());'],`sort puts all ${st.flat.length} values in non-decreasing order: ${list(before)} → ${list(st.flat.map(f=>f.v))}. The small labels show the cell each value came from. This sort is the costly part: O(N log N) for N = n·m values.`,{sortStep:true});
-st.n=st.flat.length;
-P(['int n = flattened.size();'],`n = flattened.size() = ${st.n}.`);
-st.mid=Math.floor(st.n/2);const ans=st.flat[st.mid].v;
-P(['return flattened[n / 2];'],`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. Note: this works because the count is odd. For an even count the problem asks for the average of the two middle values, but this code would return only the upper one, flattened[n / 2], and as an int.`,{res:ans,median:true});
-P(['cout << sol.findMedian(matrix)'],`Back in main: findMedian returned ${ans}, so cout prints ${ans}, then endl ends the line.`,{res:ans,out:String(ans),median:true,inMain:true});
-P(['return 0;'],`main returns 0: the program finished normally. Output: ${ans}. Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.`,{res:ans,out:String(ans),median:true,inMain:true,done:true});
+ st.r=undefined;st.row=undefined;
+ const before=st.flat.map(f=>f.v),dip=before.findIndex((v,i)=>i>0&&v<before[i-1]);
+ const why=dip<0?'Already in order here, but that is luck: rows are sorted one by one, not against each other.':`Not sorted: each row was sorted, but ${before[dip]} (from matrix[${st.flat[dip].r}][${st.flat[dip].c}]) comes after the bigger ${before[dip-1]}.`;
+ P(['for (auto& row : matrix)'],`No rows left, so the outer loop ends. All ${st.flat.length} values are in flattened, in row order: ${list(before)}. ${why}`,{loopDone:true});
+ st.flat.sort((a,b)=>a.v-b.v||a.r-b.r||a.c-b.c);st.sorted=true;
+ P(['sort(flattened.begin(), flattened.end());'],`sort puts all ${st.flat.length} values in non-decreasing order: ${list(before)} → ${list(st.flat.map(f=>f.v))}. The small labels show the cell each value came from. This sort is the costly part: O(N log N) for N = n·m values.`,{sortStep:true});
+ st.n=st.flat.length;
+ P(['int n = flattened.size();'],`n = flattened.size() = ${st.n}${st.n%2?', an odd count.':', an even count.'}`);
+ st.mid=Math.floor(st.n/2);
+ // For an even count the true median is the average of the two middle values; the code ignores that.
+ const even=st.n%2===0,lo=st.flat[st.mid-1].v,real=(lo+ans)/2;
+ if(even)st.even={lo:st.mid-1,real};
+ P(['return flattened[n / 2];'],even
+  ?`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}, so this returns ${ans}. But n is even: there are two middle values, flattened[${st.mid-1}] = ${lo} and flattened[${st.mid}] = ${ans}. The problem defines the median as their average, (${lo} + ${ans}) / 2 = ${real}. This code returns only the upper one, and as an int it could not hold ${real} anyway. Bug for even counts.`
+  :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. Note: this works because the count is odd. For an even count the problem asks for the average of the two middle values, but this code would return only the upper one, flattened[n / 2], and as an int.`,{res:ans,median:true});
+ P(['cout << sol.findMedian(matrix)'],`Back in main: findMedian returned ${ans}, so cout prints ${ans}, then endl ends the line.`+(even?` The expected answer is ${real}.`:''),{res:ans,out:String(ans),median:true,inMain:true});
+ P(['return 0;'],`main returns 0: the program finished normally. Output: ${ans}${even?` (expected ${real})`:''}. Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.`,{res:ans,out:String(ans),median:true,inMain:true,done:true});
+ // Layout: the list sits under the matrix and narrows its boxes when there are many values.
+ FS=Math.min(52,Math.floor(600/total));FY=GY+N*CS+70;
+ document.getElementById('mmb-svg').setAttribute('viewBox',`0 0 680 ${FY+(even?110:92)}`);
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
 
-const codeEl=document.getElementById('mmb-code'),lineEls=[];code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
-const sl=document.getElementById('mmb-slider');sl.max=S.length-1;
-const N=mat.length,W=mat[0].length,CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+W*CS+30;
-const FX=60,FS=52,FY=282,BX=i=>FX+i*FS,BM=i=>BX(i)+23;
+const codeEl=document.getElementById('mmb-code'),lineEls=[],sl=document.getElementById('mmb-slider');
+const CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+3*CS+30;
+const FX=60,BX=i=>FX+i*FS,BM=i=>BX(i)+(FS-6)/2;
 const note=(y,t,c,w)=>`<text x="${TX}" y="${y}" style="fill:${c||'var(--text-secondary)'};font-size:${w?13:12}px;font-weight:${w?500:400}">${t}</text>`;
-function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);
+function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6;
  // Matrix, with the row being copied and the current cell marked.
  for(let c=0;c<W;c++)h+=`<text x="${MX(c)}" y="34" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">${c}</text>`;
  mat.forEach((R,r)=>{const cr=s.r===r;
   h+=`<text x="${GX-10}" y="${MY(r)+5}" text-anchor="end" style="fill:${cr?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${cr?500:400}">${cr?'row '+r:r}</text>`;
-  R.forEach((v,c)=>{const done=cp[r+','+c],k=done?'accent':null;
-   const f=k?'var(--bg-accent)':'var(--surface-2)',b=k?'var(--text-accent)':'var(--border-strong)',t=k?'var(--text-accent)':'var(--text-primary)';
+  R.forEach((v,c)=>{const done=cp[r+','+c];
+   const f=done?'var(--bg-accent)':'var(--surface-2)',b=done?'var(--text-accent)':'var(--border-strong)',t=done?'var(--text-accent)':'var(--text-primary)';
    h+=`<rect x="${CX(c)}" y="${CY(r)}" width="50" height="50" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:17px;font-weight:500">${v}</text>`})});
  if(s.r!==undefined)h+=`<rect x="${CX(0)-6}" y="${CY(s.r)-6}" width="${W*CS+6}" height="62" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
  if(s.at)h+=`<rect x="${CX(s.at[1])-3}" y="${CY(s.at[0])-3}" width="56" height="56" rx="9" style="fill:none;stroke:${AMB};stroke-width:2.5"/>`;
@@ -179,33 +207,42 @@ function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);
  if(s.r!==undefined){h+=note(y,`row = matrix[${s.r}] = ${list(s.row)}`,AMB,1);y+=24}
  if(s.val!==undefined){h+=note(y,`val = ${s.val}  (matrix[${s.r}][${s.c}])`,'var(--text-accent)',1);y+=24}
  if(!s.sorted&&s.flat.length)h+=note(y,`copied ${s.flat.length} of ${N*W} values`);
- if(s.sorted){h+=note(y,'sorted: rows mixed into one order',undefined);y+=20;h+=note(y,'labels show each value’s cell')}
- if(s.median){y+=26;h+=note(y,`median = flattened[${s.mid}] = ${s.res}`,'var(--text-success)',1)}
+ if(s.sorted){h+=note(y,'sorted: rows mixed into one order');y+=20;h+=note(y,'labels show each value’s cell')}
+ if(s.median){y+=26;h+=note(y,`code returns flattened[${s.mid}] = ${s.res}`,s.even?'var(--text-warning)':'var(--text-success)',1);
+  if(s.even){y+=22;h+=note(y,`true median = (${s.flat[s.even.lo].v} + ${s.res}) / 2 = ${s.even.real}`,'var(--text-success)',1)}}
  // The flattened vector.
  if(s.has)h+=`<text x="${FX}" y="${FY-30}" style="fill:var(--text-secondary);font-size:12px">flattened${s.sorted?' (sorted)':''}  ·  size ${s.flat.length}</text>`;
- if(s.has&&!s.flat.length)h+=`<rect x="${FX}" y="${FY}" width="${N*W*FS-6}" height="46" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/><text x="${FX+12}" y="${FY+28}" style="fill:var(--text-muted);font-size:12px">empty</text>`;
- s.flat.forEach((f,i)=>{const last=s.push&&i===s.flat.length-1,mid=s.median&&i===s.mid,k=mid?'success':last?'accent':null;
-  const fl=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':'var(--border-success)'):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  h+=`<text x="${BM(i)}" y="${FY-8}" text-anchor="middle" style="fill:${mid?'var(--text-success)':'var(--text-muted)'};font-size:11px">${i}</text>`;
-  h+=`<rect x="${BX(i)}" y="${FY}" width="46" height="46" rx="7" style="fill:${fl};stroke:${b}"/><text x="${BM(i)}" y="${FY+29}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${f.v}</text>`;
-  h+=`<text x="${BM(i)}" y="${FY+62}" text-anchor="middle" style="fill:var(--text-muted);font-size:10px">[${f.r}][${f.c}]</text>`});
- if(s.median)h+=`<text x="${BM(s.mid)}" y="${FY+82}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 = ${s.mid}</text>`;
+ if(s.has&&!s.flat.length)h+=`<rect x="${FX}" y="${FY}" width="${N*W*FS-6}" height="${BW}" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/><text x="${FX+12}" y="${FY+BW/2+4}" style="fill:var(--text-muted);font-size:12px">empty</text>`;
+ s.flat.forEach((f,i)=>{const last=s.push&&i===s.flat.length-1,mid=s.median&&i===s.mid,lo=s.median&&s.even&&i===s.even.lo,k=mid?(s.even?'warning':'success'):last?'accent':null;
+  const fl=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  h+=`<text x="${BM(i)}" y="${FY-8}" text-anchor="middle" style="fill:${mid?`var(--text-${s.even?'warning':'success'})`:'var(--text-muted)'};font-size:11px">${i}</text>`;
+  h+=`<rect x="${BX(i)}" y="${FY}" width="${BW}" height="${BW}" rx="7" style="fill:${fl};stroke:${b}"/><text x="${BM(i)}" y="${FY+BW/2+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${f.v}</text>`;
+  if(lo)h+=`<rect x="${BX(i)-3}" y="${FY-3}" width="${BW+6}" height="${BW+6}" rx="9" style="fill:none;stroke:var(--text-success);stroke-width:2;stroke-dasharray:4 3"/>`;
+  h+=`<text x="${BM(i)}" y="${FY+BW+16}" text-anchor="middle" style="fill:var(--text-muted);font-size:10px">[${f.r}][${f.c}]</text>`});
+ if(s.median){const yy=FY+BW+36;
+  h+=`<text x="${BM(s.mid)}" y="${yy}" text-anchor="middle" style="fill:var(--text-${s.even?'warning':'success'});font-size:12px;font-weight:500">n / 2 = ${s.mid}</text>`;
+  if(s.even)h+=`<text x="${BM(s.even.lo)}" y="${yy+18}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 - 1 = ${s.even.lo}: ignored by the code</text>`}
  document.getElementById('mmb-svg').innerHTML=h;
  const cond=document.getElementById('mmb-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.push)cond.innerHTML=pill(`flattened.push_back(${s.val})`,'a')+`<i>→ size ${s.flat.length}</i>`;
  else if(s.sortStep)cond.innerHTML=pill(`sort → ${list(s.flat.map(f=>f.v))}`,'a');
- else if(s.out!==undefined)cond.innerHTML=pill(`output: ${s.out}`,'t');
- else if(s.median)cond.innerHTML=pill(`n / 2 = ${s.n} / 2 = ${s.mid}`)+'<i>→</i>'+pill(`flattened[${s.mid}] = ${s.res}`,'t');
+ else if(s.out!==undefined)cond.innerHTML=pill(`output: ${s.out}`,s.even?'w':'t')+(s.even?`<i>expected ${s.even.real}</i>`:'');
+ else if(s.median)cond.innerHTML=pill(`n / 2 = ${s.n} / 2 = ${s.mid}`)+'<i>→</i>'+pill(`flattened[${s.mid}] = ${s.res}`,s.even?'w':'t')+(s.even?'<i>but n is even →</i>'+pill(`(${s.flat[s.even.lo].v} + ${s.res}) / 2 = ${s.even.real}`,'t'):'');
  else cond.innerHTML='<i>copy every value → sort → take the middle one</i>'}
 const fmt=v=>v===undefined?'–':Array.isArray(v)?list(v):String(v);
 let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('mmb-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
+function render(){const s=S[cur];const m=document.getElementById('mmb-msg');m.textContent=s.msg;m.style.borderColor=s.done?(s.even?'var(--border-warning)':'var(--border-success)'):'var(--border)';
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const v=[["row",s.row],["val",s.val],["flattened.size()",s.has?s.flat.length:undefined],["n",s.n],["n / 2",s.mid],["flattened[n / 2]",s.mid!==undefined?s.flat[s.mid].v:undefined]];
- const ok='var(--text-success)';
- document.getElementById('mmb-vars').innerHTML=v.map(([k,x])=>`<div class="mmb-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="mmb-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:${ok}">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:${ok}">${s.res}</b></div>`:'');
+ const c=s.even?'warning':'success';
+ document.getElementById('mmb-vars').innerHTML=v.map(([k,x])=>`<div class="mmb-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="mmb-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?` (expected ${s.even.real})`:''}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('mmb-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('mmb-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#mmb-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='main'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('mmb-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('mmb-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
 document.getElementById('mmb-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
 document.getElementById('mmb-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
 document.getElementById('mmb-reset').onclick=()=>{stop();cur=0;render()};
@@ -213,7 +250,7 @@ sl.oninput=()=>{stop();cur=+sl.value;render()};
 document.getElementById('mmb-play').onclick=function(){if(timer){stop();return}
 if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
 timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+pick(location.hash==='#even'?'even':'main');
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
