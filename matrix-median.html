@@ -109,7 +109,7 @@
 .mm-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
 </style>
 <div class="mm" data-dry-run="matrix-median" data-prefix="mm">
-<h2 class="sr-only">Line-by-line dry run of the optimal matrix median: binary search on the answer value between the smallest first-column value and the largest last-column value. For each mid, an upper-bound binary search on every row counts the values less than or equal to mid; the answer is the smallest value whose count exceeds (n·m) / 2. Example 1: [1,2,3,4,5], [8,9,11,12,13], [21,23,25,27,29] gives 11. Example 2: [1,3,5], [2,6,9], [3,6,9] gives 5. Example 3: [1,4,9], [2,5,6], [3,7,8], [10,11,12] has 12 values: the code returns 7, but the median of an even count is (6 + 7) / 2 = 6.5.</h2>
+<h2 class="sr-only">Line-by-line dry run of the optimal matrix median: binary search on the answer value between the smallest first-column value and the largest last-column value. For each mid, an upper-bound binary search on every row counts the values less than or equal to mid; the answer is the smallest value whose count exceeds (n·m) / 2. Example 1: [1,2,3,4,5], [8,9,11,12,13], [21,23,25,27,29] gives 11. Example 2: [1,3,5], [2,6,9], [3,6,9] gives 5. Example 3: [1,4,9], [2,5,6], [3,7,8], [10,11,12] has 12 values, an even count that the constraints rule out (they guarantee n · m is odd): the code returns 7, the upper of the two middle values 6 and 7.</h2>
 <div class="mm-cases" id="mm-cases" role="group" aria-label="Test case"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="mm-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
@@ -133,7 +133,7 @@
 const CASES={
  main:{tab:'Example 1: 3 × 5',mat:[[1,2,3,4,5],[8,9,11,12,13],[21,23,25,27,29]]},
  small:{tab:'Example 2: 3 × 3',mat:[[1,3,5],[2,6,9],[3,6,9]]},
- even:{tab:'Example 3: 4 × 3 (even count)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
+ even:{tab:'Example 3: 4 × 3 (even count, outside constraints)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
 };
 const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "private:", "    // Function to find the upper bound of an element in a sorted row", "    int upperBound(vector<int>& arr, int x, int m) {", "        int low = 0, high = m - 1;", "        int ans = m; // Default answer is beyond the array size", "", "        // Apply binary search", "        while (low <= high) {", "            int mid = (low + high) / 2;", "", "            // If arr[mid] > x, it can be a possible upper bound", "            if (arr[mid] > x) {", "                ans = mid;", "                // Look for smaller upper bound on the left", "                high = mid - 1;", "            } else {", "                low = mid + 1;", "            }", "        }", "        return ans; // Return the upper bound", "    }", "", "    // Function to count how many elements in the matrix are less than or equal to x", "    int countSmallEqual(vector<vector<int>>& matrix, int n, int m, int x) {", "        int cnt = 0;", "        for (int i = 0; i < n; i++) {", "            cnt += upperBound(matrix[i], x, m); // Count the elements in each row", "        }", "        return cnt; // Return total count", "    }", "", "public:", "    // Function to find the median element in a sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        int n = matrix.size(); // Number of rows", "        int m = matrix[0].size(); // Number of columns", "", "        int low = INT_MAX, high = INT_MIN;", "", "        // Initialize low and high to the first and last elements of the matrix", "        for (int i = 0; i < n; i++) {", "            low = min(low, matrix[i][0]);", "            high = max(high, matrix[i][m - 1]);", "        }", "", "        // We need the element at the (n*m)/2th position", "        int req = (n * m) / 2;", "", "        // Perform binary search to find the median", "        while (low <= high) {", "            int mid = low + (high - low) / 2;", "", "            // Count how many elements are less than or equal to mid", "            int smallEqual = countSmallEqual(matrix, n, m, mid);", "", "            // Adjust search bounds based on the count", "            if (smallEqual <= req) low = mid + 1;", "            else high = mid - 1;", "        }", "", "        return low; // The answer is the low value after the binary search", "    }", "};", "", "int main() {", "    // Example matrix", "    vector<vector<int>> matrix = {{1, 2, 3, 4, 5},", "                                  {8, 9, 11, 12, 13},", "                                  {21, 23, 25, 27, 29}};", "", "    // Create an instance of Solution class", "    Solution sol;", "", "    // Call the function to find the median", "    int ans = sol.findMedian(matrix);", "", "    // Print the result", "    cout << \"The median element is: \" << ans << endl;", "", "    return 0;", "}"];
 const IMAX=2147483647,IMIN=-2147483648;
@@ -168,7 +168,7 @@ function build(key){
   P([L.fmFor,LN('low = min(low',FM),LN('high = max(high',FM)],`i = ${i}: row ${i} is sorted, so its smallest value is matrix[${i}][0] = ${R[0]} and its largest is matrix[${i}][${W-1}] = ${R[W-1]}. low = min(${f(pl)}, ${R[0]}) = ${st.low}, high = max(${f(ph)}, ${R[W-1]}) = ${st.high}.`,{edge:i})});
  st.fi=undefined;st.lh=true;
  P([L.fmFor],`i = ${N}: ${N} < ${N} is false, so the loop ends. The median must lie between low = ${st.low} and high = ${st.high}. Only first and last columns were read: O(n).`);
- st.req=req;P([LN('int req = (n * m) / 2;',FM)],`req = (n · m) / 2 = ${total} / 2 = ${req}. In sorted order the median sits at index ${req}, so exactly ${req} values come before it. The answer is the smallest value x with more than ${req} values ≤ x.`);
+ st.req=req;P([LN('int req = (n * m) / 2;',FM)],`req = (n · m) / 2 = ${total} / 2 = ${req}. In sorted order the median sits at index ${req}, so exactly ${req} values come before it. The answer is the smallest value x with more than ${req} values ≤ x.`+(total%2?` The constraints guarantee n · m is odd, so index ${req} is the one middle value.`:` Here n · m is even, which the constraints rule out: there are two middle values, and index ${req} is the upper one.`));
  while(true){
   const ok=st.low<=st.high;
   P([L.fmWhile],ok?`low = ${st.low} ≤ high = ${st.high}: the range of candidate values is not empty, so search on.`:`low = ${st.low} > high = ${st.high}: no values left to try, so the loop ends.`,{chk:ok?'t':'f'});
@@ -204,11 +204,11 @@ function build(key){
  ANS=st.low;st.res=ANS;st.mid=undefined;st.rows=[];st.se=undefined;st.cnt=undefined;
  const even=total%2===0,real=even?(sorted[req-1]+sorted[req])/2:ANS;
  if(even)st.even={real,lo:sorted[req-1]};
- P([LN('return low;',FM)],`return low = ${ANS}. low moved up only past values whose count was too small, and high moved down past values with enough, so low ends on the smallest value with more than ${req} values ≤ it: the value at sorted index ${req}, which is ${ANS}. ${ANS} is always a value from the matrix, even though many of the mid values tried were not.`+(even?` But n · m = ${total} is even: the median is the average of the two middle values, (${sorted[req-1]} + ${sorted[req]}) / 2 = ${real}. Like the brute force, this returns only the upper one (sorted index n·m / 2), and an int could not hold ${real} anyway.`:''),{median:true});
+ P([LN('return low;',FM)],`return low = ${ANS}. low moved up only past values whose count was too small, and high moved down past values with enough, so low ends on the smallest value with more than ${req} values ≤ it: the value at sorted index ${req}, which is ${ANS}. ${ANS} is always a value from the matrix, even though many of the mid values tried were not.`+(even?` n · m = ${total} is even here, which the constraints rule out. This input has two middle values, ${sorted[req-1]} and ${sorted[req]}; like the brute force, the code returns the upper one. Their average would be ${real}, but the problem never asks for it.`:''),{median:true});
  P([L.call],`Back in main: ans = ${ANS}.`,{inMain:true,median:true});
  st.out=`The median element is: ${ANS}`;
- P(['cout << "The median element is: "'],`cout prints "The median element is: ${ANS}" and endl ends the line.`+(even?` The expected answer is ${real}.`:''),{inMain:true,median:true});
- P(['return 0;'],`main returns 0. Output: The median element is: ${ANS}${even?` (expected ${real})`:''}. Time O(log(max − min) · n · log m): about log₂(${VMAX} − ${VMIN}) rounds, each with one binary search per row. Extra space O(1), against O(n·m) for the brute force’s copy and sort.`,{inMain:true,median:true,done:true});
+ P(['cout << "The median element is: "'],`cout prints "The median element is: ${ANS}" and endl ends the line.`+(even?` This input breaks the odd-count constraint, so ${ANS} is the upper middle value, not an average.`:''),{inMain:true,median:true});
+ P(['return 0;'],`main returns 0. Output: The median element is: ${ANS}${even?' (even count, outside the constraints)':''}. Time O(log(max − min) · n · log m): about log₂(${VMAX} − ${VMIN}) rounds, each with one binary search per row. Extra space O(1), against O(n·m) for the brute force’s copy and sort.`,{inMain:true,median:true,done:true});
  document.getElementById('mm-svg').setAttribute('viewBox',`0 0 680 ${GY+N*CS+40}`);
  codeEl.innerHTML='';lineEls.length=0;
  code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
@@ -256,13 +256,13 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   const used={};tags.forEach(([t,c])=>{const k=used[c]=(used[c]||0)+1;h+=T(RXc(c)+19,GY+54+k*14,t,t==='ans'?'var(--text-success)':t==='mid'?AMB:'var(--text-accent)',11,1)});
   if(hi<0)h+=T(RX,GY+120,'high = -1','var(--text-accent)',11,1,'start')}
  if(s.ubDone)h+=T(RX,GY+128,`row ${s.ci}: ${s.ub.ans} value${s.ub.ans===1?'':'s'} ≤ ${s.mid}`,'var(--text-accent)',12,1,'start');
- if(s.median&&s.even)h+=T(RX,GY+20,`returns ${s.res}; true median (${s.even.lo} + ${s.res}) / 2 = ${s.even.real}`,'var(--text-warning)',12,1,'start');
+ if(s.median&&s.even)h+=T(RX,GY+20,'even count: outside constraints','var(--text-warning)',12,1,'start')+T(RX,GY+40,`returns the upper middle value, ${s.res}`,'var(--text-warning)',12,1,'start');
  document.getElementById('mm-svg').innerHTML=h;
  const cond=document.getElementById('mm-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.chk)+`<i>→ ${s.chk==='t'?'true':'false, exit loop'}</i>`;
  else if(s.ubm)cond.innerHTML=pill(`arr[${s.ubm.at}] > x → ${mat[s.ci][s.ubm.at]} > ${s.mid}`,s.ubm.big?'t':'f')+`<i>→ ${s.ubm.big?`ans = ${s.ubm.at}, high = ${s.ub.hi}`:`low = ${s.ub.lo}`}</i>`;
  else if(s.dec)cond.innerHTML=pill(`smallEqual <= req → ${s.se2} <= ${s.req}`,s.dec==='low'?'t':'f')+`<i>→ ${s.dec==='low'?`low = ${s.low}`:`high = ${s.high}`}</i>`;
- else if(s.out!==undefined)cond.innerHTML=pill(s.out,s.even?'w':'t')+(s.even?`<i>expected ${s.even.real}</i>`:'');
+ else if(s.out!==undefined)cond.innerHTML=pill(s.out,s.even?'w':'t')+(s.even?`<i>even count, outside constraints</i>`:'');
  else if(s.median)cond.innerHTML=pill(`return low = ${s.res}`,s.even?'w':'t');
  else cond.innerHTML='<i>binary search on the value: count values ≤ mid with one upper bound per row</i>'}
 const fmt=v=>v===undefined?'–':v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':String(v);
@@ -274,7 +274,7 @@ function render(){const s=S[cur];const m=document.getElementById('mm-msg');m.tex
  const cs=[['i',s.ci],['cnt',s.cnt],['x',s.cnt!==undefined?s.mid:undefined]];
  const ub=[['low',u&&(s.ubm?s.ubm.lo:u.lo)],['high',u&&(s.ubm?s.ubm.hi:u.hi)],['mid',s.ubm&&s.ubm.at],['ans',u&&u.ans]];
  const c=s.even?'warning':'success';
- document.getElementById('mm-vars').innerHTML='<div class="mm-vh">findMedian</div>'+fm.map(box).join('')+'<div class="mm-vh">countSmallEqual</div>'+cs.map(box).join('')+'<div class="mm-vh">upperBound</div>'+ub.map(box).join('')+(s.res!==undefined?`<div class="mm-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?` (expected ${s.even.real})`:''}</b></div>`:'');
+ document.getElementById('mm-vars').innerHTML='<div class="mm-vh">findMedian</div>'+fm.map(box).join('')+'<div class="mm-vh">countSmallEqual</div>'+cs.map(box).join('')+'<div class="mm-vh">upperBound</div>'+ub.map(box).join('')+(s.res!==undefined?`<div class="mm-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?' (even count, outside constraints)':''}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('mm-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('mm-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 function pick(k){stop();which=k;build(k);cur=0;

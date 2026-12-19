@@ -107,7 +107,7 @@
 .mmb-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
 </style>
 <div class="mmb" data-dry-run="matrix-median" data-prefix="mmb">
-<h2 class="sr-only">Line-by-line dry run of the brute force matrix median: copy every value of the row-wise sorted matrix [1,3,5], [2,6,9], [3,6,9] into one list, sort it and return the middle element, 5. A second example, [1,4,9], [2,5,6], [3,7,8], [10,11,12], has 12 values: the code returns 7, but the median of an even count is (6 + 7) / 2 = 6.5.</h2>
+<h2 class="sr-only">Line-by-line dry run of the brute force matrix median: copy every value of the row-wise sorted matrix [1,3,5], [2,6,9], [3,6,9] into one list, sort it and return the middle element, 5. A second example, [1,4,9], [2,5,6], [3,7,8], [10,11,12], has 12 values, an even count that the constraints rule out (they guarantee n · m is odd): the code returns 7, the upper of the two middle values 6 and 7.</h2>
 <div class="mmb-cases" id="mmb-cases" role="group" aria-label="Test case"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="mmb-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
@@ -129,9 +129,9 @@
 // Two inputs. main() in the code panel shows the chosen matrix, so the code always matches the run.
 const CASES={
  main:{tab:'Example 1: 3 × 3 (odd count)',mat:[[1,3,5],[2,6,9],[3,6,9]]},
- even:{tab:'Example 2: 4 × 3 (even count)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
+ even:{tab:'Example 2: 4 × 3 (even count, outside constraints)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
 };
-const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};", "", "// Driver code", "int main() {", "    vector<vector<int>> matrix = {", "        {1, 3, 5},", "        {2, 6, 9},", "        {3, 6, 9}", "    };", "    Solution sol;", "    cout << sol.findMedian(matrix) << endl;  // Output: 5", "    return 0;", "}"];
+const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element because the constraints clearly states that (n * m) will always be odd", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};", "", "// Driver code", "int main() {", "    vector<vector<int>> matrix = {", "        {1, 3, 5},", "        {2, 6, 9},", "        {3, 6, 9}", "    };", "    Solution sol;", "    cout << sol.findMedian(matrix) << endl;  // Output: 5", "    return 0;", "}"];
 let mat,code,isCm,S,st,N,W,FS,FY,which;
 const list=a=>`[${a.join(', ')}]`;
 // The user's code, with main()'s matrix rows and output comment set to the chosen case.
@@ -172,14 +172,14 @@ function build(k){
  st.n=st.flat.length;
  P(['int n = flattened.size();'],`n = flattened.size() = ${st.n}${st.n%2?', an odd count.':', an even count.'}`);
  st.mid=Math.floor(st.n/2);
- // For an even count the true median is the average of the two middle values; the code ignores that.
+ // The constraints guarantee an odd count. The even example only shows what the code would do outside them.
  const even=st.n%2===0,lo=st.flat[st.mid-1].v,real=(lo+ans)/2;
  if(even)st.even={lo:st.mid-1,real};
  P(['return flattened[n / 2];'],even
-  ?`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}, so this returns ${ans}. But n is even: there are two middle values, flattened[${st.mid-1}] = ${lo} and flattened[${st.mid}] = ${ans}. The problem defines the median as their average, (${lo} + ${ans}) / 2 = ${real}. This code returns only the upper one, and as an int it could not hold ${real} anyway. Bug for even counts.`
-  :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. Note: this works because the count is odd. For an even count the problem asks for the average of the two middle values, but this code would return only the upper one, flattened[n / 2], and as an int.`,{res:ans,median:true});
- P(['cout << sol.findMedian(matrix)'],`Back in main: findMedian returned ${ans}, so cout prints ${ans}, then endl ends the line.`+(even?` The expected answer is ${real}.`:''),{res:ans,out:String(ans),median:true,inMain:true});
- P(['return 0;'],`main returns 0: the program finished normally. Output: ${ans}${even?` (expected ${real})`:''}. Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.`,{res:ans,out:String(ans),median:true,inMain:true,done:true});
+  ?`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}, so this returns ${ans}. n is even here, which the constraints rule out: they guarantee n · m is odd, so a real input always has one middle value. This input has two, flattened[${st.mid-1}] = ${lo} and flattened[${st.mid}] = ${ans}, and the code returns the upper one. Their average would be ${real}, but the problem never asks for it.`
+  :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. The constraints guarantee n · m is odd, so there is always exactly one middle value and flattened[n / 2] is it.`,{res:ans,median:true});
+ P(['cout << sol.findMedian(matrix)'],`Back in main: findMedian returned ${ans}, so cout prints ${ans}, then endl ends the line.`+(even?` This input breaks the odd-count constraint, so ${ans} is the upper middle value, not an average.`:''),{res:ans,out:String(ans),median:true,inMain:true});
+ P(['return 0;'],`main returns 0: the program finished normally. Output: ${ans}${even?` (even count, outside the constraints)`:''}. Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.`,{res:ans,out:String(ans),median:true,inMain:true,done:true});
  // Layout: the list sits under the matrix and narrows its boxes when there are many values.
  FS=Math.min(52,Math.floor(600/total));FY=GY+N*CS+70;
  document.getElementById('mmb-svg').setAttribute('viewBox',`0 0 680 ${FY+(even?110:92)}`);
@@ -209,7 +209,7 @@ function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6
  if(!s.sorted&&s.flat.length)h+=note(y,`copied ${s.flat.length} of ${N*W} values`);
  if(s.sorted){h+=note(y,'sorted: rows mixed into one order');y+=20;h+=note(y,'labels show each value’s cell')}
  if(s.median){y+=26;h+=note(y,`code returns flattened[${s.mid}] = ${s.res}`,s.even?'var(--text-warning)':'var(--text-success)',1);
-  if(s.even){y+=22;h+=note(y,`true median = (${s.flat[s.even.lo].v} + ${s.res}) / 2 = ${s.even.real}`,'var(--text-success)',1)}}
+  if(s.even){y+=22;h+=note(y,`even count: outside constraints`,'var(--text-warning)',1)}}
  // The flattened vector.
  if(s.has)h+=`<text x="${FX}" y="${FY-30}" style="fill:var(--text-secondary);font-size:12px">flattened${s.sorted?' (sorted)':''}  ·  size ${s.flat.length}</text>`;
  if(s.has&&!s.flat.length)h+=`<rect x="${FX}" y="${FY}" width="${N*W*FS-6}" height="${BW}" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/><text x="${FX+12}" y="${FY+BW/2+4}" style="fill:var(--text-muted);font-size:12px">empty</text>`;
@@ -221,13 +221,13 @@ function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6
   h+=`<text x="${BM(i)}" y="${FY+BW+16}" text-anchor="middle" style="fill:var(--text-muted);font-size:10px">[${f.r}][${f.c}]</text>`});
  if(s.median){const yy=FY+BW+36;
   h+=`<text x="${BM(s.mid)}" y="${yy}" text-anchor="middle" style="fill:var(--text-${s.even?'warning':'success'});font-size:12px;font-weight:500">n / 2 = ${s.mid}</text>`;
-  if(s.even)h+=`<text x="${BM(s.even.lo)}" y="${yy+18}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 - 1 = ${s.even.lo}: ignored by the code</text>`}
+  if(s.even)h+=`<text x="${BM(s.even.lo)}" y="${yy+18}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 - 1 = ${s.even.lo}: the other middle value</text>`}
  document.getElementById('mmb-svg').innerHTML=h;
  const cond=document.getElementById('mmb-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.push)cond.innerHTML=pill(`flattened.push_back(${s.val})`,'a')+`<i>→ size ${s.flat.length}</i>`;
  else if(s.sortStep)cond.innerHTML=pill(`sort → ${list(s.flat.map(f=>f.v))}`,'a');
- else if(s.out!==undefined)cond.innerHTML=pill(`output: ${s.out}`,s.even?'w':'t')+(s.even?`<i>expected ${s.even.real}</i>`:'');
- else if(s.median)cond.innerHTML=pill(`n / 2 = ${s.n} / 2 = ${s.mid}`)+'<i>→</i>'+pill(`flattened[${s.mid}] = ${s.res}`,s.even?'w':'t')+(s.even?'<i>but n is even →</i>'+pill(`(${s.flat[s.even.lo].v} + ${s.res}) / 2 = ${s.even.real}`,'t'):'');
+ else if(s.out!==undefined)cond.innerHTML=pill(`output: ${s.out}`,s.even?'w':'t')+(s.even?`<i>even count, outside constraints</i>`:'');
+ else if(s.median)cond.innerHTML=pill(`n / 2 = ${s.n} / 2 = ${s.mid}`)+'<i>→</i>'+pill(`flattened[${s.mid}] = ${s.res}`,s.even?'w':'t')+(s.even?'<i>n is even: outside constraints</i>':'');
  else cond.innerHTML='<i>copy every value → sort → take the middle one</i>'}
 const fmt=v=>v===undefined?'–':Array.isArray(v)?list(v):String(v);
 let cur=0,timer=null;
@@ -235,7 +235,7 @@ function render(){const s=S[cur];const m=document.getElementById('mmb-msg');m.te
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const v=[["row",s.row],["val",s.val],["flattened.size()",s.has?s.flat.length:undefined],["n",s.n],["n / 2",s.mid],["flattened[n / 2]",s.mid!==undefined?s.flat[s.mid].v:undefined]];
  const c=s.even?'warning':'success';
- document.getElementById('mmb-vars').innerHTML=v.map(([k,x])=>`<div class="mmb-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="mmb-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?` (expected ${s.even.real})`:''}</b></div>`:'');
+ document.getElementById('mmb-vars').innerHTML=v.map(([k,x])=>`<div class="mmb-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="mmb-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?' (even count, outside constraints)':''}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('mmb-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('mmb-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 function pick(k){stop();which=k;build(k);cur=0;
