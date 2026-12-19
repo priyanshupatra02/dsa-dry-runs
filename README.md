@@ -50,6 +50,7 @@ shared/problems.js             Single list of problems, inputs and approaches
 shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
+shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
@@ -67,6 +68,12 @@ Each dry-run page keeps its own visualisation and step logic. Everything around 
 ```
 
 `shared/dry-run.js` then wires the keyboard callbacks to the page's own `<prefix>-prev`, `<prefix>-next` and `<prefix>-play` buttons, and moves `<prefix>-code` into its own column: beside the diagram on screens 1100px and wider (sticky, scrolling to the active line, with a drag handle between the columns), below it on narrower ones. A page that needs different behaviour can call `DryRun.mount({ root, problem, controls, code, onNext, onPrev, onPlay })` with its own callbacks instead.
+
+## Debugging a page
+
+Open any dry-run page with `?debug` in the URL, for example `book-allocation.html?debug`, and open the browser console. `shared/debug.js` then logs one collapsed group per step: the highlighted code line, the message, the variable cards and the page's step snapshot. It warns when a step highlights no line or a blank or comment line, when the message is empty, when `undefined` or `NaN` shows in the variables or the diagram, and when diagram text is drawn outside the svg. `DryRunDebug.dump()` prints every step as a table.
+
+`?debug=1` keeps debugging on for later visits (stored in localStorage) and `?debug=0` turns it off. Without it, the file is never loaded.
 
 ## Adding a dry run
 

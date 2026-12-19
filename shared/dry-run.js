@@ -204,6 +204,17 @@
     });
     // Step animations. Loaded last, once the page is in its final layout.
     document.head.append(el('script', { src: new URL('motion.js', HERE).href }));
+    // Debug logger, only when asked for: ?debug turns it on, ?debug=1 remembers it, ?debug=0 forgets it.
+    if (debugOn()) document.head.append(el('script', { src: new URL('debug.js', HERE).href }));
+  }
+
+  function debugOn() {
+    const q = new URLSearchParams(location.search).get('debug');
+    try {
+      if (q === '1') localStorage.setItem('dr-debug', '1');
+      if (q === '0') localStorage.removeItem('dr-debug');
+      return (q !== null && q !== '0') || localStorage.getItem('dr-debug') === '1';
+    } catch { return q !== null && q !== '0'; }
   }
 
   window.DryRun = { mount, findProblem };

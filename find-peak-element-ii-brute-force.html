@@ -170,7 +170,7 @@ function draw(s){const inLoop=s.row!==undefined&&s.row<N&&s.col!==undefined&&s.c
   if(pk.some(q=>q.r===r&&q.c===c))o.ring='var(--text-accent)';
   h+=cell(r,c,o)}
  let y=44;h+=note(y,`cells checked: ${s.seen} / ${N*M}`);y+=24;
- if(s.maxi!==undefined){h+=note(y,s.ans[0]<0?`maxi = ${s.maxi}, nothing picked`:`maxi = ${s.maxi} at [${s.ans.join(', ')}]`,s.ans[0]<0?undefined:'var(--text-success)',1);y+=24}
+ if(s.maxi!==undefined){h+=note(y,!s.ans||s.ans[0]<0?`maxi = ${s.maxi}, nothing picked`:`maxi = ${s.maxi} at [${s.ans.join(', ')}]`,!s.ans||s.ans[0]<0?undefined:'var(--text-success)',1);y+=24}
  if(inLoop){const v=mat[s.row][s.col];h+=note(y,`checking [${s.row}][${s.col}] = ${v}`,'var(--text-accent)');y+=24}
  if(s.check){const [r,c]=s.res;h+=note(y,`peak check for ${mat[r][c]}:`,'var(--text-success)',1);y+=22;nbrs(r,c).forEach(o=>{h+=note(y,`${o.n}: ${o.v}${o.r<0||o.r>=N||o.c<0||o.c>=M?' (outside)':''} < ${mat[r][c]}`);y+=19})}
  h+=`<rect x="${GX}" y="${GY+N*CS+16}" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="${GX+15}" y="${GY+N*CS+25}" style="fill:var(--text-secondary);font-size:11px">largest so far</text><rect x="${GX+110}" y="${GY+N*CS+16}" width="10" height="10" rx="2" style="fill:none;stroke:var(--text-accent);stroke-width:2"/><text x="${GX+125}" y="${GY+N*CS+25}" style="fill:var(--text-secondary);font-size:11px">current cell</text><rect x="${GX+210}" y="${GY+N*CS+16}" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong);opacity:.4"/><text x="${GX+225}" y="${GY+N*CS+25}" style="fill:var(--text-secondary);font-size:11px">faded: not checked yet</text>`;

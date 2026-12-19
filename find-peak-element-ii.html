@@ -213,7 +213,7 @@ function draw(s){const live=s.row!==undefined&&!s.inCall&&!s.done,gL=live&&s.mid
  // Right panel
  let y=44;
  if(s.low!==undefined&&s.high!==undefined){h+=note(y,`columns in play: ${s.low<=s.high?`${s.low} to ${s.high}`:'none'}`);y+=24}
- if(s.inCall){h+=note(y,`maxElement(arr, col = ${s.col})`,AMB,1);y+=22;h+=note(y,`max_val = ${fv(s.max_val)}${s.index>=0?` at row ${s.index}`:''}`,s.index>=0?'var(--text-success)':undefined);y+=22;
+ if(s.inCall){h+=note(y,`maxElement(arr, col = ${s.col})`,AMB,1);y+=22;if(s.max_val!==undefined)h+=note(y,`max_val = ${fv(s.max_val)}${s.index>=0?` at row ${s.index}`:''}`,s.index>=0?'var(--text-success)':undefined);y+=22;
   if(s.i!==undefined&&s.i<N)h+=note(y,`checking row ${s.i}: ${mat[s.i][s.col]}`,'var(--text-accent)')}
  else if(s.row!==undefined&&!s.check){const v=mat[s.row][s.mid];
   h+=note(y,`column ${s.mid} max: ${v} at row ${s.row}`,'var(--text-success)',1);y+=22;
