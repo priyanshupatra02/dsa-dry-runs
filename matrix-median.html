@@ -155,10 +155,10 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
    const v=R[c],k=isM?(m.big?'success':'accent'):isA?'success':null;
    h+=`<rect x="${x}" y="${GY}" width="38" height="38" rx="6" style="fill:${k?`var(--bg-${k})`:'var(--surface-2)'};stroke:${isM?AMB:k?`var(--border-${k})`:'var(--border-strong)'};stroke-width:${isM?2:1};opacity:${inR||isA||c===u.ans?1:.45}"/>`+T(x+19,GY+24,v,k?`var(--text-${k})`:'var(--text-primary)',14,1)}
   for(let c=0;c<=W;c++)h+=T(RXc(c)+19,GY+52,c,'var(--text-muted)',10);
-  const tags=[];if(lo<=W-1||lo===W)tags.push(['low',lo]);if(hi>=0)tags.push(['high',hi]);if(m)tags.push(['mid',m.at]);tags.push(['ans',u.ans]);
+  const tags=[];if(lo<=W-1||lo===W)tags.push(['low',lo]);tags.push(['high',hi]);if(hi<0)h+=T(RXc(-1)+19,GY+52,-1,'var(--text-muted)',10);if(m)tags.push(['mid',m.at]);tags.push(['ans',u.ans]);
   const used={};tags.forEach(([t,c])=>{const k=used[c]=(used[c]||0)+1;h+=T(RXc(c)+19,GY+54+k*14,t,t==='ans'?'var(--text-success)':t==='mid'?AMB:'var(--text-accent)',11,1)});
-  if(hi<0)h+=T(RX,GY+120,'high = -1','var(--text-accent)',11,1,'start')}
- if(s.ubDone)h+=T(RX,GY+128,`row ${s.ci}: ${s.ub.ans} value${s.ub.ans===1?'':'s'} ≤ ${s.mid}`,'var(--text-accent)',12,1,'start');
+  }
+ if(s.ubDone)h+=T(RX,GY+134,`row ${s.ci}: ${s.ub.ans} value${s.ub.ans===1?'':'s'} ≤ ${s.mid}`,'var(--text-accent)',12,1,'start');
  if(s.median&&s.even)h+=T(RX,GY+20,'even count: outside constraints','var(--text-warning)',12,1,'start')+T(RX,GY+40,`returns the upper middle value, ${s.res}`,'var(--text-warning)',12,1,'start');
  document.getElementById('mm-svg').innerHTML=h;
  const cond=document.getElementById('mm-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
