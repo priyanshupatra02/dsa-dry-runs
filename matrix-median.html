@@ -109,7 +109,7 @@
 .mm-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
 </style>
 <div class="mm" data-dry-run="matrix-median" data-prefix="mm">
-<h2 class="sr-only">Line-by-line dry run of the optimal matrix median: binary search on the answer value between the smallest first-column value and the largest last-column value. For each mid, an upper-bound binary search on every row counts the values less than or equal to mid; the answer is the smallest value whose count exceeds (n·m) / 2. Example 1: [1,2,3,4,5], [8,9,11,12,13], [21,23,25,27,29] gives 11. Example 2: [1,3,5], [2,6,9], [3,6,9] gives 5. Example 3: [1,4,9], [2,5,6], [3,7,8], [10,11,12] has 12 values, an even count that the constraints rule out (they guarantee n · m is odd): the code returns 7, the upper of the two middle values 6 and 7.</h2>
+<h2 class="sr-only">Line-by-line dry run of the optimal matrix median: binary search on the answer value between the smallest first-column value and the largest last-column value. For each mid, an upper-bound binary search on every row counts the values less than or equal to mid; the answer is the smallest value whose count exceeds (n·m) / 2. Example 1: [1,2,3,4,5], [8,9,11,12,13], [21,23,25,27,29] gives 11. Example 2: [1,3,5], [2,6,9], [3,6,9] gives 5.</h2>
 <div class="mm-cases" id="mm-cases" role="group" aria-label="Test case"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="mm-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
@@ -128,12 +128,11 @@
 </div>
 </div>
 <script>
-// Three inputs: the matrix from the user's main(), then the two examples of the brute force page.
+// Two inputs: the matrix from the user's main(), then the odd example of the brute force page.
 // main() in the code panel shows the chosen matrix, so the code always matches the run.
 const CASES={
  main:{tab:'Example 1: 3 × 5',mat:[[1,2,3,4,5],[8,9,11,12,13],[21,23,25,27,29]]},
  small:{tab:'Example 2: 3 × 3',mat:[[1,3,5],[2,6,9],[3,6,9]]},
- even:{tab:'Example 3: 4 × 3 (even count, outside constraints)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
 };
 const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "private:", "    // Function to find the upper bound of an element in a sorted row", "    int upperBound(vector<int>& arr, int x, int m) {", "        int low = 0, high = m - 1;", "        int ans = m; // Default answer is beyond the array size", "", "        // Apply binary search", "        while (low <= high) {", "            int mid = (low + high) / 2;", "", "            // If arr[mid] > x, it can be a possible upper bound", "            if (arr[mid] > x) {", "                ans = mid;", "                // Look for smaller upper bound on the left", "                high = mid - 1;", "            } else {", "                low = mid + 1;", "            }", "        }", "        return ans; // Return the upper bound", "    }", "", "    // Function to count how many elements in the matrix are less than or equal to x", "    int countSmallEqual(vector<vector<int>>& matrix, int n, int m, int x) {", "        int cnt = 0;", "        for (int i = 0; i < n; i++) {", "            cnt += upperBound(matrix[i], x, m); // Count the elements in each row", "        }", "        return cnt; // Return total count", "    }", "", "public:", "    // Function to find the median element in a sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        int n = matrix.size(); // Number of rows", "        int m = matrix[0].size(); // Number of columns", "", "        int low = INT_MAX, high = INT_MIN;", "", "        // Initialize low and high to the first and last elements of the matrix", "        for (int i = 0; i < n; i++) {", "            low = min(low, matrix[i][0]);", "            high = max(high, matrix[i][m - 1]);", "        }", "", "        // We need the element at the (n*m)/2th position", "        int req = (n * m) / 2;", "", "        // Perform binary search to find the median", "        while (low <= high) {", "            int mid = low + (high - low) / 2;", "", "            // Count how many elements are less than or equal to mid", "            int smallEqual = countSmallEqual(matrix, n, m, mid);", "", "            // Adjust search bounds based on the count", "            if (smallEqual <= req) low = mid + 1;", "            else high = mid - 1;", "        }", "", "        return low; // The answer is the low value after the binary search", "    }", "};", "", "int main() {", "    // Example matrix", "    vector<vector<int>> matrix = {{1, 2, 3, 4, 5},", "                                  {8, 9, 11, 12, 13},", "                                  {21, 23, 25, 27, 29}};", "", "    // Create an instance of Solution class", "    Solution sol;", "", "    // Call the function to find the median", "    int ans = sol.findMedian(matrix);", "", "    // Print the result", "    cout << \"The median element is: \" << ans << endl;", "", "    return 0;", "}"];
 const IMAX=2147483647,IMIN=-2147483648;
@@ -289,7 +288,7 @@ sl.oninput=()=>{stop();cur=+sl.value;render()};
 document.getElementById('mm-play').onclick=function(){if(timer){stop();return}
 if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
 timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(location.hash==='#small'?'small':location.hash==='#even'?'even':'main');
+pick(location.hash==='#small'?'small':'main');
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
