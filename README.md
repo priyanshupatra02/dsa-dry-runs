@@ -54,6 +54,7 @@ On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</
 index.html                     Home page: cards built from shared/problems.js, with search
 <problem-name>.html            One dry-run page per approach
 shared/problems.js             Single list of problems, inputs and approaches
+shared/theme.css               Design tokens, colours, fonts and base element styles for every dry-run page
 shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
@@ -69,7 +70,8 @@ Each dry-run page keeps its own visualisation and step logic. Everything around 
 ```html
 <div class="gp" data-dry-run="gas-station" data-prefix="gp">   <!-- problem id, control id prefix -->
 ...
-<link rel="stylesheet" href="shared/dry-run.css">               <!-- in <head> -->
+<link rel="stylesheet" href="shared/theme.css">                 <!-- in <head>, before dry-run.css -->
+<link rel="stylesheet" href="shared/dry-run.css">
 <script src="shared/problems.js"></script>                      <!-- before </body> -->
 <script src="shared/dry-run.js"></script>
 ```
