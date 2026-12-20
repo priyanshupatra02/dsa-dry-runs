@@ -126,17 +126,14 @@
 </div>
 </div>
 <script>
-// Two inputs. main() in the code panel shows the chosen matrix, so the code always matches the run.
+// Two inputs: an odd count (the constraints guarantee one) and an even count outside them.
 const CASES={
  main:{tab:'Example 1: 3 × 3 (odd count)',mat:[[1,3,5],[2,6,9],[3,6,9]]},
  even:{tab:'Example 2: 4 × 3 (even count, outside constraints)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
 };
-const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element because the constraints clearly states that (n * m) will always be odd", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};", "", "// Driver code", "int main() {", "    vector<vector<int>> matrix = {", "        {1, 3, 5},", "        {2, 6, 9},", "        {3, 6, 9}", "    };", "    Solution sol;", "    cout << sol.findMedian(matrix) << endl;  // Output: 5", "    return 0;", "}"];
+const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element because the constraints clearly states that (n * m) will always be odd", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};"];
 let mat,code,isCm,S,st,N,W,FS,FY,which;
 const list=a=>`[${a.join(', ')}]`;
-// The user's code, with main()'s matrix rows and output comment set to the chosen case.
-function codeFor(m,out){const a=BASE.indexOf('    vector<vector<int>> matrix = {'),b=BASE.indexOf('    };',a);
- return [...BASE.slice(0,a+1),...m.map((R,i)=>`        {${R.join(', ')}}${i<m.length-1?',':''}`),...BASE.slice(b)].map(t=>t.replace('// Output: 5',`// Output: ${out}`))}
 // Steps point at code lines by their text, so blank and comment lines never shift them.
 const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
 // flat: the flattened list, each value with the cell it came from, so the sort can show where values move.
@@ -144,12 +141,9 @@ const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='
 function build(k){
  mat=CASES[k].mat;N=mat.length;W=mat[0].length;
  const sortedAll=mat.flat().sort((a,b)=>a-b),total=sortedAll.length,ans=sortedAll[Math.floor(total/2)];
- code=codeFor(mat,ans);isCm=code.map(t=>t.trim().startsWith('//'));
+ code=BASE.slice();isCm=code.map(t=>t.trim().startsWith('//'));
  S=[];st={flat:[],copied:[]};
- const mLine=LN('vector<vector<int>> matrix = {');
- P([mLine,...mat.map(R=>`{${R.join(', ')}}`),LN('};',mLine)],`main builds a ${N} × ${W} matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not.`+(k!=='main'?' (main() in the code panel shows this example’s matrix in place of the original one.)':''),{inMain:true});
- P(['Solution sol;'],'Create a Solution object to call findMedian on.',{inMain:true});
- P(['cout << sol.findMedian(matrix)','int findMedian('],'cout needs the value of sol.findMedian(matrix), so findMedian runs first. matrix is passed by reference: no copy is made.',{inCall:true});
+ P(['int findMedian('],`findMedian(matrix) with a ${N} × ${W} matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not. matrix is passed by reference: no copy is made.`,{inCall:true});
  st.has=true;P(['vector<int> flattened;'],'flattened starts as an empty vector. Step 1 copies every value of the matrix into it.');
  mat.forEach((R,r)=>{
   st.r=r;st.row=R;st.c=undefined;st.val=undefined;
@@ -178,8 +172,7 @@ function build(k){
  P(['return flattened[n / 2];'],even
   ?`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}, so this returns ${ans}. n is even here, which the constraints rule out: they guarantee n · m is odd, so a real input always has one middle value. This input has two, flattened[${st.mid-1}] = ${lo} and flattened[${st.mid}] = ${ans}, and the code returns the upper one. Their average would be ${real}, but the problem never asks for it.`
   :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. The constraints guarantee n · m is odd, so there is always exactly one middle value and flattened[n / 2] is it.`,{res:ans,median:true});
- P(['cout << sol.findMedian(matrix)'],`Back in main: findMedian returned ${ans}, so cout prints ${ans}, then endl ends the line.`+(even?` This input breaks the odd-count constraint, so ${ans} is the upper middle value, not an average.`:''),{res:ans,out:String(ans),median:true,inMain:true});
- P(['return 0;'],`main returns 0: the program finished normally. Output: ${ans}${even?` (even count, outside the constraints)`:''}. Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.`,{res:ans,out:String(ans),median:true,inMain:true,done:true});
+ S[S.length-1].done=true;S[S.length-1].msg+=' Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.';
  // Layout: the list sits under the matrix and narrows its boxes when there are many values.
  FS=Math.min(52,Math.floor(600/total));FY=GY+N*CS+70;
  document.getElementById('mmb-svg').setAttribute('viewBox',`0 0 680 ${FY+(even?110:92)}`);
