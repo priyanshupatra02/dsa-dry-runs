@@ -8,13 +8,7 @@
 (() => {
   const HERE = document.currentScript.src;
 
-  const findProblem = id => {
-    for (const section of window.DRY_RUNS || []) {
-      const p = section.problems.find(p => p.id === id);
-      if (p) return p;
-    }
-    return null;
-  };
+  const findProblem = id => (window.DRY_RUNS_FLAT ? window.DRY_RUNS_FLAT() : []).find(p => p.id === id) || null;
 
   const el = (tag, attrs = {}, text) => {
     const n = document.createElement(tag);

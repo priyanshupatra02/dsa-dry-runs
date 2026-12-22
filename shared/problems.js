@@ -2,107 +2,110 @@
 // The home page cards and the approach tabs on each dry-run page are built from this list.
 // List approaches slowest first.
 //
+// Layout:          topic > groups > problems, as in the course sheet. A topic may list
+//                   problems directly instead of groups. Only add groups that have pages.
+//
 // Problem fields:   id (matches data-dry-run on the page), name, input, approaches
 // Approach fields:  href, label (home page), tab (short label for page tabs), time,
 //                   input (optional: only when this approach's page uses a different input)
 window.DRY_RUNS = [
   {
-    topic: 'Binary search on arrays',
-    problems: [
+    topic: 'Binary Search',
+    groups: [
       {
-        id: 'find-peak-element',
-        name: 'Find peak element',
-        input: 'arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]',
-        approaches: [
-          { href: 'find-peak-element-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n)' },
-          { href: 'find-peak-element.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
-        ],
-      },
-    ],
-  },
-  {
-    topic: 'Binary search on answers',
-    problems: [
-      {
-        id: 'gas-station',
-        name: 'Minimise max distance to gas station',
-        input: 'arr = [1, 13, 17, 23], k = 5',
-        approaches: [
-          { href: 'gas-station-brute.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(k·n)' },
-          { href: 'gas-station-priority-queue.html', label: 'Better Approach (Priority Queue)', tab: 'Better (Priority Queue)', time: 'O(n log n + k log n)' },
-          { href: 'gas-station-binary-search.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(range / ε))', input: 'arr = [1, 2, 3, 4, 5], k = 5' },
-        ],
-      },
-      {
-        id: 'aggressive-cows',
-        name: 'Aggressive cows',
-        input: 'stalls = [0, 3, 4, 7, 9, 10], cows = 4',
-        approaches: [
-          { href: 'aggressive-cows-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n log n + n·(max - min))', input: 'stalls = [0, 3, 4, 7, 10, 9], cows = 4' },
-          { href: 'aggressive-cows.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n + n log(max - min))' },
-        ],
-      },
-      {
-        id: 'book-allocation',
-        name: 'Book allocation problem',
-        input: 'nums = [25, 46, 28, 49, 24], m = 4',
-        approaches: [
-          { href: 'book-allocation.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum - max))' },
-        ],
-      },
-      {
-        id: 'median-two-sorted-arrays',
-        name: 'Median of two sorted arrays',
-        input: 'odd: A = [2, 4], B = [1, 3, 4]; even: A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]',
-        approaches: [
-          { href: 'median-two-sorted-arrays.html', label: 'Binary search', tab: 'Binary search', time: 'O(log min(n1, n2))' },
-        ],
-      },
-      {
-        id: 'kth-element-two-sorted-arrays',
-        name: 'Kth element of two sorted arrays',
-        input: 'a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5; a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7',
-        approaches: [
-          { href: 'kth-element-two-sorted-arrays.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log min(k, n1))' },
-        ],
-      },
-    ],
-  },
-  {
-    topic: '2D arrays',
-    problems: [
-      {
-        id: 'row-with-max-1s',
-        name: 'Row with maximum number of 1s',
-        input: 'mat = [[0, 0, 1], [0, 1, 1], [0, 1, 1]]',
-        approaches: [
-          { href: 'row-with-max-1s.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
+        name: 'FAQs',
+        problems: [
+          {
+            id: 'aggressive-cows',
+            name: 'Aggressive cows',
+            input: 'stalls = [0, 3, 4, 7, 9, 10], cows = 4',
+            approaches: [
+              { href: 'aggressive-cows-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n log n + n·(max - min))', input: 'stalls = [0, 3, 4, 7, 10, 9], cows = 4' },
+              { href: 'aggressive-cows.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n + n log(max - min))' },
+            ],
+          },
+          {
+            id: 'book-allocation',
+            name: 'Book allocation problem',
+            input: 'nums = [25, 46, 28, 49, 24], m = 4',
+            approaches: [
+              { href: 'book-allocation.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum - max))' },
+            ],
+          },
+          {
+            id: 'find-peak-element',
+            name: 'Find peak element',
+            input: 'arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]',
+            approaches: [
+              { href: 'find-peak-element-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n)' },
+              { href: 'find-peak-element.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
+          {
+            id: 'median-two-sorted-arrays',
+            name: 'Median of two sorted arrays',
+            input: 'odd: A = [2, 4], B = [1, 3, 4]; even: A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]',
+            approaches: [
+              { href: 'median-two-sorted-arrays.html', label: 'Binary search', tab: 'Binary search', time: 'O(log min(n1, n2))' },
+            ],
+          },
+          {
+            id: 'kth-element-two-sorted-arrays',
+            name: 'Kth element of two sorted arrays',
+            input: 'a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5; a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7',
+            approaches: [
+              { href: 'kth-element-two-sorted-arrays.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log min(k, n1))' },
+            ],
+          },
+          {
+            id: 'gas-station',
+            name: 'Minimise max distance to gas station',
+            input: 'arr = [1, 13, 17, 23], k = 5',
+            approaches: [
+              { href: 'gas-station-brute.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(k·n)' },
+              { href: 'gas-station-priority-queue.html', label: 'Better Approach (Priority Queue)', tab: 'Better (Priority Queue)', time: 'O(n log n + k log n)' },
+              { href: 'gas-station-binary-search.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(range / ε))', input: 'arr = [1, 2, 3, 4, 5], k = 5' },
+            ],
+          },
         ],
       },
       {
-        id: 'search-2d-matrix-ii',
-        name: 'Search in 2D matrix - II',
-        input: 'matrix = [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target = 13',
-        approaches: [
-          { href: 'search-2d-matrix-ii.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
-        ],
-      },
-      {
-        id: 'find-peak-element-ii',
-        name: 'Find peak element - II',
-        input: 'mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]',
-        approaches: [
-          { href: 'find-peak-element-ii-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m)' },
-          { href: 'find-peak-element-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m)' },
-        ],
-      },
-      {
-        id: 'matrix-median',
-        name: 'Matrix median',
-        input: 'matrix = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]',
-        approaches: [
-          { href: 'matrix-median-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m log(n·m))' },
-          { href: 'matrix-median.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m · log(max - min))', input: 'matrix = [[1, 2, 3, 4, 5], [8, 9, 11, 12, 13], [21, 23, 25, 27, 29]]' },
+        name: '2D Arrays',
+        problems: [
+          {
+            id: 'row-with-max-1s',
+            name: 'Row with maximum number of 1s',
+            input: 'mat = [[0, 0, 1], [0, 1, 1], [0, 1, 1]]',
+            approaches: [
+              { href: 'row-with-max-1s.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
+            ],
+          },
+          {
+            id: 'search-2d-matrix-ii',
+            name: 'Search in 2D matrix - II',
+            input: 'matrix = [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target = 13',
+            approaches: [
+              { href: 'search-2d-matrix-ii.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
+            ],
+          },
+          {
+            id: 'find-peak-element-ii',
+            name: 'Find peak element - II',
+            input: 'mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]',
+            approaches: [
+              { href: 'find-peak-element-ii-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m)' },
+              { href: 'find-peak-element-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m)' },
+            ],
+          },
+          {
+            id: 'matrix-median',
+            name: 'Matrix median',
+            input: 'matrix = [[1, 3, 5], [2, 6, 9], [3, 6, 9]]',
+            approaches: [
+              { href: 'matrix-median-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m log(n·m))' },
+              { href: 'matrix-median.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m · log(max - min))', input: 'matrix = [[1, 2, 3, 4, 5], [8, 9, 11, 12, 13], [21, 23, 25, 27, 29]]' },
+            ],
+          },
         ],
       },
     ],
@@ -121,3 +124,7 @@ window.DRY_RUNS = [
     ],
   },
 ];
+
+// Every problem with its topic and group name, flattened.
+window.DRY_RUNS_FLAT = () => window.DRY_RUNS.flatMap(t =>
+  (t.groups || [{ name: '', problems: t.problems }]).flatMap(g => g.problems.map(p => ({ ...p, topic: t.topic, group: g.name }))));

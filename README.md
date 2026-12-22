@@ -6,23 +6,18 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 ## Dry runs
 
-### Binary search on arrays
+### Binary Search: FAQs
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
-
-### Binary search on answers
-
-| Problem | Input | Approaches |
-| --- | --- | --- |
-| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n)<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n)<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-binary-search.html), O(n log(range / ε)), on `arr = [1, 2, 3, 4, 5], k = 5` |
 | Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)) |
 | Book allocation problem | `nums = [25, 46, 28, 49, 24], m = 4` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/book-allocation.html), O(n log(sum - max)) |
+| Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
 | Median of two sorted arrays | Odd: `A = [2, 4], B = [1, 3, 4]`<br>Even: `A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
 | Kth element of two sorted arrays | Ex 1: `a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5`<br>Ex 2: `a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-element-two-sorted-arrays.html), O(log min(k, n1)) |
+| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n)<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n)<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-binary-search.html), O(n log(range / ε)), on `arr = [1, 2, 3, 4, 5], k = 5` |
 
-### 2D arrays
+### Binary Search: 2D Arrays
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
@@ -51,9 +46,9 @@ On the home page, press <kbd>⌘</kbd> <kbd>K</kbd> (or <kbd>Ctrl</kbd> <kbd>K</
 ## Project structure
 
 ```
-index.html                     Home page: cards built from shared/problems.js, with search
+index.html                     Home page: collapsible topic > group > problem tree built from shared/problems.js, with search
 <problem-name>.html            One dry-run page per approach
-shared/problems.js             Single list of problems, inputs and approaches
+shared/problems.js             Single list of topics, groups, problems, inputs and approaches
 shared/theme.css               Design tokens, colours, fonts and base element styles for every dry-run page
 shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
@@ -89,10 +84,10 @@ Open any dry-run page with `?debug` in the URL, for example `book-allocation.htm
 1. Save the page in the repository root with a lowercase, hyphenated name, for example `koko-eating-bananas.html`.
 2. Mark the page's root `<div>` with `data-dry-run="<problem id>"` and `data-prefix="<control id prefix>"`, and add the three include lines shown above.
 3. Add the page to `shared/problems.js`:
-   - **New problem:** add an entry under the matching topic, or add a new topic, with `id`, `name`, `input` and one approach.
+   - **New problem:** add an entry with `id`, `name`, `input` and one approach under the matching topic and group (for example Binary Search > FAQs), or add a new group `{ name, problems }` or topic. A topic can also list `problems` directly, without groups.
    - **New approach to an existing problem:** add one entry to that problem's `approaches`, in order from slowest to fastest.
 
-   The home page card, the approach count, the numbering and the tabs on every page of that problem all update from this one change.
+   The home page row, the folder counts, the numbering and the tabs on every page of that problem all update from this one change.
 4. Add a row to the matching table in this README.
 5. Commit and push. The site updates within about a minute.
 

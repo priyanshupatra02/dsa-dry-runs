@@ -5,34 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DSA Dry Runs</title>
 <style>
-  :root { color-scheme: light dark; --fg: #1f1f1f; --muted: #6b6b6b; --bg: #fafaf8; --card: #ffffff; --soft: #f3f3ef; --line: #e4e4e0; --accent: #c2410c; }
+  :root { color-scheme: light dark; --fg: #1f1f1f; --muted: #6b6b6b; --bg: #fafaf8; --card: #ffffff; --soft: #f3f3ef; --line: #e4e4e0; --accent: #c2410c; --ok: #16a34a; --rail: #c9c9c4; }
   @media (prefers-color-scheme: dark) {
-    :root { --fg: #ececec; --muted: #9a9a9a; --bg: #161616; --card: #1f1f1f; --soft: #262626; --line: #2e2e2e; --accent: #fb923c; }
+    :root { --fg: #ececec; --muted: #9a9a9a; --bg: #161616; --card: #1f1f1f; --soft: #262626; --line: #2e2e2e; --accent: #fb923c; --ok: #4ade80; --rail: #4a4a4a; }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 16px 64px; }
   h1 { font-size: 1.75rem; margin: 0 0 4px; }
   .sub { color: var(--muted); margin: 0 0 24px; }
-  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 10px; }
   a { color: inherit; text-decoration: none; }
-  a:focus-visible, a.first { outline: none; border-color: var(--accent) !important; }
+  a:focus-visible, a.first { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  /* One card per problem */
-  .problem { display: block; padding: 14px 16px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
-  a.problem:hover { border-color: var(--accent); }
-  .problem .name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-weight: 600; }
-  .problem .input { display: block; font-size: 0.875rem; color: var(--muted); margin-top: 2px; }
-  .count { flex: none; font-size: 0.75rem; font-weight: 500; color: var(--muted); }
+  /* Tree: topic > group > problem, like the course sheet */
+  details > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; border-radius: 8px; }
+  details > summary::-webkit-details-marker { display: none; }
+  summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  summary .label { flex: 1; min-width: 0; }
+  summary .num { font-size: 0.75rem; color: var(--muted); }
+  .chev { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .15s; transform: rotate(180deg); }
+  details[open] > summary .chev { transform: none; }
+  .ico { flex: none; width: 22px; height: 22px; }
+  .topic { margin-top: 28px; }
+  .topic > summary { padding: 6px 4px; font-size: 1.25rem; font-weight: 600; }
+  .topic > summary .ico { color: var(--fg); }
+  .group > summary { padding: 6px 4px; font-size: 1.0625rem; font-weight: 500; color: var(--muted); }
+  .group > summary .ico { width: 20px; height: 20px; color: var(--ok); }
 
-  /* Approach buttons inside a multi-approach card */
-  .approaches { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
-  .approaches a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--soft); border: 1px solid transparent; border-radius: 8px; }
-  .approaches a:hover { border-color: var(--accent); }
-  .approaches b { font-weight: 600; font-size: 0.9375rem; }
-  .approaches small { font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
-  .step { color: var(--accent); font-weight: 600; margin-right: 6px; }
+  /* Guide lines: a rail down the left with a curved elbow into each child */
+  .tree { list-style: none; margin: 0 0 0 14px; padding: 0; }
+  .tree > li { position: relative; padding: 2px 0 4px 22px; }
+  .tree > li::before { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 22px; border-left: 1.5px solid var(--rail); border-bottom: 1.5px solid var(--rail); border-bottom-left-radius: 10px; }
+  .tree > li:not(.last)::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1.5px solid var(--rail); }
+  .tree > li.group-li::before { height: 20px; }
+
+  /* One row per problem */
+  .problem { display: flex; align-items: center; gap: 12px; padding: 6px 10px; margin: 0; border: 1px solid transparent; border-radius: 10px; }
+  a.problem:hover, .problem:has(a:hover) { background: var(--soft); }
+  .problem .body { flex: 1; min-width: 0; }
+  .problem .name { display: block; font-size: 1.0625rem; line-height: 1.35; }
+  .problem .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px; font-size: 0.8125rem; color: var(--muted); }
+  .problem .meta a, .problem .meta span { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; }
+  .problem .meta a:hover { color: var(--fg); }
+  .problem .meta small { font: 0.75rem ui-monospace, SFMono-Regular, Menlo, monospace; opacity: .85; }
+  .tri { width: 8px; height: 8px; flex: none; }
+  .problem .input { display: none; }
+  .check { flex: none; width: 18px; height: 18px; color: var(--ok); }
 
   .search { position: sticky; top: 0; z-index: 1; padding: 12px 0; margin: 0 0 -8px; background: var(--bg); }
   .search label { position: relative; display: block; }
@@ -64,34 +83,81 @@
 </main>
 <script src="shared/problems.js"></script>
 <script>
-// Build the home page from shared/problems.js.
+// Build the home page tree (topic > group > problem) from shared/problems.js.
 (() => {
+  const NS = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     n.append(...kids);
     return n;
   };
-  const list = document.getElementById('list');
-  for (const { topic, problems } of window.DRY_RUNS) {
-    const section = el('section', {}, el('h2', {}, topic));
-    for (const p of problems) {
-      const many = p.approaches.length > 1;
-      const name = el('span', { class: 'name' }, p.name);
-      if (many) name.append(el('span', { class: 'count' }, `${p.approaches.length} approaches`));
-      const input = el('span', { class: 'input' }, p.input);
-      if (!many) {
-        // One approach: the whole card is the link.
-        section.append(el('a', { class: 'problem', href: p.approaches[0].href }, name, input));
-        continue;
-      }
-      const buttons = el('div', { class: 'approaches' });
-      p.approaches.forEach((a, i) => buttons.append(
-        el('a', { href: a.href }, el('b', {}, el('span', { class: 'step' }, String(i + 1)), a.label), el('small', {}, `${a.time} time`), ...(a.input ? [el('small', {}, a.input)] : []))
-      ));
-      section.append(el('div', { class: 'problem' }, name, input, buttons));
+  const icon = (cls, paths, fill) => {
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('fill', fill ? 'currentColor' : 'none'); s.setAttribute('stroke', fill ? 'none' : 'currentColor');
+    s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+    s.innerHTML = paths;
+    return s;
+  };
+  const FOLDER_OPEN = '<path d="M3 8V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v1"/><path d="M3 8h17.5a1 1 0 0 1 1 1.2l-1.6 8.2A2 2 0 0 1 18 19H5a2 2 0 0 1-2-2Z"/>';
+  const FOLDER_CHECK = '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="m9 13 2 2 4-4"/>';
+  const CHEV = '<path d="m6 15 6-6 6 6"/>';
+  const TRI = '<path d="M7 4v16l13-8Z"/>';
+  const CHECK = '<circle cx="12" cy="12" r="10"/><path d="m7.5 12.2 3 3 6-6" stroke="var(--bg)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+
+  // Which folders are open, remembered per browser. Everything starts open.
+  const KEY = 'dr-tree-closed';
+  let closed = {};
+  try { closed = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const remember = (d, id) => d.addEventListener('toggle', () => {
+    if (document.getElementById('q').value.trim()) return; // search opens folders; don't remember that
+    if (d.open) delete closed[id]; else closed[id] = 1;
+    try { localStorage.setItem(KEY, JSON.stringify(closed)); } catch {}
+  });
+  const folder = (cls, id, ico, name, count, kids) => {
+    const d = el('details', { class: cls, 'data-id': id });
+    if (!closed[id]) d.open = true;
+    d.append(el('summary', {}, icon('ico', ico), el('span', { class: 'label' }, name), el('span', { class: 'num' }, String(count)), icon('chev', CHEV)), kids);
+    remember(d, id);
+    return d;
+  };
+  const tree = items => {
+    const ul = el('ul', { class: 'tree' });
+    items.forEach((n, i) => { const li = el('li', {}, n); if (i === items.length - 1) li.classList.add('last'); if (n.matches('details')) li.classList.add('group-li'); ul.append(li); });
+    return ul;
+  };
+
+  const problemRow = p => {
+    const one = p.approaches.length === 1;
+    const meta = el('span', { class: 'meta' });
+    const name = el('span', { class: 'name' }, p.name);
+    const input = el('span', { class: 'input' }, p.input); // searchable, not shown
+    const check = icon('check', CHECK, true);
+    if (one) {
+      const a = p.approaches[0];
+      meta.append(el('span', {}, icon('tri', TRI, true), a.tab, el('small', {}, a.time)));
+      return el('a', { class: 'problem', href: a.href, title: `${a.label}, ${a.time}` }, el('span', { class: 'body' }, name, meta, input), check);
     }
-    list.append(section);
+    p.approaches.forEach((a, i) => meta.append(
+      el('a', { href: a.href, title: `${a.label}, ${a.time}${a.input ? ', on ' + a.input : ''}` }, icon('tri', TRI, true), `${i + 1}. ${a.tab}`, el('small', {}, a.time))
+    ));
+    return el('div', { class: 'problem' }, el('span', { class: 'body' }, name, meta, input), check);
+  };
+
+  const list = document.getElementById('list');
+  for (const t of window.DRY_RUNS) {
+    let kids, count = 0;
+    if (t.groups) {
+      kids = tree(t.groups.map(g => {
+        count += g.problems.length;
+        return folder('group', `${t.topic}/${g.name}`, FOLDER_CHECK, g.name, g.problems.length, tree(g.problems.map(problemRow)));
+      }));
+    } else {
+      count = t.problems.length;
+      kids = tree(t.problems.map(problemRow));
+    }
+    list.append(folder('topic', t.topic, FOLDER_OPEN, t.topic, count, kids));
   }
 })();
 </script>
@@ -99,37 +165,50 @@
 (() => {
   const q = document.getElementById('q');
   const empty = document.getElementById('empty');
-  const sections = [...document.querySelectorAll('main section')];
+  const folders = [...document.querySelectorAll('#list details')];
+  const rows = [...document.querySelectorAll('#list .problem')];
   const isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '');
   if (!isMac) document.getElementById('kbd').textContent = 'Ctrl K';
 
   const norm = s => s.toLowerCase().replace(/\s+/g, ' ');
+  // Folder names above a row, so "2d" or "binary" matches everything inside.
+  const path = n => { const out = []; for (let d = n.parentElement.closest('details'); d; d = d.parentElement.closest('details')) out.push(d.querySelector(':scope > summary .label').textContent); return out.join(' '); };
+  const hay = new Map(rows.map(r => [r, norm(path(r) + ' ' + r.textContent)]));
   // Every clickable link currently on screen, in page order.
-  const visibleLinks = () => [...document.querySelectorAll('main section a')].filter(a => a.offsetParent !== null);
+  const visibleLinks = () => [...document.querySelectorAll('#list a')].filter(a => a.offsetParent !== null);
+  const saved = new Map(); // folder open state from before a search
 
   function filter() {
     const terms = norm(q.value).trim().split(' ').filter(Boolean);
+    const searching = terms.length > 0;
     const matches = s => terms.every(t => s.includes(t));
     let shown = 0, first = null;
     for (const a of document.querySelectorAll('a.first')) a.classList.remove('first');
-    for (const sec of sections) {
-      const topic = norm(sec.querySelector('h2').textContent);
-      let any = false;
-      for (const card of sec.querySelectorAll('.problem')) {
-        const hit = matches(topic + ' ' + norm(card.textContent));
-        card.hidden = !hit;
-        if (!hit) continue;
-        any = true; shown++;
-        if (!first) {
-          // Prefer the approach the query names (e.g. "priority"), else the first link in the card.
-          const links = card.matches('a') ? [card] : [...card.querySelectorAll('a')];
-          first = links.find(a => terms.some(t => norm(a.textContent).includes(t))) || links[0];
-        }
+    for (const r of rows) {
+      const hit = matches(hay.get(r));
+      r.closest('li').hidden = !hit;
+      if (!hit) continue;
+      shown++;
+      if (!first) {
+        // Prefer the approach the query names (e.g. "priority"), else the first link in the row.
+        const links = r.matches('a') ? [r] : [...r.querySelectorAll('a')];
+        first = links.find(a => terms.some(t => norm(a.textContent).includes(t))) || links[0];
       }
-      sec.hidden = !any;
+    }
+    // Deepest folders first, so a group's visibility is known before its topic's.
+    for (const d of [...folders].reverse()) {
+      const any = [...d.querySelectorAll(':scope > ul > li')].some(li => !li.hidden);
+      (d.closest('li') || d).hidden = !any;
+      if (searching) { if (!saved.has(d)) saved.set(d, d.open); d.open = true; }
+      else if (saved.has(d)) { d.open = saved.get(d); saved.delete(d); }
+    }
+    // Last rows lose their elbow-only style when siblings hide; recompute.
+    for (const ul of document.querySelectorAll('#list ul.tree')) {
+      const vis = [...ul.children].filter(li => !li.hidden);
+      [...ul.children].forEach(li => li.classList.toggle('last', li === vis[vis.length - 1]));
     }
     empty.hidden = shown > 0;
-    if (terms.length && first) first.classList.add('first');
+    if (searching && first) first.classList.add('first');
     return first;
   }
 
@@ -170,7 +249,7 @@
   });
 
   // Back/forward cache can restore a typed query; re-apply it.
-  window.addEventListener('pageshow', filter);
+  window.addEventListener('pageshow', () => { if (q.value) filter(); });
 })();
 </script>
 </body>
