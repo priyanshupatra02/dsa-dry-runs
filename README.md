@@ -54,7 +54,7 @@ shared/dry-run.css             Shared page styles: width cap, code column on wid
 shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
-shared/logo.svg                Site logo (code braces around a check): home page mark and tab icon on every page
+shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
