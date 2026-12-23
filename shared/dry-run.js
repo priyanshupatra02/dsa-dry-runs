@@ -8,6 +8,13 @@
 (() => {
   const HERE = document.currentScript.src;
 
+  // Site logo as the tab icon, so pages don't each need a <link rel="icon">.
+  if (!document.querySelector('link[rel~="icon"]')) {
+    const icon = document.createElement('link');
+    icon.rel = 'icon'; icon.type = 'image/svg+xml'; icon.href = new URL('logo.svg', HERE).href;
+    document.head.append(icon);
+  }
+
   const findProblem = id => (window.DRY_RUNS_FLAT ? window.DRY_RUNS_FLAT() : []).find(p => p.id === id) || null;
 
   const el = (tag, attrs = {}, text) => {
