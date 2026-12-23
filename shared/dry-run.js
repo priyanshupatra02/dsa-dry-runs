@@ -27,7 +27,9 @@
   // Back link, plus approach tabs when the problem has more than one approach.
   function buildNav(problem) {
     const nav = el('nav', { class: 'dr-nav', 'aria-label': 'Dry run navigation' });
-    nav.append(el('a', { href: './' }, '← All dry runs'));
+    const home = el('a', { href: './' }, 'All dry runs');
+    home.prepend(el('img', { src: new URL('logo.svg', HERE).href, alt: '' }));
+    nav.append(home);
     if (problem && problem.approaches.length > 1) {
       const here = location.pathname.split('/').pop();
       const tabs = el('span', { class: 'dr-tabs', role: 'group', 'aria-label': 'Approach' });

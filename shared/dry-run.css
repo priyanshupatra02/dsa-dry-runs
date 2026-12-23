@@ -1,5 +1,23 @@
 /* Shared chrome for every dry-run page. Colours come from each page's own CSS variables. */
 
+/* Brand: the logo's orange (shared/logo.svg) for the page chrome only: nav, approach tabs, case
+   pickers, controls bar, grip, copy button. Diagrams, pointers and the code highlight keep the
+   theme's blue accent, so their colour meanings stay distinct (user's choice, 2026-12-23). */
+:root { --dr-brand: #ea580c; --dr-brand-ink: #c2410c; --dr-brand-bg: #fbeadf; --dr-brand-line: #f4c3a6; }
+@media (prefers-color-scheme: dark) {
+  :root { --dr-brand: #fb923c; --dr-brand-ink: #fb923c; --dr-brand-bg: #33200f; --dr-brand-line: #6b3415; }
+}
+.dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-dry-run] [id$="-cases"] {
+  --fill-accent: var(--dr-brand); --fill-accent-hover: var(--dr-brand-ink);
+  --text-accent: var(--dr-brand-ink); --bg-accent: var(--dr-brand-bg); --border-accent: var(--dr-brand-line);
+}
+.dr-controls input[type=range] { accent-color: var(--dr-brand); }
+.dr-controls input[type=range]::-webkit-slider-thumb { background: var(--dr-brand); border-color: var(--dr-brand); }
+.dr-controls input[type=range]::-moz-range-thumb { background: var(--dr-brand); border-color: var(--dr-brand); }
+.dr-nav > a:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.dr-nav > a:first-child img { width: 18px; height: 18px; }
+.dr-nav > a:hover { color: var(--dr-brand-ink); }
+
 /* Keep diagrams from stretching on wide screens. */
 [data-dry-run] { --dr-w: 550px; max-width: var(--dr-w); margin-left: auto; margin-right: auto; }
 
