@@ -26,6 +26,19 @@ window.DRY_RUNS = [
     topic: 'Binary Search',
     groups: [
       {
+        name: 'Logic Building',
+        problems: [
+          {
+            id: 'floor-ceil-sorted-array',
+            name: 'Floor and ceil in sorted array',
+            input: 'nums = [3, 4, 4, 7, 8, 10], x = 5; x = 8',
+            approaches: [
+              { href: 'floor-ceil-sorted-array.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
+        ],
+      },
+      {
         name: 'FAQs',
         problems: [
           {

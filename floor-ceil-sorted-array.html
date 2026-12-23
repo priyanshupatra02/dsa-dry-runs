@@ -1,0 +1,152 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Floor and ceil in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.fc{padding:1rem 0;font-size:14px}
+.fc-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.fc-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
+.fc-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.fc-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.fc-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.fc-var b{font-weight:500;font-size:14px}
+.fc-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.fc-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.fc-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.fc-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.fc-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.fc-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.fc-cond i{font-style:normal;color:var(--text-muted)}
+.fc-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fc-cases button{font-size:13px}
+.fc-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+</style>
+<div class="fc" data-dry-run="floor-ceil-sorted-array" data-prefix="fc">
+<h2 class="sr-only">Line-by-line dry run of finding the floor and ceil of x in a sorted array with one binary search. Example 1: nums = [3, 4, 4, 7, 8, 10], x = 5 gives floor 4, ceil 7. Example 2: same nums, x = 8 gives 8 and 8.</h2>
+<div class="fc-cases" id="fc-cases" role="group" aria-label="Test case"></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="fc-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="fc-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="fc-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="fc-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="fc-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="fc-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="fc-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
+<svg id="fc-svg" viewBox="0 0 680 300" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="fc-cond" id="fc-cond"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="fc-code" id="fc-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="fc-vars"></div>
+</div>
+</div>
+<script>
+const CASES={
+ ex1:{tab:'Example 1: x = 5',nums:[3,4,4,7,8,10],x:5},
+ ex2:{tab:'Example 2: x = 8',nums:[3,4,4,7,8,10],x:8},
+};
+const code=["class Solution {", "public:", "    vector<int> getFloorAndCeil(vector<int> nums, int x) {", "        int n = nums.size();", "        int low = 0;", "        int high = n-1;", "        vector<int> ans(2,-1);", "        while(low <= high){", "            int mid = (low + high)/2;", "            if(nums[mid] == x){", "                ans[0] = nums[mid];", "                ans[1] = nums[mid];", "                break;", "            }else if(nums[mid] < x){", "                ans[0] = nums[mid];", "                low = mid + 1;", "            }else{", "                ans[1] = nums[mid];", "                high = mid - 1;", "            }", "        }", "        return ans;", "    }", "};"];
+const isCm=code.map(t=>t.trim().startsWith('//'));
+// Steps point at code lines by their text, so blank and comment lines never shift them.
+const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
+let nums,X,n,S,st,which;
+const list=a=>`[${a.join(', ')}]`;
+const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),ans:st.ans?st.ans.slice():undefined,elim:st.elim.slice()},x||{}));
+function build(key){
+ ({nums,x:X}=CASES[key]);n=nums.length;S=[];
+ st={elim:[],it:0};
+ P(['vector<int> getFloorAndCeil('],`getFloorAndCeil(nums = ${list(nums)}, x = ${X}). Floor = largest value ≤ ${X}, ceil = smallest value ≥ ${X}. The array is sorted, so one binary search finds both: every value < x it passes is a floor candidate, every value > x a ceil candidate. Note: nums is taken by value, so the call copies the array (O(n)); const vector<int>& would avoid that.`);
+ st.n=n;P(['int n = nums.size();'],`n = nums.size() = ${n}.`);
+ st.low=0;P(['int low = 0;'],'low = 0: the search range starts at the first index.');
+ st.high=n-1;P(['int high = n-1;'],`high = n - 1 = ${n-1}: the range is [0, ${n-1}], the whole array.`);
+ st.ans=[-1,-1];P(['vector<int> ans(2,-1);'],'ans = [-1, -1]. ans[0] is the floor, ans[1] the ceil. -1 stays when no floor or ceil exists.');
+ while(true){
+  const ok=st.low<=st.high;st.mid=undefined;st.cmp=undefined;
+  P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: the range [${st.low}, ${st.high}] still has ${st.high-st.low+1} element${st.high===st.low?'':'s'}, so search it.`:`low = ${st.low} > high = ${st.high}: the range is empty, so the loop ends. Every index has been ruled out.`,{chk:true,exit:!ok});
+  if(!ok)break;
+  st.it++;st.mid=Math.floor((st.low+st.high)/2);const v=nums[st.mid];
+  P(['int mid = (low + high)/2;'],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${st.mid}. nums[${st.mid}] = ${v}.`);
+  if(v===X){
+   st.cmp='eq';P(['if(nums[mid] == x)'],`nums[${st.mid}] = ${v} == ${X}: true. x itself is in the array, so it is both the floor and the ceil.`,{test:'eq'});
+   st.ans[0]=v;P(['ans[0] = nums[mid];'],`ans[0] = ${v}: floor = ${v}.`,{set:0});
+   st.ans[1]=v;P(['ans[1] = nums[mid];'],`ans[1] = ${v}: ceil = ${v}.`,{set:1});
+   P(['break;'],`break: nothing can beat an exact match, so stop searching.`,{brk:true});
+   break;
+  }
+  P(['if(nums[mid] == x)'],`nums[${st.mid}] = ${v} == ${X}: false.`,{test:'eq',no:true});
+  if(v<X){
+   st.cmp='lt';P(['}else if(nums[mid] < x)'],`nums[${st.mid}] = ${v} < ${X}: true. ${v} is ≤ x, so it can be the floor. Anything left of mid is even smaller, so a better floor can only be to the right.`,{test:'lt'});
+   const was=st.ans[0];st.ans[0]=v;P([LN('ans[0] = nums[mid];',LN('}else if(nums[mid] < x)'))],`ans[0] = ${v}${was===-1?'':` (was ${was})`}: best floor so far.`,{set:0});
+   for(let i=st.low;i<=st.mid;i++)st.elim.push(i);
+   st.low=st.mid+1;P([LN('low = mid + 1;')],`low = mid + 1 = ${st.low}: drop indices up to ${st.mid}. Search [${st.low}, ${st.high}] for a larger value still ≤ ${X}.`);
+  }else{
+   st.cmp='gt';P(['}else if(nums[mid] < x)'],`nums[${st.mid}] = ${v} < ${X}: false, so nums[mid] > x.`,{test:'lt',no:true});
+   P(['}else{'],`${v} > ${X}: ${v} is ≥ x, so it can be the ceil. Anything right of mid is even larger, so a better ceil can only be to the left.`,{test:'gt'});
+   const was=st.ans[1];st.ans[1]=v;P([LN('ans[1] = nums[mid];',LN('}else{'))],`ans[1] = ${v}${was===-1?'':` (was ${was})`}: best ceil so far.`,{set:1});
+   for(let i=st.mid;i<=st.high;i++)st.elim.push(i);
+   st.high=st.mid-1;P(['high = mid - 1;'],`high = mid - 1 = ${st.high}: drop indices from ${st.mid} on. Search [${st.low}, ${st.high}] for a smaller value still ≥ ${X}.`);
+  }
+ }
+ st.res=st.ans.slice();st.mid=undefined;
+ P(['return ans;'],`return [${st.ans.join(', ')}]: floor of ${X} is ${st.ans[0]}, ceil is ${st.ans[1]}. ${st.it} iteration${st.it===1?'':'s'}, O(log n) time, O(1) extra space.`,{done:true});
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
+
+const codeEl=document.getElementById('fc-code'),lineEls=[],sl=document.getElementById('fc-slider');
+const AMB='#BA7517',CW=72,AX=124,AY=58,BX=i=>AX+i*CW,BM=i=>BX(i)+32,RY=212;
+function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ const box=(x,y,w,v,k,dim)=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  return `<g style="opacity:${dim?.35:1}"><rect x="${x}" y="${y}" width="${w}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(x+w/2,y+31,v,t,18,1)+'</g>'};
+ // x marker
+ h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
+ h+=T(AX,AY-22,`x = ${X}`,AMB,13,1,'start');
+ const fl=s.ans?s.ans[0]:-1,ce=s.ans?s.ans[1]:-1;
+ nums.forEach((v,i)=>{const isMid=s.mid===i,dim=s.elim.includes(i)&&!isMid;
+  // Mark the index whose value is the current floor / ceil candidate (the last mid that set it).
+  let k=null;if(isMid)k=s.test==='eq'&&!s.no||s.cmp==='eq'?'success':s.cmp==='lt'?'success':s.cmp==='gt'?'pro':'warning';
+  h+=box(BX(i),AY,64,v,k,dim);h+=T(BM(i),AY+66,i,'var(--text-muted)',11)});
+ // Pointers under the array.
+ const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
+ const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+8:BM(i);h+=T(x,AY+70+k*15,t,c,12,1)});
+ if(s.low!==undefined&&s.high!==undefined&&s.low<=s.high)h+=`<path d="M${BX(s.low)} ${AY-8}H${BX(s.high)+64}" style="stroke:var(--text-accent);stroke-width:2;opacity:.6"/>`;
+ // ans: floor / ceil cards.
+ if(s.ans){const card=(x,lab,v,k,hl)=>`<rect x="${x}" y="${RY}" width="200" height="62" rx="9" style="fill:${v===-1?'var(--surface-2)':`var(--bg-${k})`};stroke:${hl?`var(--text-${k})`:v===-1?'var(--border-strong)':`var(--border-${k})`};stroke-width:${hl?2:1}"/>`+T(x+14,RY+22,lab,v===-1?'var(--text-muted)':`var(--text-${k})`,12,0,'start')+T(x+14,RY+50,v===-1?'-1 (none yet)':v,v===-1?'var(--text-muted)':`var(--text-${k})`,v===-1?14:20,1,'start');
+  h+=card(AX,'ans[0]  floor  (largest ≤ x)',fl,'success',s.set===0)+card(AX+230,'ans[1]  ceil  (smallest ≥ x)',ce,'pro',s.set===1)}
+ document.getElementById('fc-svg').innerHTML=h;
+ const cond=document.getElementById('fc-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined;
+ if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
+ else if(s.test==='eq')cond.innerHTML=pill(`nums[${s.mid}] == x → ${v} == ${X}`,s.no?'w':'t')+`<i>→ ${s.no?'false':'true'}</i>`;
+ else if(s.test==='lt')cond.innerHTML=pill(`nums[${s.mid}] < x → ${v} < ${X}`,s.no?'w':'t')+`<i>→ ${s.no?'false':'true: floor candidate, go right'}</i>`;
+ else if(s.test==='gt')cond.innerHTML=pill(`nums[${s.mid}] > x → ${v} > ${X}`,'p')+'<i>→ ceil candidate, go left</i>';
+ else if(s.done)cond.innerHTML=pill(`return [${s.res.join(', ')}]`,'t');
+ else if(s.brk)cond.innerHTML=pill('break','t')+'<i>→ exact match</i>';
+ else cond.innerHTML='<i>value < x → floor candidate, go right · value > x → ceil candidate, go left</i>'}
+const fmt=v=>v===undefined?'–':String(v);
+let cur=0,timer=null;
+function render(){const s=S[cur];const m=document.getElementById('fc-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
+ lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
+ const v=[["n",s.n],["x",X],["low",s.low],["high",s.high],["mid",s.mid],["nums[mid]",s.mid!==undefined?nums[s.mid]:undefined],["ans[0] floor",s.ans?s.ans[0]:undefined],["ans[1] ceil",s.ans?s.ans[1]:undefined],["iteration",s.it||undefined]];
+ document.getElementById('fc-vars').innerHTML=v.map(([k,x])=>`<div class="fc-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="fc-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">[${s.res.join(', ')}]</b></div>`:'');
+ draw(s);sl.value=cur;document.getElementById('fc-count').textContent=`Step ${cur+1} / ${S.length}`}
+function stop(){clearInterval(timer);timer=null;document.getElementById('fc-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#fc-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('fc-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('fc-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
+document.getElementById('fc-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
+document.getElementById('fc-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
+document.getElementById('fc-reset').onclick=()=>{stop();cur=0;render()};
+sl.oninput=()=>{stop();cur=+sl.value;render()};
+document.getElementById('fc-play').onclick=function(){if(timer){stop();return}
+if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
+pick(location.hash==='#ex2'?'ex2':'ex1');
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

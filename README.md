@@ -12,6 +12,12 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | --- | --- | --- |
 | Count subarrays with given sum | Ex 1: `nums = [1, 1, 1], k = 2`<br>Ex 2: `nums = [1, 2, 3], k = 3` | [Optimal Approach (Prefix Sum)](https://priyanshupatra02.github.io/dsa-dry-runs/count-subarrays-given-sum.html), O(n log n) |
 
+### Binary Search: Logic Building
+
+| Problem | Input | Approaches |
+| --- | --- | --- |
+| Floor and ceil in sorted array | Ex 1: `nums = [3, 4, 4, 7, 8, 10], x = 5`<br>Ex 2: `nums = [3, 4, 4, 7, 8, 10], x = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/floor-ceil-sorted-array.html), O(log n) |
+
 ### Binary Search: FAQs
 
 | Problem | Input | Approaches |
