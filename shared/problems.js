@@ -57,7 +57,7 @@ window.DRY_RUNS = [
             name: 'Find out how many times the array is rotated',
             input: 'nums = [4, 5, 6, 7, 0, 1, 2, 3]; [3, 4, 5, 1, 2]; [4, 5, 1, 2]; [5, 1, 2, 3, 4]',
             approaches: [
-              { href: 'array-rotation-count.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+              { href: 'find-out-how-many-times-the-array-is-rotated.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
           {
