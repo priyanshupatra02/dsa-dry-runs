@@ -17,6 +17,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Problem | Input | Approaches |
 | --- | --- | --- |
 | Floor and ceil in sorted array | Ex 1: `nums = [3, 4, 4, 7, 8, 10], x = 5`<br>Ex 2: `nums = [3, 4, 4, 7, 8, 10], x = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/floor-ceil-sorted-array.html), O(log n) |
+| Search in rotated sorted array - I | Ex 1: `nums = [4, 5, 6, 7, 0, 1, 2], k = 0`<br>Ex 2: `nums = [4, 5, 6, 7, 0, 1, 2], k = 3` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/search-rotated-sorted-array-i.html), O(log n) |
 
 ### Binary Search: FAQs
 

@@ -36,6 +36,14 @@ window.DRY_RUNS = [
               { href: 'floor-ceil-sorted-array.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
+          {
+            id: 'search-rotated-sorted-array-i',
+            name: 'Search in rotated sorted array - I',
+            input: 'nums = [4, 5, 6, 7, 0, 1, 2], k = 0; k = 3',
+            approaches: [
+              { href: 'search-rotated-sorted-array-i.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
         ],
       },
       {
