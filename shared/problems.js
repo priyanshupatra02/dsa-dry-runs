@@ -81,6 +81,14 @@ window.DRY_RUNS = [
               { href: 'find-square-root-of-a-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
+          {
+            id: 'find-nth-root-of-a-number',
+            name: 'Find Nth root of a number',
+            input: 'N = 3, M = 27; N = 4, M = 69',
+            approaches: [
+              { href: 'find-nth-root-of-a-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log m)' },
+            ],
+          },
         ],
       },
       {

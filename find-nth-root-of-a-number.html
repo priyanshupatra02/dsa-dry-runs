@@ -1,0 +1,170 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find Nth root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.nr{padding:1rem 0;font-size:14px}
+.nr-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.nr-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
+.nr-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.nr-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.nr-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.nr-var b{font-weight:500;font-size:14px}
+.nr-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.nr-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.nr-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.nr-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.nr-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
+.nr-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.nr-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.nr-cond i{font-style:normal;color:var(--text-muted)}
+.nr-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.nr-cases button{font-size:13px}
+.nr-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+</style>
+<div class="nr" data-dry-run="find-nth-root-of-a-number" data-prefix="nr">
+<h2 class="sr-only">Line-by-line dry run of finding the integer Nth root of M with binary search on the answer. N = 3, M = 27 gives 3. N = 4, M = 69 gives -1, because 2 to the 4th is 16 and 3 to the 4th is 81.</h2>
+<div class="nr-cases" id="nr-cases" role="group" aria-label="Test case"></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="nr-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="nr-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="nr-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="nr-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="nr-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="nr-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="nr-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
+<svg id="nr-svg" viewBox="0 0 680 336" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="nr-cond" id="nr-cond"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="nr-code" id="nr-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="nr-vars"></div>
+</div>
+</div>
+<script>
+const CASES={
+ ex1:{tab:'Example 1: N = 3, M = 27',n:3,m:27},
+ ex2:{tab:'Example 2: N = 4, M = 69',n:4,m:69},
+};
+const code=`class Solution {
+public:
+    int nthRootCalc(int n, int m)  {
+        if(n == 0) return 0;
+        long long low = 1;
+        long long high = m;
+        while(low <= high){
+            long long mid = (low + high)/2;
+                if(pow(mid, n) == m){
+                    return mid;
+                }else if(pow(mid, n) > m) {
+                    high = mid - 1;
+                }else{
+                    low = mid + 1;
+                }
+        }
+        return -1;
+    }
+  int NthRoot(int N, int M) {
+       return nthRootCalc(N, M);
+    }
+};`.split('\n');
+const isCm=code.map(t=>t.trim().startsWith('//'));
+// Steps point at code lines by their text, so blank and comment lines never shift them.
+const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
+let n,m,S,st,which;
+const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>LN(t))},x||{}));
+const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹',up=(a,b)=>a+[...String(b)].map(d=>SUP[d]).join('');
+function build(key){
+ ({n,m}=CASES[key]);S=[];
+ st={it:0};
+ P(['int NthRoot('],`N = ${n}, M = ${m}. Find a whole number x with ${up('x',n)} = ${m}, that is ${Array(n).fill('x').join(' × ')} = ${m}. If there is none, the answer is -1.`);
+ P(['return nthRootCalc(N, M);','int nthRootCalc('],`NthRoot hands the work to nthRootCalc(n = ${n}, m = ${m}). A bigger x always gives a bigger ${up('x',n)}, so one test tells which half to drop: binary search works.`);
+ P(['if(n == 0)'],`n = ${n} is not 0, so keep going.`,{test:'zero'});
+ st.low=1;P(['long long low = 1;'],'low = 1: the smallest x to try.');
+ st.high=m;P(['long long high = m;'],`high = m = ${m}: x can never be bigger than m itself.`);
+ while(true){
+  const ok=st.low<=st.high;st.mid=st.side=undefined;
+  P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} number${st.high===st.low?'':'s'} left to try in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. Every number up to ${st.high} is too small, every number from ${st.low} is too big.`,{chk:true,exit:!ok});
+  if(!ok)break;
+  st.it++;const d=st.mid=Math.floor((st.low+st.high)/2),q=d**n,pw=up(d,n);
+  P(['long long mid ='],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${d}. ${pw} = ${Array(n).fill(d).join(' × ')} = ${q}.`);
+  st.side=q===m?'eq':q>m?'big':'small';
+  P(['if(pow(mid, n) == m)'],q===m?`pow(${d}, ${n}) = ${q} == ${m}: true. ${d} is the root.`:`pow(${d}, ${n}) = ${q} == ${m}: false.${st.it===1?' pow returns a double, so even a huge power does not overflow the way a long long product could.':''}`,{test:'eq'});
+  if(q===m){st.res=d;P(['return mid;','return nthRootCalc(N, M);'],`return ${d}: ${Array(n).fill(d).join(' × ')} = ${m}. NthRoot passes it on. ${st.it} iterations; each one halves the range, so O(log m) pow calls, O(1) extra space.`,{done:true});break}
+  const big=q>m;
+  P(['}else if(pow(mid, n) > m)'],big?`${q} > ${m}: true, so ${d} is too big, and so is every number above it.`:`${q} > ${m}: false, so ${d} is too small, and so is every number below it.`,{test:'gt'});
+  if(big){st.high=d-1;P(['high = mid - 1;'],`high = mid - 1 = ${st.high}: drop ${d} and everything above it. ${left()}`)}
+  else{st.low=d+1;P(['}else{','low = mid + 1;'],`low = mid + 1 = ${st.low}: drop ${d} and everything below it. ${left()}`)}
+ }
+ if(st.res===undefined){st.res=-1;P(['return -1;','return nthRootCalc(N, M);'],`return -1: ${m} falls in the gap between ${up(st.high,n)} = ${st.high**n} and ${up(st.low,n)} = ${st.low**n}, so no whole number works. NthRoot passes it on. ${st.it} iterations; each one halves the range, so O(log m) pow calls, O(1) extra space.`,{done:true})}
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
+
+const codeEl=document.getElementById('nr-code'),lineEls=[],sl=document.getElementById('nr-slider');
+const AMB='#BA7517',AX=54,AW=612,AY=20,AH=34,GX=AX+30,GB=296,GH=138,BW=54,GAP=16;
+function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ // Every candidate from 1 to m: blue is too small, red is too big, plain is still in range.
+ const CW=AW/m,BX=v=>AX+(v-1)*CW,BM=v=>BX(v)+CW/2,wide=CW>=17,none=s.res===-1;
+ h+=T(AX-10,AY+22,'x','var(--text-secondary)',12,0,'end');
+ let nums='';// Written after all the cells, so a narrow cell never covers its neighbour's number.
+ for(let v=1;v<=m;v++){const hit=s.res===v,isMid=s.mid===v&&!hit,small=s.low!==undefined&&v<s.low,big=s.high!==undefined&&v>s.high;
+  const k=hit?'success':isMid?'warning':small?'accent':big?'danger':null,f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  // Narrow cells: write only every fifth number, and leave room around mid.
+  const show=wide||v===s.mid||hit||(v===1||v%5===0)&&!(s.mid!==undefined&&Math.abs(v-s.mid)<3);
+  const g=`<g style="opacity:${s.done&&!none&&!hit?.35:1}">`;
+  h+=g+`<rect${s.done&&hit?' data-answer':''} x="${BX(v)+(wide?1:.5)}" y="${AY}" width="${CW-(wide?2:1)}" height="${AH}" rx="${wide?4:2}" style="fill:${f};stroke:${hit?'var(--text-success)':b}"/></g>`;if(show)nums+=g+T(BM(v),AY+22,v,t,wide?11:10,isMid||hit)+'</g>'}
+ h+=nums;
+ const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
+ // Labels closer than their own width stack instead of touching.
+ const put=[];tags.forEach(([t,v,c])=>{const x=Math.min(Math.max(BM(v),AX+10),AX+AW-18);let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-x)<58))row++;put.push([x,row]);h+=T(x,AY+AH+16+row*14,`${t} ${v}`,c,12,1)});
+ // Bars against the line m. Log scale: each multiplication by mid adds one equal step.
+ const L=Math.log,bars=[];
+ if(none)[[s.high,'accent'],[s.low,'danger']].forEach(([v,k])=>bars.push({v:v**n,k,lab:up(v,n)}));
+ else if(s.mid!==undefined)for(let i=1;i<=n;i++)bars.push({v:s.mid**i,k:i<n?null:s.side==='eq'?'success':s.side==='big'?'danger':s.side==='small'?'accent':'warning',lab:up(s.mid,i)});
+ const top=Math.max(L(m),...bars.map(b=>L(b.v))),Y=v=>GB-Math.max(3,GH*L(v)/top),TX=AX+AW-4;
+ // A bar's value sits above it, or inside when the m line would cut through the number.
+ bars.forEach((b,i)=>{const x=GX+i*(BW+GAP),y=Y(b.v),c=b.k?`var(--text-${b.k})`:'var(--text-secondary)';
+  h+=`<rect x="${x}" y="${y}" width="${BW}" height="${GB-y}" rx="5" style="fill:${b.k?`var(--bg-${b.k})`:'var(--bg-neutral)'};stroke:${b.k?`var(--border-${b.k})`:'var(--border-strong)'}"/>`+T(x+BW/2,Math.abs(y-11-Y(m))<9?y+17:y-7,b.v,c,12,b.k)+T(x+BW/2,GB+17,b.lab.replace(/^\d+¹$/,s.mid),c,13,b.k)});
+ h+=`<line x1="${AX}" y1="${GB}" x2="${AX+AW}" y2="${GB}" style="stroke:var(--border-strong);stroke-width:1"/>`;
+ h+=`<line x1="${AX}" y1="${Y(m)}" x2="${AX+AW}" y2="${Y(m)}" style="stroke:var(--text-pro);stroke-width:2;stroke-dasharray:5 4"/>`+T(TX,Y(m)-8,`m = ${m}`,'var(--text-pro)',13,1,'end');
+ const q=bars.length?bars[bars.length-1].v:0,note=none?[`${m} is in the gap: no whole x`,'var(--text-warning)']:!bars.length?[`which x has ${up('x',n)} right on this line?`]:s.side==='eq'?['right on the line: match','var(--text-success)']:s.side==='big'?[`above the line: ${s.mid} is too big`,'var(--text-danger)']:s.side==='small'?[`below the line: ${s.mid} is too small`,'var(--text-accent)']:[`compare ${up(s.mid,n)} = ${q} with m`,AMB];
+ h+=T(TX,Y(m)+20,note[0],note[1],12,1,'end')+T(TX,GB+17,'log scale','var(--text-muted)',11,0,'end');
+ document.getElementById('nr-svg').innerHTML=h;
+ const cond=document.getElementById('nr-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
+ if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
+ else if(s.test==='zero')cond.innerHTML=pill(`n == 0 → ${n} == 0`,'w')+'<i>→ false</i>';
+ else if(s.test==='eq')cond.innerHTML=pill(`pow(mid, n) == m → ${q} == ${m}`,s.side==='eq'?'t':'w')+`<i>→ ${s.side==='eq'?'true: found it':'false'}</i>`;
+ else if(s.test==='gt')cond.innerHTML=pill(`pow(mid, n) > m → ${q} > ${m}`,s.side==='big'?'d':'a')+`<i>→ ${s.side==='big'?'true: go left':'false: go right'}</i>`;
+ else if(s.done)cond.innerHTML=pill(`return ${s.res}`,none?'w':'t');
+ else cond.innerHTML='<i>midⁿ equals m → found · above m → go left · below m → go right</i>'}
+const fmt=v=>v===undefined?'–':String(v);
+let cur=0,timer=null;
+function render(){const s=S[cur];const box=document.getElementById('nr-msg');box.textContent=s.msg;box.style.borderColor=s.done?`var(--border-${s.res===-1?'warning':'success'})`:'var(--border)';
+ lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
+ const v=[["low",s.low],["mid",s.mid],["high",s.high],["pow(mid, n)",s.mid===undefined?undefined:s.mid**n],["n",n],["m",m]];
+ const r=s.res===-1?'warning':'success';
+ document.getElementById('nr-vars').innerHTML=v.map(([k,x])=>`<div class="nr-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="nr-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
+ draw(s);sl.value=cur;document.getElementById('nr-count').textContent=`Step ${cur+1} / ${S.length}`}
+function stop(){clearInterval(timer);timer=null;document.getElementById('nr-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#nr-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('nr-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('nr-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
+document.getElementById('nr-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
+document.getElementById('nr-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
+document.getElementById('nr-reset').onclick=()=>{stop();cur=0;render()};
+sl.oninput=()=>{stop();cur=+sl.value;render()};
+document.getElementById('nr-play').onclick=function(){if(timer){stop();return}
+if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
+pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

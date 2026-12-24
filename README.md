@@ -27,6 +27,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Problem | Input | Approaches |
 | --- | --- | --- |
 | Find square root of a number | Ex 1: `n = 36`<br>Ex 2: `n = 28` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html), O(log n) |
+| Find Nth root of a number | Ex 1: `N = 3, M = 27`<br>Ex 2: `N = 4, M = 69` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-nth-root-of-a-number.html), O(log m) |
 
 ### Binary Search: FAQs
 
