@@ -44,6 +44,14 @@ window.DRY_RUNS = [
               { href: 'search-rotated-sorted-array-i.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
+          {
+            id: 'search-rotated-sorted-array-ii',
+            name: 'Search in rotated sorted array - II',
+            input: 'nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3; k = 10; k = 7; nums = [3, 1, 2, 3, 3, 3, 3], k = 1',
+            approaches: [
+              { href: 'search-rotated-sorted-array-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n), worst O(n)' },
+            ],
+          },
         ],
       },
       {

@@ -1,0 +1,196 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in rotated sorted array - II</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.rt{padding:1rem 0;font-size:14px}
+.rt-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.rt-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
+.rt-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.rt-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.rt-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.rt-var b{font-weight:500;font-size:14px}
+.rt-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.rt-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.rt-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.rt-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.rt-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.rt-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.rt-cond i{font-style:normal;color:var(--text-muted)}
+.rt-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rt-cases button{font-size:13px}
+.rt-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+</style>
+<div class="rt" data-dry-run="search-rotated-sorted-array-ii" data-prefix="rt">
+<h2 class="sr-only">Line-by-line dry run of checking whether k is in a rotated sorted array that may contain duplicates, with binary search. nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6]: k = 3 returns true, k = 10 returns false, k = 7 returns true. Extra case: nums = [3, 1, 2, 3, 3, 3, 3], k = 1 returns true and shows why equal ends are trimmed first.</h2>
+<div class="rt-cases" id="rt-cases" role="group" aria-label="Test case"></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="rt-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="rt-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="rt-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="rt-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="rt-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="rt-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="rt-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
+<svg id="rt-svg" viewBox="0 0 680 296" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="rt-cond" id="rt-cond"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="rt-code" id="rt-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="rt-vars"></div>
+</div>
+</div>
+<script>
+const A=[7,8,1,2,3,3,3,4,5,6];
+const CASES={
+ ex1:{tab:'Example 1: k = 3',nums:A,k:3},
+ ex2:{tab:'Example 2: k = 10',nums:A,k:10},
+ ex3:{tab:'Your turn: k = 7',nums:A,k:7},
+ dup:{tab:'Extra: duplicates, k = 1',nums:[3,1,2,3,3,3,3],k:1},
+};
+const code=`class Solution {
+public:
+    bool searchInARotatedSortedArrayII(vector<int> &nums, int k)  {
+        int n = nums.size();
+        int low = 0;
+        int high = n-1;
+        while(low <= high){
+            int mid = (low + high)/2;
+            if(nums[mid] == k){
+                return true;
+            }else{
+                if(nums[low] == nums[mid] && nums[mid] == nums[high]){
+                    low++;
+                    high--;
+                    continue;
+                }else{
+                    //if left sorted
+                    if(nums[low] <= nums[mid]){
+                        if(nums[low] <= k && k <= nums[mid]){
+                            high = mid - 1; //check in the left half only
+                        }else{
+                            low = mid + 1; //check the right half only
+                        }
+                    }
+                    //right half sorted
+                    else{
+                        if(k >= nums[mid] && nums[high] >= k){
+                            low = mid + 1; //check in the right half only
+                        }else{
+                            high = mid - 1; //check left half
+                        }
+                    }
+                }
+            }
+        }
+      return false;
+    }
+};`.split('\n');
+const isCm=code.map(t=>t.trim().startsWith('//'));
+// Steps point at code lines by their text, so blank and comment lines never shift them.
+const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
+const L_IN=LN('if(nums[low] <= k'),R_ELSE=code.findIndex(c=>c.trim()==='else{'),R_IN=LN('if(k >= nums[mid]');
+let nums,K,n,S,st,which;
+const list=a=>`[${a.join(', ')}]`;
+const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),elim:st.elim.slice()},x||{}));
+const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)};
+const left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
+function build(key){
+ ({nums,k:K}=CASES[key]);n=nums.length;S=[];
+ st={elim:[],it:0};
+ P(['bool searchInARotatedSortedArrayII('],`nums = ${list(nums)}, k = ${K}. Sorted, then rotated, and values may repeat. As in part I: find a sorted half, then check k against its two ends. New here: when nums[low], nums[mid] and nums[high] are all equal, there is no way to tell which half is sorted.`);
+ st.n=n;P(['int n = nums.size();'],`n = nums.size() = ${n}.`);
+ st.low=0;P(['int low = 0;'],'low = 0: the search range starts at the first index.');
+ st.high=n-1;P(['int high = n-1;'],`high = n - 1 = ${n-1}: the range is [0, ${n-1}], the whole array.`);
+ st.res=undefined;
+ while(true){
+  const ok=st.low<=st.high;st.mid=st.half=st.side=undefined;
+  P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} element${st.high===st.low?'':'s'} left in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: the range is empty, so the loop ends. Every index has been ruled out.`,{chk:true,exit:!ok});
+  if(!ok)break;
+  st.it++;const m=st.mid=Math.floor((st.low+st.high)/2),v=nums[m],a=nums[st.low],b=nums[st.high];
+  P(['int mid ='],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${m}. nums[${m}] = ${v}.`);
+  P(['if(nums[mid] == k)'],`nums[${m}] = ${v} == ${K}: ${v===K?'true. k is found.':'false. Not found yet, so shrink the range.'}`,{test:'eq',yes:v===K});
+  if(v===K){st.res=true;st.hit=m;P(['return true;'],`return true: k = ${K} is in the array (found at index ${m}). ${st.it} iteration${st.it===1?'':'s'}. Time O(log n) on average, O(n) worst case when most values are equal. Space O(1).`,{done:true});break}
+  const e1=a===v,dup=e1&&v===b;
+  if(dup){st.half=[st.low,st.high];st.side='unknown'}
+  P(['if(nums[low] == nums[mid] &&'],dup?`nums[low], nums[mid] and nums[high] are all ${v}: true. ${st.low===st.high?'Only one element is left, so all three are the same element.':'Equal ends hide where the drop is, so neither half can be trusted as sorted.'}`:e1?`nums[low] = nums[mid] = ${v}, but nums[high] = ${b}: false. The ends differ, so one half can be identified as sorted.`:`nums[low] = ${a} ≠ nums[mid] = ${v}: false, and && skips the second check. One half can be identified as sorted.`,{test:'dup',yes:dup,e1,lv:a,hv:b});
+  if(dup){
+   const l=st.low,r=st.high;
+   st.elim.push(l);st.low++;P(['low++;'],`low++ → ${st.low}: nums[${l}] = ${v} equals nums[mid], which is not k, so index ${l} is safe to drop.`);
+   st.elim.push(r);st.high--;P(['high--;'],`high-- → ${st.high}: ${l===r?`index ${r} was already dropped`:`nums[${r}] = ${v} is not k either, so drop index ${r}`}.${st.low>st.high?' Nothing is left to search.':''}`);
+   P(['continue;'],'continue: skip the rest of the body and recheck the range. Each trim removes at most 2 elements, which is why the worst case is O(n).',{cont:true});
+   continue;
+  }
+  const ls=a<=v;
+  if(ls){st.half=[st.low,m];st.side='left'}
+  P(['if(nums[low] <= nums[mid])'],ls?`nums[low] = ${a} ≤ nums[mid] = ${v}: true, so the left half [${st.low}..${m}] is sorted.`:`nums[low] = ${a} ≤ nums[mid] = ${v}: false. The rotation drop is inside the left half, so the right half must be the sorted one.`,{test:'sorted',yes:ls,lv:a});
+  if(!ls){st.half=[m,st.high];st.side='right';P([R_ELSE],`else: the right half [${m}..${st.high}] is sorted, from ${v} up to ${b}.`)}
+  const lo=ls?a:v,hi=ls?v:b,inn=lo<=K&&K<=hi,at=ls?L_IN:R_IN;
+  P([at],`Is k inside the sorted ${st.side} half? ${ls?`${lo} ≤ ${K} && ${K} ≤ ${hi}`:`${K} ≥ ${lo} && ${hi} ≥ ${K}`}: ${inn?`true. k can only be in the ${st.side} half.`:`false. k cannot be in the ${st.side} half, so only the other side is left.`}`,{test:'in',yes:inn,lo,hi});
+  if(ls===inn){
+   const o=st.high;drop(m,o);st.high=m-1;
+   P([LN('high = mid - 1;',at)],`high = mid - 1 = ${st.high}: drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`);
+  }else{
+   const o=st.low;drop(o,m);st.low=m+1;
+   P([LN('low = mid + 1;',at)],`low = mid + 1 = ${st.low}: drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`);
+  }
+ }
+ if(st.res===undefined){st.res=false;P(['return false;'],`return false: k = ${K} is not in the array. ${st.it} iterations. Time O(log n) on average, O(n) worst case when most values are equal. Space O(1).`,{done:true})}
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
+
+const codeEl=document.getElementById('rt-code'),lineEls=[],sl=document.getElementById('rt-slider');
+const AMB='#BA7517',CW=56,BW=50,AX=92,AY=130,BASE=AY-10,BX=i=>AX+i*CW,BM=i=>BX(i)+BW/2,H=v=>10+v*9;
+function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ const inHalf=i=>s.half&&i>=s.half[0]&&i<=s.half[1];
+ h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
+ nums.forEach((v,i)=>{const isMid=s.mid===i,hit=s.hit===i,dim=s.elim.includes(i)&&!isMid;
+  const k=hit?'success':isMid?'warning':inHalf(i)?'accent':null;
+  const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  // Bar height = value, so a sorted half reads as a rising staircase.
+  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+10}" y="${BASE-H(v)}" width="${BW-20}" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
+ // Level of k across the bars.
+ const ky=BASE-H(K);h+=`<path d="M${AX} ${ky}H${BX(n)-CW+BW}" style="stroke:var(--text-pro);stroke-width:1.5;stroke-dasharray:4 4;fill:none"/>`+T(AX-18,ky+4,`k = ${K}`,'var(--text-pro)',13,1,'end');
+ const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
+ const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+12:BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
+ if(s.half){const[a,b]=s.half,y=AY+122;h+=`<path d="M${BX(a)} ${y-5}V${y}H${BX(b)+BW}V${y-5}" style="stroke:var(--text-accent);stroke-width:1.5;fill:none"/>`+T((BX(a)+BX(b)+BW)/2,y+18,s.side==='unknown'?'ends equal: sorted half unknown':`${s.side} half sorted`,'var(--text-accent)',12,1)}
+ document.getElementById('rt-svg').innerHTML=h;
+ const cond=document.getElementById('rt-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,c=s.yes?'t':'w';
+ if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
+ else if(s.test==='eq')cond.innerHTML=pill(`nums[${s.mid}] == k → ${v} == ${K}`,c)+`<i>→ ${s.yes}</i>`;
+ else if(s.test==='sorted')cond.innerHTML=pill(`nums[low] <= nums[mid] → ${s.lv} <= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`;
+ else if(s.test==='dup')cond.innerHTML=pill(`${s.lv} == ${v}`,s.e1?'t':'w')+'<i>&amp;&amp;</i>'+pill(`${v} == ${s.hv}`,!s.e1?'':s.yes?'t':'w')+`<i>→ ${s.yes?'true: trim both ends':s.e1?'false':'false (second check skipped)'}</i>`;
+ else if(s.cont)cond.innerHTML=pill('continue','a')+'<i>→ back to while</i>';
+ else if(s.test==='in')cond.innerHTML=pill(s.side==='left'?`${s.lo} <= ${K}`:`${K} >= ${s.lo}`,s.lo<=K?'t':'w')+'<i>&amp;&amp;</i>'+pill(s.side==='left'?`${K} <= ${s.hi}`:`${s.hi} >= ${K}`,s.lo>K?'':K<=s.hi?'t':'w')+`<i>→ ${s.yes?`true: keep ${s.side} half`:`false: drop ${s.side} half`}</i>`;
+ else if(s.done)cond.innerHTML=pill(`return ${s.res}`,s.res===false?'w':'t');
+ else cond.innerHTML='<i>ends all equal? trim them · else find the sorted half → is k between its ends? → keep it or drop it</i>'}
+const fmt=v=>v===undefined?'–':String(v);
+let cur=0,timer=null;
+function render(){const s=S[cur];const m=document.getElementById('rt-msg');m.textContent=s.msg;m.style.borderColor=s.done?(s.res===false?'var(--border-warning)':'var(--border-success)'):'var(--border)';
+ lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
+ const at=i=>i===undefined?undefined:nums[i],v=[["low",s.low],["mid",s.mid],["high",s.high],["nums[low]",at(s.low)],["nums[mid]",at(s.mid)],["nums[high]",at(s.high)],["k",K],["sorted half",s.side],["iteration",s.it||undefined]];
+ const r=s.res===false?'warning':'success';
+ document.getElementById('rt-vars').innerHTML=v.map(([k,x])=>`<div class="rt-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="rt-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
+ draw(s);sl.value=cur;document.getElementById('rt-count').textContent=`Step ${cur+1} / ${S.length}`}
+function stop(){clearInterval(timer);timer=null;document.getElementById('rt-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#rt-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('rt-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('rt-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
+document.getElementById('rt-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
+document.getElementById('rt-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
+document.getElementById('rt-reset').onclick=()=>{stop();cur=0;render()};
+sl.oninput=()=>{stop();cur=+sl.value;render()};
+document.getElementById('rt-play').onclick=function(){if(timer){stop();return}
+if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
+pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
