@@ -22,6 +22,12 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Find out how many times the array is rotated | Ex 1: `nums = [4, 5, 6, 7, 0, 1, 2, 3]`<br>Ex 2: `nums = [3, 4, 5, 1, 2]`<br>Ex 3: `nums = [4, 5, 1, 2]`<br>Right half sorted: `nums = [5, 1, 2, 3, 4]` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-out-how-many-times-the-array-is-rotated.html), O(log n) |
 | Single element in sorted array | Ex 1: `nums = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]`<br>Ex 2: `nums = [1, 1, 3, 5, 5]`<br>Single is last: `nums = [1, 1, 2, 2, 3]`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/single-element-sorted-array.html#last-bug) to compare | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/single-element-sorted-array.html), O(log n) |
 
+### Binary Search: On answers
+
+| Problem | Input | Approaches |
+| --- | --- | --- |
+| Find square root of a number | Ex 1: `n = 36`<br>Ex 2: `n = 28` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html), O(log n) |
+
 ### Binary Search: FAQs
 
 | Problem | Input | Approaches |

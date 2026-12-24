@@ -71,6 +71,19 @@ window.DRY_RUNS = [
         ],
       },
       {
+        name: 'On answers',
+        problems: [
+          {
+            id: 'find-square-root-of-a-number',
+            name: 'Find square root of a number',
+            input: 'n = 36; n = 28',
+            approaches: [
+              { href: 'find-square-root-of-a-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
+        ],
+      },
+      {
         name: 'FAQs',
         problems: [
           {
