@@ -60,6 +60,14 @@ window.DRY_RUNS = [
               { href: 'array-rotation-count.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
+          {
+            id: 'single-element-sorted-array',
+            name: 'Single element in sorted array',
+            input: 'nums = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]; [1, 1, 3, 5, 5]; [1, 1, 2, 2, 3]',
+            approaches: [
+              { href: 'single-element-sorted-array.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
         ],
       },
       {

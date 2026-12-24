@@ -1,0 +1,180 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Single element in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.se{padding:1rem 0;font-size:14px}
+.se-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.se-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
+.se-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.se-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.se-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.se-var b{font-weight:500;font-size:14px}
+.se-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.se-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.se-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.se-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.se-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.se-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.se-cond i{font-style:normal;color:var(--text-muted)}
+.se-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.se-cases button{font-size:13px}
+.se-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+</style>
+<div class="se" data-dry-run="single-element-sorted-array" data-prefix="se">
+<h2 class="sr-only">Line-by-line dry run of finding the one number that appears once in a sorted array where every other number appears twice, with binary search on index parity. [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] gives 4 and [1, 1, 3, 5, 5] gives 3. Extra case: [1, 1, 2, 2, 3], where the single element is last and the code reads past the end of the array.</h2>
+<div class="se-cases" id="se-cases" role="group" aria-label="Test case"></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="se-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="se-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="se-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="se-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="se-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="se-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="se-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
+<svg id="se-svg" viewBox="0 0 680 236" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="se-cond" id="se-cond"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="se-code" id="se-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="se-vars"></div>
+</div>
+</div>
+<script>
+const CASES={
+ ex1:{tab:'Example 1',nums:[1,1,2,2,3,3,4,5,5,6,6]},
+ ex2:{tab:'Example 2',nums:[1,1,3,5,5]},
+ last:{tab:'Extra: single is last (bug)',nums:[1,1,2,2,3]},
+};
+const code=`class Solution {
+public:
+    int singleNonDuplicate(vector<int> &nums) {
+        int n = nums.size();
+        int low = 0;
+        int high = n - 1;
+        //setting the second first element
+        if(nums[0] == nums[1]){
+            low = 1;
+        }else{
+            return nums[0];
+        }
+        //setting the second last element
+        if(nums[n-1] == nums[n-1]){
+            high = n - 1;
+        }else{
+            return nums[n-1];
+        }
+
+        while(low <= high){
+            int mid = (low + high) / 2;
+            //checking our mid for our target
+            if(nums[mid] != nums[mid + 1] && nums[mid] != nums[mid - 1]){
+                return nums[mid];
+            }
+            //checking for the left half
+            if((mid % 2 == 0 && nums[mid] == nums[mid+1]) || (mid % 2 == 1 && nums[mid] == nums[mid-1])){
+                low = mid + 1;
+            }else{
+                high = mid - 1;
+            }
+        }
+        return -1;
+    }
+};`.split('\n');
+const isCm=code.map(t=>t.trim().startsWith('//'));
+// Steps point at code lines by their text, so blank and comment lines never shift them.
+const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
+let nums,n,S,st,which;
+const list=a=>`[${a.join(', ')}]`;
+const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),elim:st.elim.slice()},x||{}));
+const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)};
+const left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
+const L_LAST=LN('if(nums[n-1] == nums[n-1])');
+function build(key){
+ ({nums}=CASES[key]);n=nums.length;S=[];
+ st={elim:[],it:0};
+ P(['int singleNonDuplicate('],`nums = ${list(nums)}. Before the single element, every pair sits at indices (even, odd). The single element shifts everything after it by one, so later pairs sit at (odd, even). Checking which kind of pair mid belongs to tells which side the single element is on.`);
+ st.n=n;P(['int n = nums.size();'],`n = nums.size() = ${n}. Always odd: pairs plus one single element.`);
+ st.low=0;P(['int low = 0;'],'low = 0: the search range starts at the first index.');
+ st.high=n-1;P(['int high = n - 1;'],`high = n - 1 = ${n-1}: the range is [0, ${n-1}], the whole array.`);
+ const e0=nums[0]===nums[1];
+ P(['if(nums[0] == nums[1])'],`nums[0] = ${nums[0]} == nums[1] = ${nums[1]}: ${e0?'true, so the first element has a twin and is not the answer.':'false, so the first element is the single one.'}`,{test:'first',yes:e0,cmp:[0,1]});
+ if(!e0){st.hit=0;st.res=nums[0];P(['return nums[0];'],`return ${nums[0]}: the single element is first. No search needed.`,{done:true})}
+ else{
+  st.low=1;drop(0,0);P(['low = 1;'],'low = 1: skip index 0. This also keeps nums[mid - 1] inside the array for every mid.');
+  P([L_LAST],`nums[n-1] == nums[n-1] compares ${nums[n-1]} with itself, so it is always true and the else below can never run. It was probably meant to be nums[n-1] == nums[n-2]. ${nums[n-1]===nums[n-2]?'No harm for this input, because the last element does have a twin.':`Here nums[n-2] = ${nums[n-2]}, so the correct check would have returned ${nums[n-1]} right away.`}`,{test:'last',warn:true,cmp:[n-1]});
+  P([LN('high = n - 1;',L_LAST)],`high = n - 1 = ${n-1}: unchanged. With the check fixed this would be high = n - 2, which keeps nums[mid + 1] inside the array.`,{warn:true});
+  while(true){
+   const ok=st.low<=st.high;st.mid=undefined;
+   P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} element${st.high===st.low?'':'s'} left in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: the range is empty, so the loop ends.`,{chk:true,exit:!ok});
+   if(!ok){st.res=-1;P(['return -1;'],'return -1: no single element found.',{done:true});break}
+   st.it++;const m=st.mid=Math.floor((st.low+st.high)/2),v=nums[m],r=nums[m+1],l=nums[m-1],oob=m+1>=n,even=m%2===0;
+   P(['int mid ='],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${m}. nums[${m}] = ${v}, and index ${m} is ${even?'even':'odd'}.`);
+   const nr=v!==r,single=nr&&v!==l;
+   P(['if(nums[mid] != nums[mid + 1]'],oob?`Bug: nums[mid + 1] = nums[${n}] is past the end of the array, so this read is undefined behaviour. If the junk there is not ${v}, the test is true and the answer comes out right by luck. If it happens to be ${v}, the function returns -1.`:single?`${v} differs from both neighbours, nums[${m+1}] = ${r} and nums[${m-1}] = ${l}: true. mid is the single element.`:nr?`${v} ≠ nums[${m+1}] = ${r}, but ${v} = nums[${m-1}]: false. mid has a twin on its left.`:`${v} = nums[${m+1}]: false, and && skips the second check. mid has a twin on its right.`,{test:'single',yes:single,nr,warn:oob,oob,cmp:nr?[m-1,m+1]:[m+1]});
+   if(single){st.hit=m;st.res=v;P(['return nums[mid];'],`return ${v}: ${oob?'right answer, but only because of what happened to sit past the array. Comparing nums[n-1] with nums[n-2] avoids the bad read.':`it is the only number that appears once. ${st.it} iteration${st.it===1?'':'s'}, O(log n) time, O(1) extra space.`}`,{done:true,oob});break}
+   const p=even?m+1:m-1,go=nums[p]===v;
+   P(['if((mid % 2 == 0'],`mid = ${m} is ${even?'even':'odd'}, so compare with nums[${p}] = ${nums[p]}: ${go?`equal. The pair is at (${Math.min(m,p)}, ${Math.max(m,p)}), an (even, odd) pair, so nothing has shifted yet and the single element is to the right.`:`not equal. mid's twin is on the other side, so its pair is (odd, even): already shifted. The single element is to the left.`}`,{test:'parity',yes:go,even,p,pv:nums[p],cmp:[p]});
+   if(go){const o=st.low;drop(o,m);st.low=m+1;P(['low = mid + 1;'],`low = mid + 1 = ${st.low}: drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`)}
+   else{const o=st.high;drop(m,o);st.high=m-1;P(['high = mid - 1;'],`high = mid - 1 = ${st.high}: drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`)}
+  }
+ }
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
+
+const codeEl=document.getElementById('se-code'),lineEls=[],sl=document.getElementById('se-slider');
+const AMB='#BA7517',CW=50,BW=44,AX=84,AY=64,BX=i=>AX+i*CW,BM=i=>BX(i)+BW/2;
+function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
+ // Pair brackets: (even, odd) before the single element, (odd, even) after it.
+ const grp={0:[],1:[]};
+ for(let i=0;i<n-1;i++)if(nums[i]===nums[i+1]){const c=i%2?'var(--text-pro)':'var(--text-accent)';grp[i%2].push(i);h+=`<path d="M${BM(i)} ${AY-6}V${AY-12}H${BM(i+1)}V${AY-6}" style="stroke:${c};stroke-width:1.5;fill:none"/>`;i++}
+ [[0,'even, odd','var(--text-accent)'],[1,'odd, even','var(--text-pro)']].forEach(([g,t,c])=>{const a=grp[g];if(a.length)h+=T((BM(a[0])+BM(a[a.length-1]+1))/2,AY-22,t,c,12,1)});
+ nums.forEach((v,i)=>{const isMid=s.mid===i,cmp=s.cmp&&s.cmp.includes(i),hit=s.hit===i,dim=s.elim.includes(i)&&!isMid&&!cmp;
+  const k=hit?'success':isMid?'warning':cmp?'accent':null;
+  const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
+ // The read past the end of the array.
+ if(s.oob)h+=`<rect x="${BX(n)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:none;stroke:var(--text-warning);stroke-dasharray:4 4"/>`+T(BM(n),AY+31,'?','var(--text-warning)',18,1)+T(BM(n),AY+64,n,'var(--text-warning)',11)+T(BX(n)+BW+10,AY+29,'past the end','var(--text-warning)',12,1,'start');
+ const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
+ const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BM(n):BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
+ h+=T(AX,AY+150,'(even, odd) pair: single is to the right','var(--text-accent)',12,0,'start')+T(AX+264,AY+150,'(odd, even) pair: single is to the left','var(--text-pro)',12,0,'start');
+ document.getElementById('se-svg').innerHTML=h;
+ const cond=document.getElementById('se-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,and='<i>&amp;&amp;</i>',c=s.yes?'t':'w';
+ if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
+ else if(s.test==='first')cond.innerHTML=pill(`nums[0] == nums[1] → ${nums[0]} == ${nums[1]}`,c)+`<i>→ ${s.yes}</i>`;
+ else if(s.test==='last')cond.innerHTML=pill(`nums[n-1] == nums[n-1] → ${nums[n-1]} == ${nums[n-1]}`,'w')+'<i>→ always true (self-comparison)</i>';
+ else if(s.test==='single')cond.innerHTML=s.oob?pill(`${v} != ?`,'w')+and+pill(`${v} != ${nums[s.mid-1]}`,'t')+'<i>→ depends on junk past the array</i>':pill(`${v} != ${nums[s.mid+1]}`,s.nr?'t':'w')+and+pill(`${v} != ${nums[s.mid-1]}`,!s.nr?'':s.yes?'t':'w')+`<i>→ ${s.yes?'true: found it':s.nr?'false':'false (second check skipped)'}</i>`;
+ else if(s.test==='parity')cond.innerHTML=pill(`mid % 2 == ${s.even?0:1}`,'a')+and+pill(`nums[${s.mid}] == nums[${s.p}] → ${v} == ${s.pv}`,c)+`<i>→ ${s.yes?'true: go right':'false: go left'}</i>`;
+ else if(s.done)cond.innerHTML=pill(`return ${s.res}`,s.oob||s.res===-1?'w':'t');
+ else cond.innerHTML='<i>mid single? done · in an (even, odd) pair → go right · in an (odd, even) pair → go left</i>'}
+const fmt=v=>v===undefined?'–':String(v);
+let cur=0,timer=null;
+function render(){const s=S[cur];const m=document.getElementById('se-msg');m.textContent=s.msg;m.style.borderColor=s.warn||s.oob?'var(--border-warning)':s.done?'var(--border-success)':'var(--border)';
+ lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
+ const at=i=>i===undefined?undefined:nums[i],m1=s.mid===undefined?undefined:s.mid+1>=n?'? (past end)':nums[s.mid+1],v=[["low",s.low],["mid",s.mid],["high",s.high],["nums[mid-1]",s.mid===undefined?undefined:nums[s.mid-1]],["nums[mid]",at(s.mid)],["nums[mid+1]",m1],["n",s.n],["mid is",s.mid===undefined?undefined:s.mid%2?'odd':'even'],["iteration",s.it||undefined]];
+ const r=s.oob?'warning':'success';
+ document.getElementById('se-vars').innerHTML=v.map(([k,x])=>`<div class="se-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="se-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
+ draw(s);sl.value=cur;document.getElementById('se-count').textContent=`Step ${cur+1} / ${S.length}`}
+function stop(){clearInterval(timer);timer=null;document.getElementById('se-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#se-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('se-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('se-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
+document.getElementById('se-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
+document.getElementById('se-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
+document.getElementById('se-reset').onclick=()=>{stop();cur=0;render()};
+sl.oninput=()=>{stop();cur=+sl.value;render()};
+document.getElementById('se-play').onclick=function(){if(timer){stop();return}
+if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
+pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
