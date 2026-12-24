@@ -1,0 +1,94 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Maximum Product Subarray</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/max-product.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="maximum-product-subarray" data-prefix="mp">
+<h2 class="sr-only">Maximum Product Subarray, optimal approach with a prefix and a suffix product. nums = [-1, 3, -2, -4], answer 24, and both examples from the problem: [4, 5, 3, 7, 1, 2] gives 840 and [-5, 0, -2] gives 0. First an observation view: find out why the best product always touches an edge of the array, and why a zero cuts it. Then a line-by-line dry run, and a case with zeros at both ends.</h2>
+</div>
+<script>
+const {MAIN,EX1,EX2,INT,product,chain,list,face,over,ink,show,calls}=MaxProduct,ZERO=[0,3,4,0];
+const code=`//OPTIMAL APPROACH
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int maxi = INT_MIN;
+        int n = nums.size();
+        long long prefix = 1, suffix = 1;
+        for(int i = 0; i < n; i++){
+            if(prefix == 0) prefix = 1;
+            if(suffix == 0)  suffix = 1;
+            prefix *= nums[i];
+            suffix *= nums[n-i-1];
+            maxi = max(maxi, max((int) prefix, (int)suffix));
+        }
+        return maxi;
+    }
+};`;
+const OBS=[
+ {t:'Two negatives cancel out',d:'Each negative flips the sign. An even number of them gives a positive product.'},
+ {t:'Longer is never smaller',d:'Without a 0, each extra number keeps the size or makes it bigger. Only the sign can go wrong.'},
+ {t:'The best one touches an edge',d:'So only products from the left edge (prefix) and up to the right edge (suffix) matter.'},
+ {t:'A 0 cuts the array',d:'Every product across it is 0. Start again with 1 on the other side.'},
+];
+const PRE='var(--text-accent)',SUF='var(--text-pro)',row=(r,from,to)=>Array.from({length:to-from+1},(_,q)=>[r,from+q]);
+function observe(){const S=[],a=MAIN,n=a.length,O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,a,open:S.length&&!x?.a?S[S.length-1].open:[],lines,msg,...x});
+ const edge=[...row(0,0,n-1),...a.map((_,i)=>[i,n-1])];
+ O([L('int maxProduct(')],`Which neighbouring numbers of ${list(a)} have the largest product? In the triangle, the row is where a subarray starts and the column is where it ends. Click a cell to multiply that subarray, or press Next for a guided tour.`);
+ O([L('prefix *= nums[i];')],`Walk from the left and multiply. -1 turns the face upside down 🙃, 3 changes nothing, -2 turns it back 🙂, -4 turns it over again 🙃. Observation 1: two negatives cancel out. Three negatives are one too many, so the whole array gives -24.`,{known:1,now:0,open:row(0,0,n-1),walk:row(0,0,n-1)});
+ O([L('prefix *= nums[i];')],`Look at the sizes in the top row without the sign: 1, 3, 6, 24. They never shrink. Observation 2: without a 0, a longer subarray is never smaller in size. So take as much as you can, as long as the sign is positive.`,{known:2,now:1});
+ O([L('prefix *= nums[i];'),L('suffix *= nums[n-i-1];')],`The number of negatives is odd, so one must stay out. Drop the start up to the first negative: 3 × -2 × -4 = 24. Or drop the end from the last negative on: -1 × 3 × -2 = 6. Both touch an edge of the array. Observation 3: the answer is in the top row or in the last column.`,{known:3,now:2,open:edge,walk:[[1,1],[2,2],[1,3]],sel:[1,3]});
+ O([L('maxi = max(')],`Is that always true? Take a positive subarray in the middle. Outside it there is an odd number of negatives, so one side has an even number of them. Take in that whole side: still positive, and never smaller. Now it touches an edge. (With an even total, the whole array is best.)`,{now:2,all:true,sel:[1,3]});
+ O([L('if(prefix == 0) prefix = 1;'),L('if(suffix == 0)  suffix = 1;')],`Now ${list(ZERO)}. A product that goes over a 🕳️ is 0, so the top row and the last column are all 0. Observation 4: a 0 cuts the array into parts. Start again with 1 after it, and 3 × 4 = 12 is found. Press Next to watch the code do it.`,{known:4,now:3,a:ZERO,open:[],all:true,walk:[[1,1],[1,2]],sel:[1,2]});
+ return S}
+function dry(a){const n=a.length,S=[],st={known:4,a,open:[]};
+ const P=(lines,msg,x)=>S.push({...st,open:[...st.open],lines,msg,...x}),p=(...x)=>V.pill(...x);
+ P([L('int maxProduct(')],`nums = ${list(a)}. Return the largest product of neighbouring numbers.`);
+ st.maxi=-Infinity;P([L('int maxi = INT_MIN;')],INT);
+ st.n=n;P([L('int n = nums.size();')],`n = ${n}.`);
+ st.p=st.q=1;st.ps=0;st.se=n-1;P([L('long long prefix = 1, suffix = 1;')],'prefix multiplies from the left edge, suffix from the right edge. Both start at 1. They are long long, but the (int) later is only safe while the product fits an int.',{now:2});
+ for(let i=0;i<n;i++){const m=n-1-i;st.i=i;st.pd=st.qd=false;
+  P([L('for(int i = 0;')],`i = ${i}: prefix takes nums[${i}] = ${a[i]} from the left, suffix takes nums[${m}] = ${a[m]} from the right.`,{loop:[[`i &lt; n → ${i} &lt; ${n}`,true]]});
+  const zp=st.p===0,zq=st.q===0,pills=p(`prefix == 0 → ${st.p} == 0`,zp?'t':'w')+p(`suffix == 0 → ${st.q} == 0`,zq?'t':'w');
+  if(zp){st.p=1;st.ps=i}if(zq){st.q=1;st.se=m}
+  P([L('if(prefix == 0) prefix = 1;'),L('if(suffix == 0)  suffix = 1;')],zp||zq?`${zp&&zq?'prefix and suffix are both':zp?'prefix is':'suffix is'} 0 and would stay 0 forever. So start again with 1: ${[zp&&`prefix now starts at index ${i}`,zq&&`suffix now starts at index ${m}`].filter(Boolean).join(', ')}.`:`prefix = ${st.p} and suffix = ${st.q}: no 0, so nothing to start again.`,{pills,...(zp||zq?{now:3}:{})});
+  const say=(name,b,v,r)=>`${name} = ${b} * ${v} = ${r}.${v<0&&b?` ${v} is negative, so the sign flips.`:!v?` nums has a 0 here, so ${name} is 0.`:''}`;
+  let b=st.p;st.p*=a[i];st.pd=true;st.open.push([st.ps,i]);
+  P([L('prefix *= nums[i];')],`${say('prefix',b,a[i],st.p)} That is the product of nums[${st.ps}..${i}].`,{pills:p(`${b} * ${a[i]} = ${st.p}`,'a'),sel:[st.ps,i],now:a[i]<0?0:2});
+  b=st.q;st.q*=a[m];st.qd=true;st.open.push([m,st.se]);
+  P([L('suffix *= nums[n-i-1];')],`${say('suffix',b,a[m],st.q)} That is the product of nums[${m}..${st.se}].`,{pills:p(`${b} * ${a[m]} = ${st.q}`,'p'),sel:[m,st.se],now:a[m]<0?0:2});
+  const old=st.maxi,top=Math.max(st.p,st.q);if(top>old){st.maxi=top;st.best=st.p===top?[st.ps,i]:[m,st.se]}
+  P([L('maxi = max(')],`The larger one of prefix = ${st.p} and suffix = ${st.q} is ${top}. maxi = max(${show(old)}, ${top}) = ${st.maxi}${top>old?', a new largest product.':'.'}`,{pills:p(`max(${show(old)}, max(${st.p}, ${st.q})) = ${st.maxi}`,top>old?'t':'')})}
+ st.i=n;P([L('for(int i = 0;')],`i = ${n}: the loop ends. prefix reached the right edge and suffix reached the left edge.`,{loop:[[`i &lt; n → ${n} &lt; ${n}`,false]]});
+ const [r,c]=st.best;
+ P([L('return maxi;')],`return ${st.maxi}, the product of nums[${r}..${c}] = ${list(a.slice(r,c+1))}. One loop with ${2*n} multiplications takes O(n) time and O(1) space. The better approach needs ${calls.better(n)} here and the brute force ${calls.brute(n)}.`,{done:true,res:st.maxi});
+ return S}
+function draw(s){const {a}=s,n=a.length,id=c=>c.join('-'),cells={};
+ if(V.free){const all=s.all?a.flatMap((_,r)=>row(r,r,n-1)):[...s.open,...[...V.tried].map(k=>[Math.floor(k/n),k%n]).filter(([r,c])=>c>=r)];all.forEach(c=>cells[id(c)]=1);if(s.k!==undefined)cells[id(s.sel)]=1}
+ else s.open.forEach(c=>cells[id(c)]=1);
+ // In the Observe view the best cell is the best one that is open.
+ const open=Object.keys(cells).map(q=>q.split('-').map(Number)),top=Math.max(...open.map(c=>product(a,...c))),best=V.free?open.find(c=>product(a,...c)===top):s.best;
+ const live=!V.free&&s.i<n,m=n-1-s.i,ended=!V.free&&s.i>=n,x=live?s.i:ended?n-1:0,y=live?m:ended?0:n-1,both=!V.free&&s.p!==undefined&&!s.done;
+ const sel=s.sel,at=V.free?sel?over(n,sel[1]):s.walk?over(n,s.walk[s.walk.length-1][1]):over(n,s.open.length?n-1:0):s.done?over(n,best[1]):over(n,x,both?-13:0);
+ let svg=MaxProduct.draw(V,{a,cells,now:sel,best:best&&id(best),done:s.done,pick:V.free,cur:live?[s.i,m]:[],crowd:V.free?[at===undefined?0:sel?sel[1]:s.walk?s.walk[s.walk.length-1][1]:s.open.length?n-1:0]:both?[x,y]:[s.done?best[1]:x],
+  bars:V.free?sel?[[...sel,'subarray',PRE]]:[]:both&&!s.done?[...(s.pd||ended?[[s.ps,x,'prefix',PRE]]:[]),...(s.qd||ended?[[y,s.se,'suffix',SUF]]:[])]:[],
+  line:sel||s.done?[chain(a,...(sel||best)),ink(product(a,...(sel||best)))]:null,hint:V.free?'click a cell to multiply that subarray':'',skip:V.free?'not known yet':s.i>=n?'never needed':'not used so far'});
+ // The suffix walker. The page's actor is the prefix walker.
+ if(both)svg+=V.emoji(over(n,y,13)[0],28,face(s.q),22);
+ const stops=V.free&&s.walk?s.walk.map(c=>({at:over(n,c[1]),slot:cells[id(c)]&&!V.tried.has(c[0]*n+c[1])?id(c):undefined})):[];
+ return {svg,actor:{at,faces:['🙂','🙂',V.free?sel?face(product(a,...sel)):s.walk?face(product(a,...s.walk[s.walk.length-1])):s.open.length?face(product(a,0,n-1)):'🙂':s.done?face(s.res):face(s.p===undefined?1:s.p)],stops}}}
+const V=Observe.create({prefix:'mp',code,observations:OBS,draw,
+ cond:s=>s.pills||(V.free&&s.sel?V.pill(chain(s.a,...s.sel),product(s.a,...s.sel)>0?'t':'d'):'<i>prefix → from the left edge, suffix ← from the right edge</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700},{key:'zeros',tab:'Zeros at both ends',build:()=>dry(ZERO),pace:1700}],
+ probe:k=>{const {a}=V.steps[V.cur],n=a.length,r=Math.floor(k/n),c=k%n,v=product(a,r,c),neg=a.slice(r,c+1).filter(x=>x<0).length;
+  return {sel:[r,c],walk:row(r,r,c),lines:[L('maxi = max(')],msg:`${chain(a,r,c)}${c===r?': a single number':''}. ${v===0?'There is a 0 in it, so the product is 0.':`It has ${neg===0?'no negatives':neg===1?'1 negative':`${neg} negatives`}, so the product is ${v>0?'positive 🙂':'negative 🙃'}.`} Trying all ${calls.better(n)} cells works, but which ones do we really need?`}},
+ vars:s=>V.free?s.sel?[['from',s.sel[0]],['to',s.sel[1]],['product',product(s.a,...s.sel)]]:[['n',s.a.length],['subarrays',calls.better(s.a.length)]]
+  :[['n',s.n],['i',s.i],['n-i-1',s.i<s.n?s.n-1-s.i:undefined],['prefix',s.p],['suffix',s.q],['maxi',s.maxi===undefined?undefined:show(s.maxi)]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

@@ -4,7 +4,7 @@
 //   const V = Observe.create({
 //     prefix: 'ko',              // ids are ko-svg, ko-msg, ...; the root is <div class="ob" data-prefix="ko">
 //     code: '...',               // C++ exactly as given; comment lines are never highlighted
-//     observations: [{ t, d }],  // four cards; a step with known: n has unlocked the first n, now: i marks card i
+//     observations: [{ t, d }],  // leave out on a page without an Observe view. Four cards; a step with known: n has unlocked the first n, now: i marks card i
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
 //     probe: (v, found) => step fields for a candidate the reader clicked,
 //     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots and V.row
@@ -15,7 +15,7 @@
 //
 // Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop }.
 // `loop` is a while condition with &&, in the form V.both takes.
-// The return step lights up the candidate `hit`, or `res` when the two are the same. A res of -1 or false means not found.
+// The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
 //
 // Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow }.
 // At each stop the emoji walks to `at`, the shapes with data-b in `take` fly to `into` (default: the
@@ -126,7 +126,7 @@ window.Observe = (() => {
 
     let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, both, line, start, AX, AW, AMB };
-    const free = () => view === first;
+    const free = () => !!o.observations && view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
@@ -139,7 +139,7 @@ window.Observe = (() => {
       let g = text(10, y + 18, r.label, '', 12, 0, 'start') + text(10, y + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
       for (const v of list) {
         const known = s.all || seen.has(v), bad = free() ? known && !r.good(v) : s.low !== undefined && v < s.low, ok = free() ? known && r.good(v) : s.high !== undefined && v > s.high;
-        const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && (s.hit === undefined ? s.res : s.hit) === v, ink = c ? `var(--text-${c})` : '';
+        const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && [].concat(s.hit === undefined ? s.res : s.hit).includes(v), ink = c ? `var(--text-${c})` : '';
         g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + (wide ? 1.5 : 0.5)}" y="${y}" width="${w - (wide ? 3 : 1)}" height="${ROW_H}" rx="${wide ? 6 : 3}" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
           + (wide || v % 5 === 0 || now ? text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', wide ? 15 : 10, 1) : '')
           + (known || r.note?.(v) ? text(C(v), y + 35, r.note?.(v) || r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
@@ -235,7 +235,7 @@ window.Observe = (() => {
       lineEls.forEach((d, i) => d.classList.toggle('on', s.lines.includes(i)));
       // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
-      cards.innerHTML = o.observations.map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${b.t}</b>${b.d}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
+      cards.innerHTML = (o.observations || []).map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${b.t}</b>${b.d}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
       if (card !== undefined && found > card) cards.children[card].focus({ preventScroll: true });
       const c = ok ? 'success' : 'warning';
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
@@ -257,7 +257,7 @@ window.Observe = (() => {
       steps = view.build();
       slider.max = steps.length - 1;
       $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));
-      history.replaceState(null, '', free() ? location.pathname + location.search : '#' + view.key);
+      history.replaceState(null, '', view === first ? location.pathname + location.search : '#' + view.key);
       go(at === 'end' ? steps.length - 1 : 0);
     }
     function start() { show(location.hash.slice(1)); }
@@ -283,7 +283,7 @@ window.Observe = (() => {
     };
     // Observe and the dry run read as one story: Next at the end of the first opens the second, Prev goes back.
     $('next').onclick = () => { stop(); if (cur < steps.length - 1) go(cur + 1); else if (free()) show(o.views[1].key); };
-    $('prev').onclick = () => { stop(); if (cur > 0) go(cur - 1); else if (view === o.views[1]) show(first.key, 'end'); };
+    $('prev').onclick = () => { stop(); if (cur > 0) go(cur - 1); else if (o.observations && view === o.views[1]) show(first.key, 'end'); };
     $('reset').onclick = () => { stop(); tried.clear(); found = 0; go(0); };
     slider.oninput = () => { stop(); still = true; go(+slider.value); still = false; };
     $('play').onclick = () => {

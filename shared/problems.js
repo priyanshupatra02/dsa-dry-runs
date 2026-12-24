@@ -13,6 +13,24 @@ window.DRY_RUNS = [
     topic: 'Arrays',
     problems: [
       {
+        id: 'majority-element-ii',
+        name: 'Majority Element - II',
+        input: 'nums = [1, 2, 1, 1, 3, 2]; [1, 2, 1, 1, 3, 2, 2]; [1, 2, 2, 3, 2, 4, 4]; [1, 2, 3]',
+        approaches: [
+          { href: 'majority-element-ii.html', label: "Optimal Approach (Moore's Voting)", tab: "Optimal (Moore's Voting)", time: 'O(n)' },
+        ],
+      },
+      {
+        id: 'maximum-product-subarray',
+        name: 'Maximum Product Subarray',
+        input: 'nums = [-1, 3, -2, -4]; [4, 5, 3, 7, 1, 2]; [-5, 0, -2]; [0, 3, 4, 0]',
+        approaches: [
+          { href: 'maximum-product-subarray-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n³)' },
+          { href: 'maximum-product-subarray-running-product.html', label: 'Better Approach (Running Product)', tab: 'Better (Running Product)', time: 'O(n²)' },
+          { href: 'maximum-product-subarray.html', label: 'Optimal Approach (Prefix and Suffix)', tab: 'Optimal (Prefix and Suffix)', time: 'O(n)' },
+        ],
+      },
+      {
         id: 'count-subarrays-given-sum',
         name: 'Count subarrays with given sum',
         input: 'nums = [1, 1, 1], k = 2; nums = [1, 2, 3], k = 3',

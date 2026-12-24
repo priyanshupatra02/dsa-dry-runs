@@ -10,6 +10,8 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
+| Majority Element - II | Ex 1: `nums = [1, 2, 1, 1, 3, 2]`<br>Ex 2: `nums = [1, 2, 1, 1, 3, 2, 2]`<br>New fruit in a bowl: `nums = [1, 2, 2, 3, 2, 4, 4]`<br>No answer: `nums = [1, 2, 3]` | [Optimal Approach (Moore's Voting)](https://priyanshupatra02.github.io/dsa-dry-runs/majority-element-ii.html), O(n), with an Observe view before the dry run |
+| Maximum Product Subarray | `nums = [-1, 3, -2, -4]`<br>Ex 1: `nums = [4, 5, 3, 7, 1, 2]`<br>Ex 2: `nums = [-5, 0, -2]`<br>Zeros at both ends (optimal): `nums = [0, 3, 4, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray-brute-force.html), O(n³)<br>2. [Better Approach (Running Product)](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray-running-product.html), O(n²)<br>3. [Optimal Approach (Prefix and Suffix)](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray.html), O(n), with an Observe view before the dry run |
 | Count subarrays with given sum | Ex 1: `nums = [1, 1, 1], k = 2`<br>Ex 2: `nums = [1, 2, 3], k = 3` | [Optimal Approach (Prefix Sum)](https://priyanshupatra02.github.io/dsa-dry-runs/count-subarrays-given-sum.html), O(n log n) |
 
 ### Binary Search: Logic Building
@@ -84,6 +86,7 @@ shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low 
 shared/observe.{js,css}        Observe view, four observations and emoji animation, for "binary search on the answer" pages
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
+shared/max-product.js          Maximum product subarray triangle, used by its three pages, and the steps of the two slower ones
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
 

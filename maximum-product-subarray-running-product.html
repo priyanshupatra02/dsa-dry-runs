@@ -1,0 +1,31 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Maximum Product Subarray, better approach</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/max-product.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="maximum-product-subarray" data-prefix="mr">
+<h2 class="sr-only">Maximum Product Subarray, better approach with two nested loops and a running product. nums = [-1, 3, -2, -4], answer 24, and both examples from the problem: [4, 5, 3, 7, 1, 2] gives 840 and [-5, 0, -2] gives 0. A triangle shows the product of every subarray, each computed once.</h2>
+</div>
+<script>
+const V=MaxProduct.nested({prefix:'mr',redo:false,code:`//BETTER APPROACH
+class Solution {
+public:
+    int maxProduct(vector<int>& nums) {
+        int maxi = INT_MIN;
+        int n = nums.size();
+        for(int i = 0; i < n; i++){
+            long long product = 1;
+            for(int j = i; j < n; j++){
+                product *= nums[j];
+                maxi = max(maxi, (int) product);
+            }
+        }
+        return maxi;
+    }
+};`});
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
