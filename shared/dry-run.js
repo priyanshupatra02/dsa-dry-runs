@@ -50,7 +50,7 @@
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target;
       if (t.matches('input, textarea, select, [contenteditable]')) return;
-      if (e.key === ' ' && t.matches('button')) return;
+      if (e.key === ' ' && t.closest('button, [role="button"]')) return;
       const fn = actions[e.key];
       if (!fn) return;
       e.preventDefault();

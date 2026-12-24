@@ -97,6 +97,14 @@ window.DRY_RUNS = [
               { href: 'find-the-smallest-divisor.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
             ],
           },
+          {
+            id: 'koko-eating-bananas',
+            name: 'Koko eating bananas',
+            input: 'nums = [7, 15, 6, 3], h = 8',
+            approaches: [
+              { href: 'koko-eating-bananas.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
+            ],
+          },
         ],
       },
       {
