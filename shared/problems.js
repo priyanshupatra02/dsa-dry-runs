@@ -216,9 +216,17 @@ window.DRY_RUNS = [
             ],
           },
           {
+            id: 'search-2d-matrix',
+            name: 'Search in a 2D matrix',
+            input: 'mat = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], target = 8; mat = [[1, 2, 4], [6, 7, 8], [9, 10, 34]], target = 78',
+            approaches: [
+              { href: 'search-2d-matrix.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log(n * m))' },
+            ],
+          },
+          {
             id: 'search-2d-matrix-ii',
             name: 'Search in 2D matrix - II',
-            input: 'matrix = [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target = 13',
+            input: 'matrix = [[1, 4, 7, 11, 15], [2, 5, 8, 12, 19], [3, 6, 9, 16, 22], [10, 13, 14, 17, 24], [18, 21, 23, 26, 30]], target = 5; target = 20; target = 13',
             approaches: [
               { href: 'search-2d-matrix-ii.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
             ],
@@ -226,7 +234,7 @@ window.DRY_RUNS = [
           {
             id: 'find-peak-element-ii',
             name: 'Find peak element - II',
-            input: 'mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]',
+            input: 'mat = [[4, 2, 5, 1, 4, 5], [2, 9, 3, 2, 3, 2], [1, 7, 6, 0, 1, 3], [3, 6, 2, 3, 7, 2]]; mat = [[10, 20, 15], [21, 30, 14], [7, 16, 32]]; mat = [[5, 2, 9, 11], [1, 6, 7, 4], [3, 4, 8, 12]]',
             approaches: [
               { href: 'find-peak-element-ii-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m)' },
               { href: 'find-peak-element-ii.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log m)' },

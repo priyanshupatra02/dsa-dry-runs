@@ -1,0 +1,112 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in a 2D matrix</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="search-2d-matrix" data-prefix="sm">
+<h2 class="sr-only">Search in a 2D matrix, rows 1 to 4, 5 to 8 and 9 to 12, target 8, found in row 1, column 3. First an observation view: open doors by index and find why the matrix is one sorted line that binary search can halve. Then a line-by-line dry run of the code, and Example 2 with target 78, which is not in the matrix.</h2>
+</div>
+<script>
+const EX1={mat:[[1,2,3,4],[5,6,7,8],[9,10,11,12]],target:8},EX2={mat:[[1,2,4],[6,7,8],[9,10,34]],target:78};
+const code=`//Optimal Approach - using binary search by flattening the 2D matrix into 1D array
+class Solution{
+public:
+    bool searchMatrix(vector<vector<int>> &mat, int target){
+        int n = mat.size(); //rows
+        int m = mat[0].size(); //columns
+
+        int low = 0;
+        int high = (n * m) - 1; //this will give us the last index when the 2D matrix is flattened 1D matrix
+        
+        while(low <= high){
+            int mid = (low + high)/2;
+
+            //Calculate the row and column by getting the indexes
+            int row = mid / m, col = mid % m;
+            if(mat[row][col] == target){
+                return true;
+            }else if(mat[row][col] < target){
+                low = mid + 1;
+            }else{
+                high = mid - 1;
+            }
+        }
+        return false;
+    }
+};`;
+let mat,target,n,m,size,idx,most;
+function use(c){({mat,target}=c);n=mat.length;m=mat[0].length;size=n*m;idx=Array.from({length:size},(_,i)=>i);most=Math.floor(Math.log2(size))+1}
+const R=i=>Math.floor(i/m),C=i=>i%m,val=i=>mat[R(i)][C(i)],s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const OBS=[
+ {t:'Read row by row, it is one sorted line',d:'Each row starts higher than the row above ends. So the matrix is a sorted array, cut into rows.'},
+ {t:'An index gives the cell',d:'Index i is in row i / m, column i % m. No need to build the 1D array.'},
+ {t:'One look drops half',d:'Too small: drop it and everything before it. Too big: drop it and everything after it.'},
+ {t:'So a few looks are enough',d:'Halving n * m doors again and again leaves one after about log2(n * m) looks: at most 4 here.'},
+];
+function observe(){use(EX1);const S=[];
+ const O=(i,lines,msg,x)=>S.push(Object.assign({k:i,lines,msg,path:i===undefined?[]:[i],known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,[L('bool searchMatrix(')],`A hotel with ${n} floors and ${m} doors 🚪 on each. The dog's bone 🦴 is behind number ${target}, if that number exists. Opening door after door could take ${size} looks. The bottom row shows the same doors in one line. Click an index there to send the dog to that door, or press Next for a guided tour.`);
+ O(undefined,[L('int high = (n * m) - 1;')],`The dog runs past all doors, row by row: ${idx.map(val).join(', ')}. That is sorted, also where a row ends: 4 is followed by 5, and 8 by 9. Observation 1: the matrix is one sorted line of n * m = ${size} numbers, with indexes 0 to ${size-1}.`,{known:1,now:0,tour:true});
+ O(5,[L('int row = mid / m, col = mid % m;')],`Where is index 5? Each row holds ${m} doors, so 5 / ${m} = 1 full row comes before it, and 5 % ${m} = 1 door is left over: row 1, column 1. Behind it is 6. Observation 2: a division and a remainder turn an index into a cell.`,{known:2,now:1});
+ O(5,[L('}else if(mat[row][col] < target){'),L('low = mid + 1;')],`6 is smaller than ${target}. The line is sorted, so indexes 0 to 5 are all too small: six doors gone with one look. Only 6 to 11 are left. Observation 3: one look in the middle drops half.`,{known:3,now:2});
+ O(7,[L('while(low <= high)'),L('int mid ='),L('if(mat[row][col] == target)')],`Go on like that: index 5 holds 6, index 8 holds 9, index 6 holds 7, index 7 holds 8. Found, in row 7 / ${m} = 1, column 7 % ${m} = 3. Observation 4: halving ${size} doors takes at most ${most} looks. Press Next to watch the code do it.`,{known:4,now:3,path:[5,8,6,7],hunt:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4,path:[]};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
+ P([L('bool searchMatrix(')],`mat has ${n} rows and ${m} columns, target = ${target}.`);
+ P([L('int n = mat.size();')],`n = ${n} rows.`);
+ P([L('int m = mat[0].size();')],`m = ${m} columns.`);
+ st.low=0;P([L('int low = 0;')],'low = 0: the first index of the flattened matrix.');
+ st.high=size-1;P([L('int high = (n * m) - 1;')],`high = ${n} * ${m} - 1 = ${size-1}: the last index. Nothing is copied, the 1D array exists only in our heads.`,{now:0});
+ let it=0;
+ while(true){
+  const ok=st.low<=st.high;st.k=st.row=st.col=undefined;
+  P([L('while(low <= high)')],ok?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'door')} left, so keep searching.`:`low = ${st.low} > high = ${st.high}: no door is left, so the loop ends.`,{chk:true,exit:!ok});
+  if(!ok)break;
+  it++;const i=st.k=Math.floor((st.low+st.high)/2),r=R(i),q=C(i),v=val(i);
+  P([L('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${i}.`,{now:2});
+  st.row=r;st.col=q;P([L('int row = mid / m, col = mid % m;')],`row = ${i} / ${m} = ${r} and col = ${i} % ${m} = ${q}. The dog walks to that door.`,{now:1,map:true});
+  st.path=[...st.path,i];
+  if(v===target){P([L('if(mat[row][col] == target)')],`mat[${r}][${q}] = ${v}, exactly the target.`,{open:true,cmp:'=='});
+   P([L('return true;')],`return true: ${target} is in row ${r}, column ${q}. ${s_(it,'look')} instead of up to ${size}. The time is O(log(n * m)), with O(1) extra space.`,{done:true,res:true,hit:i});return S}
+  P([L('if(mat[row][col] == target)')],`mat[${r}][${q}] = ${v}, not ${target}. No bone here, but the number tells us where to go.`,{open:true,cmp:'=='});
+  if(v<target){st.low=i+1;P([L('}else if(mat[row][col] < target){'),L('low = mid + 1;')],`${v} < ${target}: too small, and so is everything before it. low = mid + 1 = ${st.low}. ${left()}`,{cmp:'<',now:2})}
+  else{st.high=i-1;P([L('}else{'),L('high = mid - 1;')],`${v} > ${target}: too big, and so is everything after it. high = mid - 1 = ${st.high}. ${left()}`,{cmp:'<',now:2})}
+ }
+ P([L('return false;')],`return false: ${target} is not in the matrix. ${s_(it,'look')} were enough to be sure, instead of ${size}. The time is O(log(n * m)), with O(1) extra space.`,{done:true,res:false});
+ return S}
+const GX=112,GY=20,CW=72,CH=30;
+function draw(s){let g='';const {text:T,emoji:E,AX,AW,AMB}=V,X=i=>GX+C(i)*CW,Y=i=>GY+R(i)*CH,at=i=>[X(i)+56,Y(i)+14],i=s.k,last=s.path[s.path.length-1],opened=new Set(s.path),found=last!==undefined&&val(last)===target;
+ // What the looks so far rule out. In the dry run low and high say it.
+ let lo=0,hi=size-1;if(V.free)s.path.forEach(q=>{if(val(q)<target)lo=Math.max(lo,q+1);else if(val(q)>target)hi=Math.min(hi,q-1)});else{if(s.low!==undefined)lo=s.low;if(s.high!==undefined)hi=s.high}
+ const gone=q=>q<lo||q>hi,here=q=>q===i&&!s.done,there=V.free||s.row!==undefined;
+ for(let c=0;c<m;c++)g+=T(GX+c*CW+34,GY-6,c,there&&i!==undefined&&C(i)===c?AMB:'var(--text-muted)',11,there&&i!==undefined&&C(i)===c);
+ for(let r=0;r<n;r++){const on=there&&i!==undefined&&R(i)===r;g+=T(10,GY+r*CH+18,`row ${r}`,on?AMB:'',12,on,'start')+T(GX+m*CW+14,GY+r*CH+18,`index ${r*m} to ${r*m+m-1}`,on?AMB:'var(--text-muted)',12,0,'start')}
+ idx.forEach(q=>{const v=val(q),hit=opened.has(q)&&v===target,on=here(q)&&there;
+  g+=`<g style="opacity:${gone(q)&&!on?.35:1}"><rect x="${X(q)}" y="${Y(q)}" width="${CW-4}" height="${CH-3}" rx="6" style="fill:${hit?'var(--bg-success)':'var(--surface-2)'};stroke:${on?AMB:hit?'var(--text-success)':'var(--border-strong)'};stroke-width:${on||hit?2:1}"/>`
+   +E(X(q)+15,Y(q)+19,opened.has(q)?hit?'🦴':'💨':'🚪',15,q)+T(X(q)+35,Y(q)+18,v,hit?'var(--text-success)':'var(--text-primary)',13,1)+'</g>'});
+ if(i!==undefined&&there)g+=T(GX,GY+n*CH+20,`index ${i}: row ${i} / ${m} = ${R(i)}, column ${i} % ${m} = ${C(i)}`,AMB,12,1,'start');
+ const fresh=s.hunt?s.path:V.free&&i!==undefined?[i]:s.open?[i]:[],stops=s.tour?idx.map(q=>({at:at(q)})):fresh.map((q,j)=>({at:at(q),show:[q],slot:s.path.length-fresh.length+j}));
+ g+=V.slots({label:'looks',items:s.path.map(val),limit:most,name:`at most ${most}`,w:44,kind:j=>val(s.path[j])===target?'success':'warning',
+  sum:last===undefined?'':found?`${target} found after ${s_(s.path.length,'look')}`:s.res===false?`${target} is not there`:`${val(last)} is too ${val(last)<target?'small: go right':'big: go left'}`,sumColor:found?'var(--text-success)':s.res===false?'var(--text-warning)':AMB});
+ g+=V.row(s,{label:'index',sub:'value',values:idx,val,note:q=>String(val(q)),unit:'',good:()=>true,words:['ruled out','the target'],hint:'the same doors in one line: click an index to open it',aria:q=>`Open the door at index ${q}`,
+  tone:q=>opened.has(q)&&val(q)===target?'success':gone(q)?'danger':''});
+ return {svg:g,actor:{at:s.tour?at(size-1):V.free?at(i===undefined?0:i):s.done&&s.res?at(s.hit):s.row!==undefined?at(i):at(last===undefined?0:last),faces:['🐶','🐶',s.res===false?'🤷':found?'😋':'🐶'],stops}}}
+function cond(s){const p=V.pill,i=s.k;if(i===undefined||!V.free&&!s.map&&!s.cmp)return '<i>row = index / m, column = index % m</i>';
+ const cell=`mat[${R(i)}][${C(i)}]`,v=val(i);
+ if(s.map)return p(`row = ${i} / ${m} = ${R(i)}`,'a')+p(`col = ${i} % ${m} = ${C(i)}`,'a');
+ if(s.cmp==='<')return p(`${cell} &lt; target → ${v} &lt; ${target}`,v<target?'t':'w')+`<i>→ ${v<target?'true: go right':'false: go left'}</i>`;
+ return p(`${cell} == target → ${v} == ${target}`,v===target?'t':'d')+(V.free&&v!==target?`<i>→ too ${v<target?'small: go right':'big: go left'}</i>`:'')}
+const V=Observe.create({prefix:'sm',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1600},{key:'ex2',tab:'Example 2: target = 78',build:()=>dry(EX2),pace:1600}],
+ probe:i=>({path:[i],hunt:false,tour:false,lines:[L('int row = mid / m, col = mid % m;'),L('if(mat[row][col] == target)')],msg:`Index ${i}: row ${i} / ${m} = ${R(i)}, column ${i} % ${m} = ${C(i)}. Behind that door is ${val(i)}. ${val(i)===target?`That is the bone! But we were lucky: how do we find the right index without guessing?`:val(i)<target?`Too small, so ${i?`indexes 0 to ${i} are`:'index 0 is'} ruled out: ${s_(i+1,'door')} with one look. Which index rules out the most, whatever is behind it?`:`Too big, so ${i<size-1?`indexes ${i} to ${size-1} are`:`index ${i} is`} ruled out: ${s_(size-i,'door')} with one look. Which index rules out the most, whatever is behind it?`}`}),
+ vars:s=>V.free?[['index',s.k],['row, col',s.k===undefined?undefined:`${R(s.k)}, ${C(s.k)}`],['value',s.k===undefined?undefined:val(s.k)]]:[['low',s.low],['mid',s.k],['high',s.high],['row',s.row],['col',s.col],['mat[row][col]',s.row===undefined?undefined:mat[s.row][s.col]]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

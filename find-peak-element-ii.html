@@ -1,177 +1,152 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find peak element - II</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.pg{padding:1rem 0;font-size:14px}
-.pg-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.pg-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.pg-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.pg-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.pg-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.pg-var b{font-weight:500;font-size:14px}
-.pg-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.pg-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.pg-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.pg-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
-.pg-cond i{font-style:normal;color:var(--text-muted)}
-.pg-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
-.pg-h th{vertical-align:bottom;font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
-.pg-var>span{overflow-wrap:anywhere}
-.pg-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
-</style>
-<div class="pg" data-dry-run="find-peak-element-ii" data-prefix="pg">
-<h2 class="sr-only">Line-by-line dry run of binary search on columns for find peak element II, on the matrix [4,2,5,1,4,5], [2,9,3,2,3,2], [1,7,6,0,1,3], [3,6,2,3,7,2].</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="pg-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="pg-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="pg-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="pg-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="pg-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="pg-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="pg-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="pg-svg" viewBox="0 0 788 350" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="pg-cond" id="pg-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="pg-code" id="pg-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div>
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px" id="pg-vars"></div>
-<table class="pg-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th style="width:20%">row_index_<wbr>with_<wbr>max_value</th><th>value</th><th>left</th><th>right</th><th>move</th></tr></thead><tbody id="pg-hist"></tbody></table>
-</div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-peak-element-ii" data-prefix="pk">
+<h2 class="sr-only">Find peak element II with binary search on the columns. First an observation view on a 4 by 6 matrix: climb the highest mountain of a column and find why the higher neighbour shows where a peak is. Then a line-by-line dry run of the code on that matrix, on Example 1, which returns row 1, column 1, and on a matrix where the search goes right.</h2>
 </div>
 <script>
-const mat=[[4,2,5,1,4,5],[2,9,3,2,3,2],[1,7,6,0,1,3],[3,6,2,3,7,2]],N=mat.length,M=mat[0].length;
-const code=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    /* Helper function to find the index of the row", "    with the maximum element in a given column*/", "    int maxElement(vector<vector<int>>& arr, int col) {", "        int n = arr.size();", "        int max_val = INT_MIN;", "        int index = -1;", "        ", "        /* Iterate through each row to find the", "        maximum element in the specified column*/", "        for (int i = 0; i < n; i++) {", "            if (arr[i][col] > max_val) {", "                max_val = arr[i][col];", "                index = i;", "            }", "        }", "        // Return the index", "        return index;", "    }", "    ", "    /* Function to find a peak element in ", "     the 2D matrix using binary search */", "    vector<int> findPeakGrid(vector<vector<int>>& arr) {", "        int n = arr.size();     ", "        int m = arr[0].size();  ", "        ", "        /* Initialize the lower bound for ", "        and upper bound for binary search */", "        int low = 0;           ", "        int high = m - 1;      ", "        ", "        // Perform binary search on columns", "        while (low <= high) {", "            int mid = (low + high) / 2;  ", "            ", "            /* Find the index of the row with the ", "            maximum element in the middle column*/", "            int row_index_with_max_value = maxElement(arr, mid);", "            ", "            /* Determine the elements to left and ", "            right of middle element in the found row */", "            int left = mid - 1 >= 0 ? arr[row_index_with_max_value][mid - 1] : INT_MIN;", "            int right = mid + 1 < m ? arr[row_index_with_max_value][mid + 1] : INT_MIN;", "            ", "            /* Check if the middle element ", "             is greater than its neighbors */", "            if (arr[row_index_with_max_value][mid] > left && arr[row_index_with_max_value][mid] > right) {", "                return {row_index_with_max_value, mid};  ", "            } ", "            else if (left > arr[row_index_with_max_value][mid]) {", "                high = mid - 1;  ", "            } ", "            else {", "                low = mid + 1;", "            }", "        }", "        ", "        // Return {-1, -1} if no peak element is found", "        return {-1, -1};  ", "    }", "};"];
-// Comment lines: // lines, and every line of a /* ... */ block. Steps never point at these.
-const isCm=(()=>{let inB=false;return code.map(t=>{const s=t.trim();let c=inB||s.startsWith('//')||s.startsWith('/*');if(s.startsWith('/*'))inB=!s.includes('*/');else if(inB&&s.includes('*/')){inB=false;c=true}return c})})();
-// Steps point at code lines by their text, so comment and blank lines never shift them. `from` skips to a later match.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const fv=v=>v===-Infinity?'INT_MIN':v;
-const CS=54,GX=118,GY=50,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+24,MY=r=>CY(r)+24,AMB='#BA7517',TX=GX+(M+1)*CS+26;
-// One cell. k: null | 'accent' | 'success' | 'danger' fill; ring: outline colour; dim: fade it.
-const cell=(r,c,{k,ring,dim,dash,ans}={})=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
- let h=`<g style="opacity:${dim?0.3:1}"><rect${ans?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${mat[r][c]}</text></g>`;
- if(ring)h+=`<rect x="${CX(c)-3}" y="${CY(r)-3}" width="54" height="54" rx="9" style="fill:none;stroke:${ring};stroke-width:2.5;${dash?'stroke-dasharray:5 4':''}"/>`;return h};
-const axes=(hc,hr,gl)=>{let h='';for(let c=0;c<M;c++)h+=`<text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:${hc===c?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hc===c?500:400}">${c}</text>`;
- for(let r=0;r<N;r++)h+=`<text x="${gl===r?GX-CS-12:GX-12}" y="${MY(r)+5}" text-anchor="end" style="fill:${hr===r?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hr===r?500:400}">${r}</text>`;return h};
-const note=(y,t,c,w)=>`<text x="${TX}" y="${y}" style="fill:${c||'var(--text-secondary)'};font-size:${w?13:12}px;font-weight:${w?500:400}">${t}</text>`;
-// A dashed cell outside the matrix for a neighbour the code reads as INT_MIN.
-const ghost=(r,c,lbl,hdr)=>`<g><rect x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:none;stroke:var(--text-accent);stroke-width:1.5;stroke-dasharray:4 3"/><text x="${MX(c)}" y="${MY(r)+2}" text-anchor="middle" style="fill:var(--text-accent);font-size:10px;font-weight:500">INT_MIN</text><text x="${MX(c)}" y="${CY(r)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">${lbl}</text><text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:var(--text-muted);font-size:12px;font-style:italic">${hdr}</text><text x="${MX(c)}" y="${CY(r)+62}" text-anchor="middle" style="fill:var(--text-muted);font-size:9px">outside</text></g>`;
-// The four neighbours of a peak, with -1 outside the matrix.
-const nbrs=(r,c)=>[[r-1,c,'top'],[r+1,c,'bottom'],[r,c-1,'left'],[r,c+1,'right']].map(([a,b,n])=>({r:a,c:b,n,v:a>=0&&a<N&&b>=0&&b<M?mat[a][b]:-1}));
-const IM=-Infinity;
-const N1=LN('int n = arr.size();'),N2=LN('int n = arr.size();',N1+1);
-const S=[],st={hist:[]};
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),hist:st.hist.map(r=>({...r}))},x||{}));
-P(['vector<int> findPeakGrid'],`findPeakGrid is called on a ${N} × ${M} matrix arr. No two neighbouring cells are equal, and cells outside the matrix count as -1. Idea: binary search on columns, and in each middle column jump to its biggest value.`);
-st.n=N;P([N2],`n = arr.size() = ${N} rows.`);
-st.m=M;P(['int m = arr[0].size();'],`m = arr[0].size() = ${M} columns.`);
-st.low=0;P(['int low = 0;'],'low = 0. The binary search runs over column numbers, not values.');
-st.high=M-1;P(['int high = m - 1;'],`high = m - 1 = ${M-1}. Any column from ${0} to ${M-1} may still hold a peak.`);
-let it=0;
-while(true){const go=st.low<=st.high;
- P(['while (low <= high)'],`low (${st.low}) <= high (${st.high}) is ${go}.`+(go?` Columns ${st.low} to ${st.high} are still in play.`:' No columns left, so the loop ends.'),{cmp:{k:'loop',go}});
- if(!go)break;it++;
- st.mid=Math.floor((st.low+st.high)/2);st.row=st.left=st.right=undefined;
- P(['int mid = (low + high) / 2;'],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${st.mid}. Look at column ${st.mid}.`);
- // maxElement(arr, mid)
- st.inCall=true;st.col=st.mid;st.i=undefined;st.cn=undefined;st.max_val=undefined;st.index=undefined;
- P(['int row_index_with_max_value = maxElement(arr, mid);','int maxElement('],`Call maxElement(arr, ${st.mid}): find the row holding the largest value in column ${st.mid}. col = ${st.mid}.`);
- st.cn=N;P([N1],`Inside maxElement: n = arr.size() = ${N}.`);
- st.max_val=IM;P(['int max_val = INT_MIN;'],'max_val = INT_MIN, smaller than any value in the matrix.');
- st.index=-1;P(['int index = -1;'],'index = -1: no row picked yet.');
- for(let i=0;i<N;i++){st.i=i;const v=mat[i][st.col],prev=st.max_val,up=v>prev;
-  if(up){st.max_val=v;st.index=i}
-  P(['for (int i = 0; i < n; i++)','if (arr[i][col] > max_val)'].concat(up?['max_val = arr[i][col];','index = i;']:[]),`i = ${i}: arr[${i}][${st.col}] = ${v} > max_val (${fv(prev)}) is ${up}.`+(up?` New biggest in column ${st.col}: max_val = ${v}, index = ${i}.`:` Keep max_val = ${st.max_val} from row ${st.index}.`),{cmp:{k:'max',v,prev,up}})}
- st.i=N;P(['for (int i = 0; i < n; i++)'],`i = ${N}: i < n is false. Every row of column ${st.col} has been checked.`);
- P(['return index;'],`return index = ${st.index}. The largest value in column ${st.col} is ${st.max_val}, in row ${st.index}.`);
- st.inCall=false;st.row=st.index;const v=mat[st.row][st.mid];
- P(['int row_index_with_max_value = maxElement(arr, mid);'],`row_index_with_max_value = ${st.row}. arr[${st.row}][${st.mid}] = ${v} is the biggest in its column, so it already beats the cells above and below it. Only left and right are left to check.`);
- st.left=st.mid-1>=0?mat[st.row][st.mid-1]:IM;
- P(['int left = mid - 1 >= 0'],st.mid-1>=0?`mid - 1 = ${st.mid-1} >= 0, so left = arr[${st.row}][${st.mid-1}] = ${st.left}.`:`mid - 1 = -1 is outside the matrix, so left = INT_MIN.`);
- st.right=st.mid+1<M?mat[st.row][st.mid+1]:IM;
- P(['int right = mid + 1 < m'],st.mid+1<M?`mid + 1 = ${st.mid+1} < m, so right = arr[${st.row}][${st.mid+1}] = ${st.right}.`:`mid + 1 = ${M} is outside the matrix, so right = INT_MIN.`);
- const a=v>st.left,b=v>st.right;
- P(['if (arr[row_index_with_max_value][mid] > left && arr[row_index_with_max_value][mid] > right)'],`${v} > left (${fv(st.left)}) is ${a}`+(a?` and ${v} > right (${fv(st.right)}) is ${b}`:' (&& stops here, right is not compared)')+`. ${a&&b?`${v} beats all four neighbours.`:'Not a peak.'}`,{cmp:{k:'peak',v,a,b}});
- const H={it,low:st.low,high:st.high,mid:st.mid,row:st.row,v,left:st.left,right:st.right};
- if(a&&b){st.peak=[st.row,st.mid];H.move='peak';st.hist.push(H);
-  P(['return {row_index_with_max_value, mid};'],`return {${st.row}, ${st.mid}}. arr[${st.row}][${st.mid}] = ${v} beats ${nbrs(st.row,st.mid).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. (Not the largest value overall, 9 at [1, 1]: any peak is a valid answer.) Only ${S.filter(s=>s.cmp&&s.cmp.k==='max').length} of the ${N*M} cells were scanned, one column per iteration: O(n log m).`,{res:[st.row,st.mid],check:true,done:true});break}
- const lt=st.left>v;
- P(['else if (left > arr[row_index_with_max_value][mid])'],`left (${st.left}) > ${v} is ${lt}.`,{cmp:{k:'left',v,lt}});
- if(lt){st.high=st.mid-1;H.move='high = mid - 1';st.hist.push(H);
-  P(['high = mid - 1;'],`high = mid - 1 = ${st.high}. Climbing from ${v} to its bigger left neighbour ${st.left} and on uphill must reach a peak somewhere in columns ${st.low} to ${st.high}, so drop the right side.`)}
- else{st.low=st.mid+1;H.move='low = mid + 1';st.hist.push(H);
-  P([LN('else {'),'low = mid + 1;'],`So right (${st.right}) > ${v}. low = mid + 1 = ${st.low}. Climbing right from ${v} must reach a peak in columns ${st.low} to ${st.high}, so drop the left side.`)}}
-if(!st.peak)P(['return {-1, -1};'],'No peak found: return {-1, -1}. (With no two neighbours equal this never happens.)',{res:[-1,-1]});
-function draw(s){const live=s.row!==undefined&&!s.inCall&&!s.done,gL=live&&s.mid===0&&s.left===IM,gR=live&&s.mid===M-1&&s.right===IM;
- let h=axes(s.mid,s.inCall?s.i:s.row,gL?s.row:undefined);
- if(gL)h+=ghost(s.row,-1,'left','-1');if(gR)h+=ghost(s.row,M,'right',String(M));
- const inRange=c=>s.low===undefined||s.high===undefined||s.peak&&s.res||(c>=s.low&&c<=s.high);
- if(s.mid!==undefined&&!s.check)h+=`<rect x="${CX(s.mid)-6}" y="${GY-6}" width="60" height="${N*CS+6}" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
- const nb=s.row!==undefined&&!s.inCall&&!s.done?{[s.mid-1]:1,[s.mid+1]:1}:{};
- const pk=s.res&&s.check&&!s.done?nbrs(s.res[0],s.res[1]):[];
- for(let r=0;r<N;r++)for(let c=0;c<M;c++){const o={dim:!inRange(c)};
-  if(s.inCall&&c===s.col){if(r===s.index)o.k='success';if(r===s.i)o.ring='var(--text-accent)'}
-  if(!s.inCall&&s.row===r){if(c===s.mid)o.k=s.res?'success':'success';if(nb[c])o.ring='var(--text-accent)'}
-  if(pk.some(q=>q.r===r&&q.c===c)){o.ring='var(--text-accent)';o.dim=false}
-  if(s.res&&s.res[0]===r&&s.res[1]===c){o.k='success';o.dim=false}
-  o.ans=s.done&&s.res[0]===r&&s.res[1]===c;
-  h+=cell(r,c,o)}
- if(s.row!==undefined&&!s.inCall&&!s.check){if(s.mid>0)h+=`<text x="${MX(s.mid-1)}" y="${CY(s.row)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">left</text>`;if(s.mid<M-1)h+=`<text x="${MX(s.mid+1)}" y="${CY(s.row)+42}" text-anchor="middle" style="fill:var(--text-accent);font-size:9px">right</text>`}
- // low / mid / high under the grid; labels sharing a column stack.
- if(s.low!==undefined&&!s.check){const by={};const add=(c,t,col)=>{if(c===undefined||c<0||c>=M)return;(by[c]=by[c]||[]).push([t,col])};
-  add(s.low,'low','var(--text-accent)');if(s.mid!==undefined&&!s.res)add(s.mid,'mid',AMB);add(s.high,'high','#7F77DD');
-  for(const c in by)by[c].forEach(([t,col],k)=>{h+=`<text x="${MX(+c)}" y="${GY+N*CS+18+k*15}" text-anchor="middle" style="fill:${col};font-size:12px;font-weight:500">${t}</text>`});
-  if(s.high!==undefined&&s.low>s.high)h+=`<text x="${GX}" y="${GY+N*CS+52}" style="fill:var(--text-muted);font-size:12px">low (${s.low}) > high (${s.high})</text>`}
- // Right panel
- let y=44;
- if(s.low!==undefined&&s.high!==undefined){h+=note(y,`columns in play: ${s.low<=s.high?`${s.low} to ${s.high}`:'none'}`);y+=24}
- if(s.inCall){h+=note(y,`maxElement(arr, col = ${s.col})`,AMB,1);y+=22;if(s.max_val!==undefined)h+=note(y,`max_val = ${fv(s.max_val)}${s.index>=0?` at row ${s.index}`:''}`,s.index>=0?'var(--text-success)':undefined);y+=22;
-  if(s.i!==undefined&&s.i<N)h+=note(y,`checking row ${s.i}: ${mat[s.i][s.col]}`,'var(--text-accent)')}
- else if(s.row!==undefined&&!s.check){const v=mat[s.row][s.mid];
-  h+=note(y,`column ${s.mid} max: ${v} at row ${s.row}`,'var(--text-success)',1);y+=22;
-  h+=note(y,'biggest in its column');y+=20;
-  if(s.left!==undefined){h+=note(y,`left = ${fv(s.left)} ${s.left<v?'<':'>'} ${v}`,s.left<v?'var(--text-success)':'var(--text-danger)');y+=20}
-  if(s.right!==undefined){h+=note(y,`right = ${fv(s.right)} ${s.right<v?'<':'>'} ${v}`,s.right<v?'var(--text-success)':'var(--text-danger)');y+=24}
-  if(s.left!==undefined&&s.right!==undefined){const go=s.left>v?'left':s.right>v?'right':null;h+=note(y,go?`${go} is bigger: go ${go}`:'bigger than both: peak',go?AMB:'var(--text-success)',1)}}
- else if(s.check){const [r,c]=s.res;h+=note(y,`peak ${mat[r][c]} at [${r}, ${c}]`,'var(--text-success)',1);y+=24;
-  nbrs(r,c).forEach(o=>{h+=note(y,`${o.n}: ${o.v}${o.r<0||o.r>=N||o.c<0||o.c>=M?' (outside)':''} < ${mat[r][c]}`);y+=19})}
- h+=`<rect x="${GX}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="${GX+15}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">column max / peak</text><rect x="${GX+130}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:none;stroke:var(--text-accent);stroke-width:2"/><text x="${GX+145}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">being compared</text><rect x="${GX+250}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong);opacity:.4"/><text x="${GX+265}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">faded: column ruled out</text>`;
- document.getElementById('pg-svg').innerHTML=h;
- const cond=document.getElementById('pg-cond'),pill=(t,c)=>`<span class="${c}">${t}</span>`,c=s.cmp;
- if(c&&c.k==='loop')cond.innerHTML=pill(`low ≤ high: ${s.low} ≤ ${s.high} ${c.go?'✓':'✗'}`,c.go?'t':'f');
- else if(c&&c.k==='max')cond.innerHTML=pill(`arr[${s.i}][${s.col}] &gt; max_val: ${c.v} &gt; ${fv(c.prev)} ${c.up?'✓':'✗'}`,c.up?'t':'f')+`<i>${c.up?'new column max':'keep'}</i>`;
- else if(c&&c.k==='peak')cond.innerHTML=pill(`${c.v} &gt; left ${fv(s.left)} ${c.a?'✓':'✗'}`,c.a?'t':'f')+'<i>&amp;&amp;</i>'+(c.a?pill(`${c.v} &gt; right ${fv(s.right)} ${c.b?'✓':'✗'}`,c.b?'t':'f'):pill('right: not checked',''))+(c.a&&c.b?'<i>→ peak</i>':'');
- else if(c&&c.k==='left')cond.innerHTML=pill(`left &gt; ${c.v}: ${s.left} &gt; ${c.v} ${c.lt?'✓':'✗'}`,c.lt?'t':'f')+`<i>${c.lt?'→ high = mid - 1':'→ else: low = mid + 1'}</i>`;
- else if(s.res)cond.innerHTML=pill(`peak = [${s.res.join(', ')}]`,'t');
- else cond.innerHTML='<i>column max beats top and bottom; then compare left and right</i>'}
-const vars=s=>[["n",s.n],["m",s.m],["low",s.low],["high",s.high],["mid",s.mid],["row_index_<wbr>with_<wbr>max_value",s.row],["left",s.left],["right",s.right],["col",s.inCall?s.col:undefined],["i",s.inCall?s.i:undefined],["max_val",s.inCall?s.max_val:undefined],["index",s.inCall?s.index:undefined]];
-const hist=r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td>${r.row}</td><td>${r.v}</td><td>${fv(r.left)}</td><td>${fv(r.right)}</td><td style="color:${r.move==='peak'?'var(--text-success)':'var(--text-secondary)'}">${r.move}</td></tr>`;
-const HIST_EMPTY='Fills in after each iteration';
+const BIG=[[4,2,5,1,4,5],[2,9,3,2,3,2],[1,7,6,0,1,3],[3,6,2,3,7,2]],EX1=[[10,20,15],[21,30,14],[7,16,32]],RIGHT=[[5,2,9,11],[1,6,7,4],[3,4,8,12]];
+const code=`//OPTIMAL APPROACH - Using each column as 1D array to find the peak element using binary search
+class Solution {
+public:
 
-const codeEl=document.getElementById('pg-code'),lineEls=[];code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t.trim()?t:' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
-const sl=document.getElementById('pg-slider');sl.max=S.length-1;
-const fmt=v=>v===undefined?'–':String(fv(v));
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('pg-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- document.getElementById('pg-vars').innerHTML=vars(s).map(([k,x])=>`<div class="pg-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="pg-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">[${s.res.join(', ')}]</b></div>`:'');
- document.getElementById('pg-hist').innerHTML=s.hist.length?s.hist.map(hist).join(''):`<tr><td colspan="9" style="color:var(--text-secondary)">${HIST_EMPTY}</td></tr>`;
- draw(s);sl.value=cur;document.getElementById('pg-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('pg-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('pg-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('pg-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('pg-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('pg-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+    int max_element_in_the_row(vector<vector<int>>& arr, int col_number){
+        int n = arr.size();
+        int index = -1;
+        int maxi = INT_MIN;
+
+        for(int i = 0; i < n; i++){
+            if(arr[i][col_number] >  maxi){
+                //set the new maxi and the index
+                maxi = arr[i][col_number];
+                index = i;
+            }
+        }
+
+        return index;
+    }
+
+    vector<int> findPeakGrid(vector<vector<int>>& mat) {
+        int n = mat.size();
+        int m = mat[0].size();
+        int low = 0;
+        int high = m - 1;
+
+        while(low <= high){
+            int mid = (low + high) / 2;
+
+            int row_index_with_largest_element = max_element_in_the_row(mat,mid);
+
+            int left = mid - 1 >= 0 ? mat[row_index_with_largest_element][mid - 1] : INT_MIN;
+            int right = mid + 1 < m ? mat[row_index_with_largest_element][mid + 1] : INT_MIN;
+
+            if(left < mat[row_index_with_largest_element][mid] && right < mat[row_index_with_largest_element][mid]){
+                return {row_index_with_largest_element,mid};
+            }
+            else if(left > mat[row_index_with_largest_element][mid]) {
+                high = mid - 1;
+            }else{
+                low = mid + 1;
+            }
+
+        }
+        return {-1,-1};
+    }
+};`;
+let mat,n,m,cols,most;
+function use(x){mat=x;n=x.length;m=x[0].length;cols=x[0].map((_,c)=>c);most=Math.floor(Math.log2(m))+1}
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,NO=-Infinity,num=v=>v===NO?'INT_MIN':v;
+// Row of the highest mountain in a column, its two side neighbours, and where they send the goat.
+const topRow=c=>mat.reduce((b,R,r)=>R[c]>mat[b][c]?r:b,0),side=(r,c)=>c>=0&&c<m?mat[r][c]:NO;
+const way=c=>{const r=topRow(c),v=mat[r][c];return side(r,c-1)>v?'left':side(r,c+1)>v?'right':'peak'};
+const OBS=[
+ {t:'The top of a column beats up and down',d:'It is the highest in its column. So only its left and right neighbours are left to check.'},
+ {t:'The higher neighbour shows the way',d:'The highest one on that side beats the whole middle column, so it is a peak.'},
+ {t:'One column drops half',d:'Keep the higher side, drop the rest. Nothing has to be sorted for this.'},
+ {t:'Few columns, n cells each',d:'About log2(m) columns with n cells: O(n * log(m)) instead of n * m.'},
+];
+function observe(){use(BIG);const S=[];
+ const O=(k,lines,msg,x)=>S.push(Object.assign({k,lines,msg,lo:0,hi:m-1,looked:k===undefined?[]:[k],sides:true,known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,[L('vector<int> findPeakGrid(')],`${n*m} mountains ⛰️ and a goat 🐐 that wants to stand on a peak: higher than the mountains above, below, left and right. There can be several peaks, any one will do. Looking at all ${n*m} works, but can we skip most of them? Click a column in the bottom row to send the goat to its highest mountain, or press Next for a guided tour.`);
+ O(2,[L('int row_index_with_largest_element =')],`Take the middle column: 5, 3, 6, 2. The highest is 6 🏔️. Above it is 3 and below it is 2, both lower, and that is no luck: it is the highest of the whole column. Observation 1: the top of a column already beats up and down.`,{known:1,now:0,sides:false});
+ O(2,[L('int left = mid - 1 >= 0'),L('int right = mid + 1 < m')],`Now left and right: 7 on the left is higher. So the highest mountain on the left side is at least 7, and nothing in column 2 is above 6. That highest one beats everything around it, so it must be a peak. Observation 2: go to the higher side, a peak is certain there.`,{known:2,now:1});
+ O(2,[L('else if(left >'),L('high = mid - 1;')],`The right side may have peaks too, but the left one is certain. So keep columns 0 and 1 and drop the other four. Observation 3: one column drops half, although the numbers are not sorted.`,{known:3,now:2,hi:1});
+ O(0,[L('while(low <= high)'),L('if(left < mat')],`The middle of columns 0 and 1 is column 0. Its highest is 4: nothing on the left, 2 on the right. A peak 🚩! Only 2 columns scanned instead of ${m}. Observation 4: ${m} columns need at most ${most} rounds of halving. Press Next to watch the code do it.`,{known:4,now:3,hi:1,looked:[2,0]});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,looked:[]};
+ const P=(lines,msg,y)=>S.push(Object.assign({},st,{msg,lines},y||{}));
+ P([L('vector<int> findPeakGrid(')],`mat has ${n} rows and ${m} columns. No two neighbours are equal, so one of them is always higher.`);
+ P([L('int n = mat.size();')],`n = ${n} rows.`);
+ P([L('int m = mat[0].size();')],`m = ${m} columns.`);
+ st.low=0;P([L('int low = 0;')],'low = 0. The search runs over column numbers, not over values.');
+ st.high=m-1;P([L('int high = m - 1;')],`high = ${m-1}: the last column.`);
+ for(let it=1;;it++){const go=st.low<=st.high;
+  P([L('while(low <= high)')],go?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'column')} left, so keep searching.`:`low = ${st.low} > high = ${st.high}: no column is left, so the loop ends.`,{chk:true,exit:!go});
+  if(!go)break;
+  const c=Math.floor((st.low+st.high)/2);st.k=c;st.spot=[0,c];
+  P([L('int mid = (low + high) / 2;')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${c}. The goat goes to column ${c}.`);
+  st.call=true;P([L('int row_index_with_largest_element ='),L('int max_element_in_the_row(')],`Call max_element_in_the_row(mat, ${c}). Despite its name it goes down one column, number ${c}, and returns the row of the highest mountain.`);
+  st.maxi=NO;st.index=-1;P([L('int n = arr.size();'),L('int index = -1;'),L('int maxi = INT_MIN;')],`n = ${n}, index = -1 and maxi = INT_MIN: nothing seen yet, and any number is bigger.`);
+  for(let i=0;i<n;i++){const v=mat[i][c],prev=st.maxi,up=v>prev;st.i=i;st.spot=[i,c];if(up){st.maxi=v;st.index=i}
+   P([L('for(int i = 0'),L('if(arr[i][col_number]'),...(up?[L('maxi = arr[i][col_number];'),L('index = i;')]:[])],up?`i = ${i}: ${v} > ${num(prev)}, the highest so far. maxi = ${v}, index = ${i}.`:`i = ${i}: ${v} is not higher than ${prev}. Row ${st.index} stays the best.`,{test:[v,prev],fresh:up})}
+  const r=st.index,v=mat[r][c];st.spot=[r,c];
+  P([L('return index;')],`Every row of column ${c} is checked. return index = ${r}, where ${v} stands.`);
+  st.call=false;st.i=undefined;st.row=r;st.looked=[...st.looked,c];
+  P([L('int row_index_with_largest_element =')],`row_index_with_largest_element = ${r}. ${v} is the highest in column ${c}, so it already beats the mountains above and below.`,{now:0,slot:true});
+  st.left=side(r,c-1);P([L('int left = mid - 1 >= 0')],st.left===NO?`mid - 1 = -1 is outside the matrix, so left = INT_MIN: nothing higher there.`:`left = mat[${r}][${c-1}] = ${st.left}.`);
+  st.right=side(r,c+1);P([L('int right = mid + 1 < m')],st.right===NO?`mid + 1 = ${c+1} is outside the matrix, so right = INT_MIN: nothing higher there.`:`right = mat[${r}][${c+1}] = ${st.right}.`);
+  const w=way(c);
+  if(w==='peak'){P([L('if(left < mat')],`left = ${num(st.left)} and right = ${num(st.right)} are both lower than ${v}. Up and down were lower already. This is a peak 🚩.`,{cmp:'if',peak:true,fresh:true});
+   P([L('return {row_index_with_largest_element,mid};')],`return {${r}, ${c}}: ${v} is a peak. ${s_(st.looked.length,'column')} scanned instead of ${m}. The time is O(n * log(m)), with O(1) extra space.`,{done:true,peak:true,hit:c,res:`{${r}, ${c}}`});return S}
+  P([L('if(left < mat')],w==='left'?`left = ${st.left} is higher than ${v}, so this is not a peak.`:`left = ${num(st.left)} is lower than ${v}, but right = ${st.right} is higher. Not a peak.`,{cmp:'if'});
+  if(w==='left'){st.high=c-1;P([L('else if(left >'),L('high = mid - 1;')],`${st.left} > ${v}: the left side is higher, so a peak is certain there. high = mid - 1 = ${st.high}. Try columns [${st.low}, ${st.high}] next.`,{cmp:'else',now:1})}
+  else{st.low=c+1;P([L('}else{'),L('low = mid + 1;')],`left is not higher, so it has to be the right side: ${st.right} > ${v}. A peak is certain there. low = mid + 1 = ${st.low}. Try columns [${st.low}, ${st.high}] next.`,{cmp:'else',now:1})}
+  st.k=st.row=st.left=st.right=st.maxi=st.index=undefined;
+ }
+ return S}
+const GX=62,GY=20,CW=62,CH=30;
+function draw(s){let g='';const {text:T,emoji:E,AMB}=V,at=([r,c])=>[GX+c*CW+47,GY+r*CH+14],key=(r,c)=>`${r}-${c}`,c0=s.k,lo=V.free?s.lo:s.low||0,hi=V.free?s.hi:s.high===undefined?m-1:s.high;
+ // What the goat knows about the current column: rows seen, the highest one, and the two sides.
+ const seen=r=>V.free||s.row!==undefined||s.i!==undefined&&r<=s.i,top=c0===undefined?undefined:V.free?topRow(c0):s.row!==undefined?s.row:s.index>=0?s.index:undefined;
+ const left=V.free?s.sides&&c0!==undefined?side(top,c0-1):undefined:s.left,right=V.free?s.sides&&c0!==undefined?side(top,c0+1):undefined:s.right,peak=V.free?s.sides&&c0!==undefined&&way(c0)==='peak':s.peak;
+ for(const c of cols)g+=T(GX+c*CW+29,GY-6,c,c===c0?AMB:'var(--text-muted)',11,c===c0);
+ mat.forEach((R,r)=>{g+=T(10,GY+r*CH+18,`row ${r}`,r===top?AMB:'',12,r===top,'start');
+  R.forEach((v,c)=>{const mine=c===c0&&seen(r),best=mine&&r===top,nb=r===top&&(c===c0-1&&left!==undefined||c===c0+1&&right!==undefined),flag=best&&peak,cl=flag?'success':best?'warning':nb?'accent':null;
+   g+=`<g style="opacity:${c<lo||c>hi?c===c0||nb?.7:.3:1}"><rect x="${GX+c*CW}" y="${GY+r*CH}" width="${CW-4}" height="${CH-3}" rx="6" style="fill:${cl?`var(--bg-${cl})`:'var(--surface-2)'};stroke:${flag?'var(--text-success)':best||mine?AMB:nb?'var(--text-accent)':'var(--border-strong)'};stroke-width:${best?2:1}"/>`
+    +E(GX+c*CW+12,GY+r*CH+19,flag?'🚩':best?'🏔️':'⛰️',14,key(r,c))+T(GX+c*CW+30,GY+r*CH+18,v,cl?`var(--text-${cl})`:'var(--text-primary)',12,1)+'</g>'})});
+ const TX=GX+m*CW+14,line=(i,t,c)=>g+=T(TX,GY+18+i*CH*.8,t,c,12,1,'start');
+ if(top!==undefined){const v=mat[top][c0],nb=(i,name,q)=>q!==undefined&&line(i,`${name}: ${num(q)}, ${q>v?'higher':'lower'}`,q>v?'var(--text-accent)':'var(--text-secondary)');
+  line(0,`${V.free||s.row!==undefined?'highest':'highest so far'}: ${v}`,AMB);nb(1,'left',left);nb(2,'right',right);
+  if(peak)line(3,'a peak 🚩','var(--text-success)')}
+ const done=s.looked,last=done[done.length-1],judged=V.free?s.sides:s.cmp||s.done,w=last===undefined?'':way(last),lv=last===undefined?0:mat[topRow(last)][last];
+ g+=V.slots({label:'columns',items:done.map(c=>mat[topRow(c)][c]),limit:most,name:`at most ${most}`,w:44,kind:i=>way(done[i])==='peak'&&(i<done.length-1||judged)?'success':'warning',
+  sum:last===undefined||!V.free&&s.k===undefined&&!s.done?'':!judged?`the highest in column ${last} is ${lv}`:w==='peak'?`${lv} is a peak`:`${lv} is not a peak: go ${w}`,sumColor:judged&&w==='peak'?'var(--text-success)':AMB});
+ g+=V.row(s,{label:'pick',sub:'top',values:cols,name:c=>`col ${c}`,val:c=>way(c)==='peak'?`${mat[topRow(c)][c]}: peak`:`${mat[topRow(c)][c]}: go ${way(c)}`,unit:'',good:()=>true,words:V.free?['not a peak','a peak']:['dropped','a peak'],
+  note:c=>V.free&&c===s.k&&!s.sides?`${mat[topRow(c)][c]}`:undefined,
+  hint:'click a column to climb its highest mountain',aria:c=>`Climb the highest mountain of column ${c}`,tone:(c,known)=>V.free?known&&(c!==s.k||s.sides)?way(c)==='peak'?'success':'danger':'':s.peak&&c===s.k?'success':c<lo||c>hi?'danger':''});
+ const walk=V.free&&c0!==undefined&&!(V.picked===undefined&&s.now===1)&&!(V.picked===undefined&&s.now===2);
+ const stops=V.free?walk?mat.map((_,r)=>({at:at([r,c0]),...(r===top?{show:[key(r,c0)]}:{}),...(r===n-1?{slot:done.length-1}:{})})):[]:s.fresh?[{at:at(s.spot),show:[key(...s.spot)]}]:s.slot?[{at:at(s.spot),slot:done.length-1}]:[];
+ return {svg:g,actor:{at:at(V.free?c0===undefined?[0,0]:[top,c0]:s.spot||[0,0]),faces:['🐐','🐐',s.done?'🥳':'🐐'],stops}}}
+function cond(s){const p=V.pill,c=s.k;
+ if(s.test)return p(`arr[i][col_number] &gt; maxi → ${s.test[0]} &gt; ${num(s.test[1])}`,s.test[0]>s.test[1]?'t':'d');
+ if(c===undefined||V.free&&!s.sides||!V.free&&!s.cmp)return '<i>highest in the column, then compare left and right</i>';
+ const r=topRow(c),v=mat[r][c],l=side(r,c-1),q=side(r,c+1);
+ if(s.cmp==='else')return p(`left &gt; mat[row][mid] → ${num(l)} &gt; ${v}`,l>v?'t':'w')+`<i>→ ${l>v?'true: go left':'false: go right'}</i>`;
+ return V.both([[`left &lt; mat[row][mid] → ${num(l)} &lt; ${v}`,l<v],[`right &lt; mat[row][mid] → ${num(q)} &lt; ${v}`,q<v]],'a peak','not a peak')}
+const V=Observe.create({prefix:'pk',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(BIG),pace:1600},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1600},{key:'right',tab:'Goes right',build:()=>dry(RIGHT),pace:1600}],
+ probe:c=>{const r=topRow(c),v=mat[r][c],w=way(c),l=side(r,c-1),q=side(r,c+1);return {looked:[c],lo:0,hi:m-1,sides:true,lines:[L('int row_index_with_largest_element ='),L('int left = mid - 1 >= 0'),L('int right = mid + 1 < m')],
+  msg:`Column ${c}: the highest mountain is ${v}, in row ${r}, so up and down are lower. ${w==='peak'?`${l===NO?'There is nothing on the left':`${l} on the left is lower`} and ${q===NO?'nothing on the right':`${q} on the right is lower`} too. This is a peak 🚩.`:`But ${w==='left'?l:q} on the ${w} is higher, so this is not a peak. Which side is sure to have one?`}`}},
+ vars:s=>V.free?[['column',s.k],['row',s.k===undefined?undefined:topRow(s.k)],['value',s.k===undefined?undefined:mat[topRow(s.k)][s.k]]]
+  :s.call?[['col_number',s.k],['i',s.i],['arr[i][col_number]',s.i===undefined?undefined:mat[s.i][s.k]],['maxi',s.maxi===undefined?undefined:num(s.maxi)],['index',s.index],['n',s.maxi===undefined?undefined:n]]
+  :[['low',s.low],['mid',s.k],['high',s.high],['row_index_…',s.row],['left',s.left===undefined?undefined:num(s.left)],['right',s.right===undefined?undefined:num(s.right)]]});
+const L=V.line;
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

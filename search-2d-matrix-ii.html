@@ -1,129 +1,114 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in 2D matrix - II</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.sm{padding:1rem 0;font-size:14px}
-.sm-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.sm-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.sm-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.sm-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.sm-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.sm-var b{font-weight:500;font-size:14px}
-.sm-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.sm-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.sm-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.sm-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
-.sm-cond i{font-style:normal;color:var(--text-muted)}
-.sm-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
-.sm-h th{font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
-.sm-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
-</style>
-<div class="sm" data-dry-run="search-2d-matrix-ii" data-prefix="sm">
-<h2 class="sr-only">Line-by-line dry run of the staircase search for a target in a matrix whose rows and columns are sorted: matrix [1,4,7,11,15], [2,5,8,12,19], [3,6,9,16,22], [10,13,14,17,24], [18,21,23,26,30], target 13.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="sm-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="sm-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="sm-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="sm-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="sm-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="sm-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="sm-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="sm-svg" viewBox="0 0 680 380" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="sm-cond" id="sm-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="sm-code" id="sm-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="sm-vars"></div>
-<table class="sm-h"><thead><tr><th>#</th><th>row</th><th>column</th><th>value</th><th>vs target</th><th>move</th></tr></thead><tbody id="sm-hist"></tbody></table>
-</div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="search-2d-matrix-ii" data-prefix="mt">
+<h2 class="sr-only">Search in 2D matrix II, a 5 by 5 matrix sorted to the right and downwards, target 5, found in row 1, column 1. First an observation view: try the four corners and find why a walk from the top right, left when too big and down when too small, works. Then a line-by-line dry run of the code, Example 2 with target 20, which is not there, and target 13.</h2>
 </div>
 <script>
-const mat=[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],T=13;
-const code=["//OPTIMAL APPROACH - O(n + m)", "class Solution{", "public:", "    bool searchMatrix(vector<vector<int>> &matrix, int target){", "        int n = matrix.size(); //rows", "        int m = matrix[0].size(); //columns", "", "        int row = 0, column = m - 1;", "        while(row < n && column >= 0){", "            if(matrix[row][column] == target){", "                return true;", "            }else if(matrix[row][column] < target){", "                row++;", "            }else{", "                column--;", "            }", "        }", "        return false;", "    }", "};"];
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-// path: cells checked so far, in order. gone: rows and columns ruled out, with the reason.
-const S=[],st={path:[],gone:[],hist:[],target:T};
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),path:st.path.map(p=>[...p]),gone:st.gone.map(g=>({...g})),hist:st.hist.map(r=>({...r}))},x||{}));
-P(['bool searchMatrix'],`searchMatrix is called with a 5 × 5 matrix and target = ${T}. Every row grows left to right, and every column grows top to bottom.`);
-st.n=mat.length;P(['int n = matrix.size()'],`n = matrix.size() = ${st.n} rows.`);
-st.m=mat[0].length;P(['int m = matrix[0].size()'],`m = matrix[0].size() = ${st.m} columns. (This needs at least one row: on an empty matrix, matrix[0] would be out of bounds.)`);
-st.row=0;st.col=st.m-1;P(['int row = 0, column = m - 1'],`row = 0, column = m - 1 = ${st.col}. Start at the top-right corner, ${mat[0][st.col]}: the largest value in its row and the smallest in its column. Every comparison here rules out a whole row or a whole column.`);
-let it=0;
-while(true){const a=st.row<st.n,b=st.col>=0,go=a&&b;
- P(['while(row < n && column >= 0)'],go?`row (${st.row}) < n (${st.n}) and column (${st.col}) >= 0 are both true. Still inside the matrix, so keep searching.`:!a?`row (${st.row}) < n (${st.n}) is false. We left the matrix, so the loop ends.`:`row (${st.row}) < n (${st.n}) is true but column (${st.col}) >= 0 is false. We left the matrix, so the loop ends.`,{loop:{a,b,go}});
- if(!go)break;it++;
- const r=st.row,c=st.col,v=mat[r][c];st.path.push([r,c]);
- const eq=v===T;
- P(['if(matrix[row][column] == target)'],`Iteration ${it}: matrix[${r}][${c}] = ${v}. ${v} == ${T} is ${eq}.`+(eq?'':` Not the target yet.`),{cmp:{r,c,v,stage:'eq'}});
- if(eq){st.found=[r,c];st.hist.push({it,r,c,v,rel:'=',move:'found'});
-  P(['return true;'],`Found it: matrix[${r}][${c}] = ${T}. return true. Only ${st.path.length} of the ${st.n*st.m} cells were checked.`,{res:true,done:true,cmp:{r,c,v,stage:'eq'}});break}
- const lt=v<T;
- P(['}else if(matrix[row][column] < target)'],`${v} < ${T} is ${lt}.`,{cmp:{r,c,v,stage:'lt'}});
- if(lt){st.gone.push({kind:'row',i:r,why:`${v} < ${T}, and ${v} is the row's largest value left`});st.row++;st.hist.push({it,r,c,v,rel:'<',move:'row++'});
-  P(['row++;'],`row++ → row = ${st.row}. ${v} is the biggest value still in play in row ${r} (the columns to its right are already ruled out), and it is still smaller than ${T}. So row ${r} cannot contain ${T}: drop it and move down.`,{cmp:{r,c,v,stage:'lt'}})}
- else{st.gone.push({kind:'col',i:c,why:`${v} > ${T}, ${v} is the column's smallest left`});st.col--;st.hist.push({it,r,c,v,rel:'>',move:'column--'});
-  P([LN('}else{'),'column--;'],`Neither, so ${v} > ${T}: the else branch runs. column-- → column = ${st.col}. ${v} is the smallest value still in play in column ${c} (the rows above are already ruled out), and it is already bigger than ${T}. So column ${c} cannot contain ${T}: drop it and move left.`,{cmp:{r,c,v,stage:'gt'}})}}
-if(!st.found)P(['return false;'],`The loop ended without finding ${T}. return false.`,{res:false,done:true});
+const matrix=[[1,4,7,11,15],[2,5,8,12,19],[3,6,9,16,22],[10,13,14,17,24],[18,21,23,26,30]],n=matrix.length,m=matrix[0].length;
+const code=`//OPTIMAL APPROACH - O(n + m)
+class Solution{
+public:
+    bool searchMatrix(vector<vector<int>> &matrix, int target){
+        int n = matrix.size(); //rows
+        int m = matrix[0].size(); //columns
 
-const codeEl=document.getElementById('sm-code'),lineEls=[];code.forEach(t=>{const d=document.createElement('div');d.textContent=t||' ';if(t.trim().startsWith('//'))d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
-const sl=document.getElementById('sm-slider');sl.max=S.length-1;
-const N=mat.length,W=mat[0].length,CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+W*CS+28;
-function draw(s){let h='';const has=s.row!==undefined,seen={};s.path.forEach(([r,c])=>seen[r+','+c]=1);
- for(let c=0;c<W;c++)h+=`<text x="${MX(c)}" y="34" text-anchor="middle" style="fill:${s.col===c?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${s.col===c?500:400}">${s.col===c?'col '+c:c}</text>`;
- mat.forEach((R,r)=>{const cr=s.row===r;
-  h+=`<text x="${GX-10}" y="${MY(r)+5}" text-anchor="end" style="fill:${cr?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${cr?500:400}">${cr?'row '+r:r}</text>`;
-  R.forEach((v,c)=>{const sn=seen[r+','+c],hit=s.found&&s.found[0]===r&&s.found[1]===c,gone=has&&!sn&&(r<s.row||c>s.col);
-   const k=hit?'success':sn?(v<T?'accent':'danger'):null;
-   const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-   h+=`<g style="opacity:${gone?0.3:1}"><rect${s.done&&hit?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="50" height="50" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:17px;font-weight:500">${v}</text></g>`})});
- // Staircase walked so far, ending at the current cell.
- const pts=s.path.slice(),last=pts[pts.length-1];if(has&&last&&(last[0]!==s.row||last[1]!==s.col))pts.push([s.row,s.col]);
- for(let i=1;i<pts.length;i++){const [r0,c0]=pts[i-1],[r1,c1]=pts[i],dn=r1>r0;
-  const x0=dn?MX(c0):CX(c0)+10,y0=dn?CY(r0)+40:MY(r0),x1=dn?MX(c1):CX(c1)+40,y1=dn?CY(r1)+10:MY(r1);
-  h+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" style="stroke:${AMB};stroke-width:2" marker-end="url(#arrow)"/>`}
- if(has){const out=s.row>=N||s.col<0;
-  h+=`<rect x="${CX(s.col)-3}" y="${CY(s.row)-3}" width="56" height="56" rx="9" style="fill:none;stroke:${s.found?'var(--text-success)':AMB};stroke-width:2.5;${out?'stroke-dasharray:5 4':''}"/>`}
- // Right: target, then every row or column ruled out so far and why.
- h+=`<text x="${TX}" y="34" style="fill:var(--text-secondary);font-size:12px">target</text><text x="${TX+50}" y="35" style="fill:var(--text-primary);font-size:17px;font-weight:500">${T}</text>`;
- if(s.found)h+=`<text x="${TX}" y="64" style="fill:var(--text-success);font-size:13px;font-weight:500">found at [${s.found[0]}][${s.found[1]}]</text>`;
- else if(s.cmp&&s.cmp.stage!=='eq'){const v=s.cmp.v,rel=v===T?'=':v<T?'<':'>';h+=`<text x="${TX}" y="64" style="fill:${v<T?'var(--text-accent)':'var(--text-danger)'};font-size:13px;font-weight:500">${v} ${rel} ${T} → ${v<T?'drop row, go down':'drop column, go left'}</text>`}
- h+=`<text x="${TX}" y="98" style="fill:var(--text-secondary);font-size:12px">Ruled out</text>`;
- if(!s.gone.length)h+=`<text x="${TX}" y="120" style="fill:var(--text-muted);font-size:12px">nothing yet</text>`;
- s.gone.forEach((g,i)=>{h+=`<text x="${TX}" y="${120+i*36}" style="fill:${g.kind==='row'?'var(--text-accent)':'var(--text-danger)'};font-size:12px;font-weight:500">${g.kind==='row'?'row':'column'} ${g.i}</text><text x="${TX}" y="${135+i*36}" style="fill:var(--text-secondary);font-size:11px">${g.why}</text>`});
- const lg=(x,f,b,t,o)=>`<rect x="${x}" y="${GY+N*CS+8}" width="10" height="10" rx="2" style="fill:${f};stroke:${b};opacity:${o||1}"/><text x="${x+15}" y="${GY+N*CS+17}" style="fill:var(--text-secondary);font-size:11px">${t}</text>`;
- h+=lg(GX,'var(--bg-accent)','var(--text-accent)',`&lt; ${T}: row++`)+lg(GX+96,'var(--bg-danger)','var(--border-danger)',`&gt; ${T}: column--`)+lg(GX+210,'var(--bg-success)','var(--border-success)','found')+lg(GX+270,'var(--surface-2)','var(--border-strong)','faded: ruled out',0.4);
- document.getElementById('sm-svg').innerHTML=h;
- const cond=document.getElementById('sm-cond'),pill=(t,c)=>`<span class="${c}">${t}</span>`;
- if(s.loop){const l=s.loop;cond.innerHTML=pill(`row &lt; n: ${s.row} &lt; ${s.n} ${l.a?'✓':'✗'}`,l.a?'t':'f')+'<i>&amp;&amp;</i>'+(l.a?pill(`column ≥ 0: ${s.col} ≥ 0 ${l.b?'✓':'✗'}`,l.b?'t':'f'):pill('column ≥ 0: not checked',''))}
- else if(s.cmp){const c=s.cmp,eq=c.v===T,lt=c.v<T;
-  cond.innerHTML=pill(`${c.v} == ${T} ${eq?'✓':'✗'}`,eq?'t':'f')+(c.stage!=='eq'?'<i>→</i>'+pill(`${c.v} &lt; ${T} ${lt?'✓':'✗'}`,lt?'t':'f'):'')+(c.stage==='gt'?'<i>→ else: column--</i>':c.stage==='lt'&&lt?'<i>→ row++</i>':eq?'<i>→ return true</i>':'')}
- else if(s.res!==undefined)cond.innerHTML=pill(`return ${s.res}`,s.res?'t':'f');
- else cond.innerHTML=`<i>== target → found, &lt; target → row++, &gt; target → column--</i>`}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('sm-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const inside=s.row<N&&s.col>=0;
- const v=[["n",s.n],["m",s.m],["target",s.target],["row",s.row],["column",s.col],["matrix[row][column]",inside?mat[s.row][s.col]:undefined]];
- document.getElementById('sm-vars').innerHTML=v.map(([k,x])=>`<div class="sm-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="sm-var" style="grid-column:1 / -1;background:var(--bg-${s.res?'success':'danger'})"><span style="color:var(--text-${s.res?'success':'danger'})">return</span><b style="color:var(--text-${s.res?'success':'danger'})">${s.res}</b></div>`:'');
- document.getElementById('sm-hist').innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.r}</td><td>${r.c}</td><td>${r.v}</td><td style="color:${r.rel==='='?'var(--text-success)':r.rel==='<'?'var(--text-accent)':'var(--text-danger)'}">${r.v} ${r.rel==='<'?'&lt;':r.rel==='>'?'&gt;':'='} ${T}</td><td>${r.move}</td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--text-secondary)">Fills in after each move</td></tr>`;
- draw(s);sl.value=cur;document.getElementById('sm-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('sm-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('sm-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('sm-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('sm-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('sm-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+        int row = 0, column = m - 1;
+        while(row < n && column >= 0){
+            if(matrix[row][column] == target){
+                return true;
+            }else if(matrix[row][column] < target){
+                row++;
+            }else{
+                column--;
+            }
+        }
+        return false;
+    }
+};`;
+let target;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,at_=([r,c])=>matrix[r][c],MOST=n+m-1;
+const CORNERS=[[0,0],[0,m-1],[n-1,0],[n-1,m-1]],CNAME=['top left','top right','bottom left','bottom right'];
+const OBS=[
+ {t:'Two corners can decide',d:'At the top right, left is smaller and down is bigger. (Bottom left works the same way.) The other two corners leave both ways open.'},
+ {t:'Too big: the column is out',d:'Everything below is even bigger. Go left.'},
+ {t:'Too small: the row is out',d:'Everything left of it is even smaller. Go down.'},
+ {t:'n + m - 1 looks are enough',d:'Each look drops a whole row or a whole column.'},
+];
+// The staircase walk from the top right corner: every cell looked at.
+function stairs(){const p=[];let r=0,c=m-1;while(r<n&&c>=0){p.push([r,c]);const v=matrix[r][c];if(v===target)break;if(v<target)r++;else c--}return p}
+function observe(){target=5;const S=[],p=stairs();
+ const O=(path,fresh,lines,msg,x)=>S.push(Object.assign({path,fresh,lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
+ O([],0,[L('bool searchMatrix(')],`The honey 🍯 is under the flower with number ${target}, if there is one. Numbers grow to the right in every row and downwards in every column. Asking all ${n*m} flowers works, but where should the bee start so that one look rules out many? Click a corner in the bottom row to try it, or press Next for a guided tour.`);
+ O([[0,0]],1,[L('int row = 0, column = m - 1;')],`Start at the top left: 1 is too small. We need something bigger, but right is bigger and down is bigger too. Two ways open, nothing but one flower ruled out. The bottom right has the same problem the other way round: left and up are both smaller.`,{k:0});
+ O(p.slice(0,1),1,[L('int row = 0, column = m - 1;'),L('}else{'),L('column--;')],`Start at the top right: 15 is too big. Down is even bigger, so the only way is left. One look, one clear direction. Observation 1: start where the two directions disagree. The code uses the top right corner.`,{k:1,known:1,now:0});
+ O(p.slice(0,3),2,[L('}else{'),L('column--;')],`11 is too big, 7 is too big. Each time everything below is bigger still, so the whole column goes. Observation 2: too big means go left.`,{known:2,now:1});
+ O(p.slice(0,4),1,[L('}else if(matrix[row][column] < target){'),L('row++;')],`4 is too small. Left of it there is only smaller, and the rest of row 0 is gone already. So the whole row goes. Observation 3: too small means go down.`,{known:3,now:2});
+ O(p,p.length,[L('while(row < n && column >= 0)'),L('if(matrix[row][column] == target)')],`Down one row: 5, the honey. The walk is a staircase that only goes left and down, ${p.length} looks instead of ${n*m}. Observation 4: with ${n} rows and ${m} columns to drop, ${MOST} looks are always enough. Press Next to watch the code do it.`,{known:4,now:3});
+ return S}
+function dry(x){target=x;const S=[],st={known:4,path:[],fresh:0};
+ const P=(lines,msg,y)=>S.push(Object.assign({},st,{msg,lines},y||{}));
+ P([L('bool searchMatrix(')],`matrix has ${n} rows and ${m} columns, sorted to the right and downwards. target = ${target}.`);
+ P([L('int n = matrix.size();')],`n = ${n} rows.`);
+ P([L('int m = matrix[0].size();')],`m = ${m} columns.`);
+ st.row=0;st.col=m-1;P([L('int row = 0, column = m - 1;')],`row = 0, column = ${m-1}: start in the top right corner, where left is smaller and down is bigger.`,{now:0});
+ while(true){const a=st.row<n,b=st.col>=0;
+  P([L('while(row < n && column >= 0)')],a&&b?`row = ${st.row} < ${n} and column = ${st.col} ≥ 0: still inside the matrix, so keep going.`:!a?`row = ${st.row} is not < ${n}: every row is ruled out, so the loop ends.`:`column = ${st.col} is not ≥ 0: every column is ruled out, so the loop ends.`,{loop:[[`row &lt; n → ${st.row} &lt; ${n}`,a],[`column &gt;= 0 → ${st.col} &gt;= 0`,b]]});
+  if(!a||!b)break;
+  const r=st.row,c=st.col,v=matrix[r][c];st.path=[...st.path,[r,c]];const looks=st.path.length;
+  if(v===target){P([L('if(matrix[row][column] == target)')],`Look ${looks}: matrix[${r}][${c}] = ${v}, exactly the target.`,{open:true,cmp:'=='});
+   P([L('return true;')],`return true: ${target} is in row ${r}, column ${c}. ${s_(looks,'look')} instead of up to ${n*m}. Each look drops a row or a column, so the time is O(n + m), with O(1) extra space.`,{done:true,res:true});return S}
+  P([L('if(matrix[row][column] == target)')],`Look ${looks}: matrix[${r}][${c}] = ${v}, not ${target}. No honey here.`,{open:true,cmp:'=='});
+  if(v<target){st.row++;P([L('}else if(matrix[row][column] < target){'),L('row++;')],`${v} < ${target}: too small. What is left of row ${r} is even smaller, so row ${r} is out. row++ gives ${st.row}.`,{cmp:'<',from:[r,c],now:2})}
+  else{st.col--;P([L('}else{'),L('column--;')],`${v} > ${target}: too big. What is left of column ${c} below is even bigger, so column ${c} is out. column-- gives ${st.col}.`,{cmp:'<',from:[r,c],now:1})}
+ }
+ P([L('return false;')],`return false: ${target} is not in the matrix. ${s_(st.path.length,'look')} were enough to be sure, instead of ${n*m}. Each look drops a row or a column, so the time is O(n + m), with O(1) extra space.`,{done:true,res:false});
+ return S}
+const GX=112,GY=18,CW=66,CH=26;
+function draw(s){let g='';const {text:T,emoji:E,AX,AW,AMB}=V,at=([r,c])=>[GX+c*CW+48,GY+r*CH+12],key=(r,c)=>`${r}-${c}`,seen=new Set(s.path.map(p=>key(...p))),last=s.path[s.path.length-1],found=!!last&&at_(last)===target;
+ // Rows and columns that the looks so far rule out. In the dry run row and column say it.
+ let top=0,right=m-1,left=0,bottom=n-1;const start=s.k===undefined?1:s.k;
+ if(!V.free){if(s.row!==undefined){top=s.row;right=s.col}}
+ else if(!found)s.path.forEach(p=>{const small=at_(p)<target;if(start===1){if(small)top=p[0]+1;else right=p[1]-1}else if(start===2){if(small)left=p[1]+1;else bottom=p[0]-1}});
+ else s.path.forEach(p=>{if(start===1&&at_(p)<target)top=p[0]+1;if(start===1&&at_(p)>target)right=p[1]-1});
+ const now=V.free?last:s.done||s.row===undefined||s.row>=n||s.col<0?undefined:[s.row,s.col],gone=(r,c)=>r<top||r>bottom||c<left||c>right;
+ for(let c=0;c<m;c++)g+=T(GX+c*CW+31,GY-5,c,now&&now[1]===c?AMB:'var(--text-muted)',11,now&&now[1]===c);
+ matrix.forEach((R,r)=>{const on=now&&now[0]===r;g+=T(10,GY+r*CH+16,`row ${r}`,on?AMB:'',12,on,'start');
+  R.forEach((v,c)=>{const look=seen.has(key(r,c)),hit=look&&v===target,here=on&&now[1]===c;
+   g+=`<g style="opacity:${gone(r,c)&&!here?.35:1}"><rect${hit&&s.done?' data-answer':''} x="${GX+c*CW}" y="${GY+r*CH}" width="${CW-4}" height="${CH-3}" rx="6" style="fill:${hit?'var(--bg-success)':look?'var(--bg-warning)':'var(--surface-2)'};stroke:${here?AMB:hit?'var(--text-success)':look?'var(--border-warning)':'var(--border-strong)'};stroke-width:${here||hit?2:1}"/>`
+    +E(GX+c*CW+13,GY+r*CH+17,look?hit?'🍯':'🥀':'🌼',14,key(r,c))+T(GX+c*CW+30,GY+r*CH+16,v,hit?'var(--text-success)':'var(--text-primary)',12,1)+'</g>'})});
+ const TX=GX+m*CW+12;
+ if(now&&!found){const k=V.free?start:1,lines=k===0?['right: bigger','down: bigger','can\'t decide']:k===3?['left: smaller','up: smaller','can\'t decide']:k===2?['right: bigger','up: smaller','one way only']:['left: smaller','down: bigger','one way only'];
+  lines.forEach((t,i)=>g+=T(TX,GY+16+i*17,t,i<2?'':k===1||k===2?'var(--text-success)':'var(--text-danger)',12,i===2,'start'))}
+ const fresh=V.free?s.path.slice(s.path.length-s.fresh):s.open?[last]:[],stops=fresh.map((p,j)=>({at:at(p),show:[key(...p)],slot:s.path.length-fresh.length+j}));
+ g+=V.slots({label:'looks',items:s.path.map(at_),limit:MOST,name:`at most ${MOST}`,w:44,kind:j=>at_(s.path[j])===target?'success':'warning',
+  sum:!last?'':found?`${target} found after ${s_(s.path.length,'look')}`:s.res===false?`${target} is not there`:start===0||start===3?`${at_(last)} is too ${at_(last)<target?'small':'big'}: two ways open`:at_(last)<target?`${at_(last)} is too small: ${start===1?`row ${last[0]} is out, go down`:`column ${last[1]} is out, go right`}`:`${at_(last)} is too big: ${start===1?`column ${last[1]} is out, go left`:`row ${last[0]} is out, go up`}`,sumColor:found?'var(--text-success)':s.res===false?'var(--text-warning)':AMB});
+ if(V.free){const known=q=>V.tried.has(q)||V.steps.slice(0,V.cur+1).some(x=>x.k===q)||s.known>0;
+  g+=V.row(s,{label:'start',sub:'at',values:[0,1,2,3],name:q=>CNAME[q],val:q=>at_(CORNERS[q]),note:q=>known(q)?q===1||q===2?'one clear way':'two ways open':undefined,unit:'',good:()=>true,words:['can\'t decide','can decide'],hint:'click a corner to start there',aria:q=>`Start at the ${CNAME[q]}`,tone:q=>known(q)?q===1||q===2?'success':'danger':''})}
+ else g+=V.row(s,{label:'left',sub:'over',values:Array.from({length:n+m},(_,q)=>q),name:q=>q<n?`row ${q}`:`col ${q-n}`,val:()=>'',note:q=>(q<n?q<top:q-n>right)?'out':' ',unit:'',good:()=>true,words:['ruled out','found here'],hint:'',aria:()=>'',
+  tone:q=>found&&(q<n?q===last[0]:q-n===last[1])?'success':(q<n?q<top:q-n>right)?'danger':'',tags:now?[['row',now[0],AMB],['column',n+now[1],AMB]]:[]});
+ const rest=V.free?last?at(last):at([0,m-1]):s.row===undefined?at([0,m-1]):s.done&&s.res?at(last):s.col<0?[GX-14,GY+s.row*CH+12]:s.row>=n?[GX+s.col*CW+51,GY+n*CH+8]:at([s.row,s.col]);
+ return {svg:g,actor:{at:rest,faces:['🐝','🐝',s.res===false?'🤷':found?'😋':'🐝'],stops}}}
+function cond(s){const p=V.pill,q=s.cmp?s.from||s.path[s.path.length-1]:V.free?s.path[s.path.length-1]:undefined;
+ if(!q)return '<i>too big → go left, too small → go down</i>';
+ const v=at_(q),cell=`matrix[${q[0]}][${q[1]}]`;
+ if(s.cmp==='<')return p(`${cell} &lt; target → ${v} &lt; ${target}`,v<target?'t':'w')+`<i>→ ${v<target?'true: go down':'false: go left'}</i>`;
+ return p(`${cell} == target → ${v} == ${target}`,v===target?'t':'d')}
+const V=Observe.create({prefix:'mt',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(5),pace:1600},{key:'ex2',tab:'Example 2: 20',build:()=>dry(20),pace:1600},{key:'t13',tab:'Extra: 13',build:()=>dry(13),pace:1600}],
+ probe:q=>{const p=CORNERS[q],v=at_(p),small=v<target;return {path:[p],fresh:1,lines:[L('int row = 0, column = m - 1;')],msg:`Start at the ${CNAME[q]}: ${v} is too ${small?'small':'big'} for ${target}. `+[
+  'Right is bigger and down is bigger, so both ways are open. Only this one flower is ruled out.',
+  'Down is even bigger, so column '+(m-1)+' is out and the way is left. One look, '+n+' flowers gone.',
+  'Right is even bigger, so row '+(n-1)+' is out and the way is up. One look, '+m+' flowers gone. This corner works as well as the top right.',
+  'Left is smaller and up is smaller, so both ways are open. Only this one flower is ruled out.'][q]}},
+ vars:s=>{const q=V.free?s.path[s.path.length-1]:undefined;return V.free?[['row, column',q?`${q[0]}, ${q[1]}`:undefined],['value',q?at_(q):undefined],['target',target]]:[['row',s.row],['column',s.col],['matrix[row][column]',s.row<n&&s.col>=0?matrix[s.row][s.col]:undefined],['target',target],['looks',s.path.length],['n + m - 1',MOST]]}});
+const L=V.line;
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
