@@ -32,7 +32,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)) |
+| Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html#bug) to compare | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)) |
 | Book allocation problem | `nums = [25, 46, 28, 49, 24], m = 4` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/book-allocation.html), O(n log(sum - max)) |
 | Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
 | Median of two sorted arrays | Odd: `A = [2, 4], B = [1, 3, 4]`<br>Even: `A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
@@ -71,6 +71,7 @@ shared/dry-run.js              Shared page behaviour: back link, approach tabs, 
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
+shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```

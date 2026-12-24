@@ -1,0 +1,18 @@
+/* "With the bug / Fixed" switch (shared/bug-switch.js). !important beats the theme's button rule,
+   whose selector carries an id. */
+.dr-bug-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; font-size: 13px; color: var(--text-secondary); }
+.dr-bug-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.dr-bug-pick button { font-size: 13px; }
+.dr-bug-pick button[aria-pressed=true] { background: var(--dr-brand-bg) !important; color: var(--dr-brand-ink) !important; border-color: var(--dr-brand-line) !important; font-weight: 500; }
+
+/* Cause, symptom, result. They fill in as the run reaches them. */
+.dr-bug-trail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.dr-bug-row[hidden], .dr-bug-trail[hidden] { display: none; }
+.dr-bug-trail button { display: block !important; height: auto !important; text-align: left; padding: 6px 10px !important; white-space: normal; line-height: 1.4; font-size: 13px; }
+.dr-bug-trail button small { display: block; font-size: 11px; color: var(--text-secondary); }
+.dr-bug-trail button.seen { background: var(--bg-danger) !important; border-color: var(--border-danger) !important; color: var(--text-danger) !important; }
+.dr-bug-trail button.seen.ok { background: var(--bg-warning) !important; border-color: var(--border-warning) !important; color: var(--text-warning) !important; }
+
+/* Code lines that differ between the two versions. */
+.dr-edit { box-shadow: inset 3px 0 0 var(--border-success); }
+.dr-edit-bug { box-shadow: inset 3px 0 0 var(--text-danger); }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Single element in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Single element in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -23,24 +23,11 @@
 .se-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .se-cases button{font-size:13px}
 .se-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-.se-code div.edit{box-shadow:inset 3px 0 0 var(--border-success)}
-.se-code.bug div.edit{box-shadow:inset 3px 0 0 var(--text-danger)}
 .se-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
-.se-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;color:var(--text-secondary)}
-.se-row .se-cases{margin:0}
-.se-trail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
-.se-trail[hidden],.se-row[hidden]{display:none}
-.se-trail button{display:block!important;height:auto!important;text-align:left;padding:6px 10px!important;white-space:normal;line-height:1.4;font-size:13px}
-.se-trail button small{display:block;font-size:11px;color:var(--text-secondary)}
-.se-trail button.seen{background:var(--bg-danger)!important;border-color:var(--border-danger)!important;color:var(--text-danger)!important}
-.se-trail button.seen.ok{background:var(--bg-warning)!important;border-color:var(--border-warning)!important;color:var(--text-warning)!important}
 </style>
 <div class="se" data-dry-run="single-element-sorted-array" data-prefix="se">
 <h2 class="sr-only">Line-by-line dry run of finding the one number that appears once in a sorted array where every other number appears twice, with binary search on index parity. [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6] gives 4 and [1, 1, 3, 5, 5] gives 3. Extra case: [1, 1, 2, 2, 3] gives 3, returned early because the single element is last. A switch runs the same input through a version with a bug in the last-element check.</h2>
 <div class="se-cases" id="se-cases" role="group" aria-label="Test case"></div>
-<div class="se-row">Code: <div class="se-cases" id="se-ver-cases" role="group" aria-label="Code version"><button data-bug="1">With the bug</button><button data-bug="">Fixed</button></div></div>
-<div class="se-row" id="se-mem" hidden>Memory after the array holds: <div class="se-cases" id="se-mem-cases" role="group" aria-label="Memory after the array"></div></div>
-<div class="se-trail" id="se-trail" role="group" aria-label="Jump to where the bug shows"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="se-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
 <button id="se-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
@@ -104,9 +91,7 @@ public:
 };`.split('\n');
 // The same code with the last-element fix undone: [fixed line, buggy line].
 const EDITS=[['if(nums[n-1] == nums[n-2]){','if(nums[n-1] == nums[n-1]){'],['high = n - 2;','high = n - 1;']];
-const edited=FIXED.map(t=>EDITS.findIndex(([a])=>t.includes(a)));
-const BUGGY=FIXED.map((t,i)=>edited[i]<0?t:t.replace(...EDITS[edited[i]]));
-let bug=false,junk,code=FIXED;
+let junk,code=FIXED;
 const isCm=code.map(t=>t.trim().startsWith('//'));
 // Steps point at code lines by their text, so blank and comment lines never shift them.
 const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
@@ -116,8 +101,9 @@ const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='
 const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)};
 const left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
 const L_FIRST=LN('if(nums[0] == nums[1])');
+const sw=BugSwitch.create({before:document.getElementById('se-msg'),onSwitch:()=>{stop();rerun(s=>s.test==='last')},onJump:i=>{stop();cur=i;render()}});
 function build(key){
- ({nums}=CASES[key]);n=nums.length;S=[];want=nums.reduce((a,b)=>a^b);code=bug?BUGGY:FIXED;
+ ({nums}=CASES[key]);n=nums.length;S=[];want=nums.reduce((a,b)=>a^b);code=sw.code(FIXED,EDITS);
  if(junk===undefined)junk=nums[n-1];
  st={elim:[],it:0};
  P(['int singleNonDuplicate('],`nums = ${list(nums)}. Before the single element, every pair sits at indices (even, odd). The single element shifts everything after it by one, so later pairs sit at (odd, even). Checking which kind of pair mid belongs to tells which side the single element is on.`);
@@ -128,20 +114,20 @@ function build(key){
  if(n===1){st.hit=0;st.res=nums[0];P(['return nums[0];'],`return ${nums[0]}: it is the only element.`,{done:true})}
  else search();
  function search(){
- const e0=nums[0]===nums[1],e1=bug||nums[n-1]===nums[n-2],at=i=>i<n?nums[i]:junk;
+ const e0=nums[0]===nums[1],e1=sw.bug||nums[n-1]===nums[n-2],at=i=>i<n?nums[i]:junk;
  P([L_FIRST],`nums[0] = ${nums[0]} == nums[1] = ${nums[1]}: ${e0?'true, so the first element has a twin and is not the answer.':'false, so the first element is the single one.'}`,{test:'first',yes:e0,cmp:[0,1]});
  if(!e0){st.hit=0;st.res=nums[0];P([LN('return nums[0];',L_FIRST)],`return ${nums[0]}: the single element is first. No search needed.`,{done:true});return}
  {
   st.low=1;drop(0,0);P(['low = 1;'],'low = 1: skip index 0. This also keeps nums[mid - 1] inside the array for every mid.');
-  if(bug)P(['if(nums[n-1] == nums[n-1])'],`Here is the bug: nums[n-1] == nums[n-1] compares ${nums[n-1]} with itself, so it is always true. It should be nums[n-1] == nums[n-2]. ${nums[n-1]===nums[n-2]?'The last element does have a twin here, so this input hides the bug.':`nums[n-2] is ${nums[n-2]}, so the correct check would return ${nums[n-1]} right now.`}`,{test:'last',yes:true,warn:true,cmp:[n-1]});
+  if(sw.bug)P(['if(nums[n-1] == nums[n-1])'],`Here is the bug: nums[n-1] == nums[n-1] compares ${nums[n-1]} with itself, so it is always true. It should be nums[n-1] == nums[n-2]. ${nums[n-1]===nums[n-2]?'The last element does have a twin here, so this input hides the bug.':`nums[n-2] is ${nums[n-2]}, so the correct check would return ${nums[n-1]} right now.`}`,{test:'last',yes:true,warn:true,cmp:[n-1]});
   else P(['if(nums[n-1] == nums[n-2])'],`nums[n-1] = ${nums[n-1]} == nums[n-2] = ${nums[n-2]}: ${e1?'true, so the last element has a twin and is not the answer.':'false, so the last element is the single one.'}`,{test:'last',yes:e1,cmp:[n-2,n-1]});
   if(!e1){st.hit=n-1;st.res=nums[n-1];P(['return nums[n-1];'],`return ${nums[n-1]}: the single element is last. No search needed.`,{done:true});return}
-  if(bug)P([LN('high = n - 1;',LN('if(nums[n-1]'))],`high = n - 1 = ${n-1}: nothing changes, so mid can still land on the last index, and then nums[mid + 1] is outside the array.`,{warn:true});
+  if(sw.bug)P([LN('high = n - 1;',LN('if(nums[n-1]'))],`high = n - 1 = ${n-1}: nothing changes, so mid can still land on the last index, and then nums[mid + 1] is outside the array.`,{warn:true});
   else{st.high=n-2;drop(n-1,n-1);P(['high = n - 2;'],`high = n - 2 = ${n-2}: skip index ${n-1}. This also keeps nums[mid + 1] inside the array for every mid.`)}
   while(true){
    const ok=st.low<=st.high;st.mid=undefined;
    P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} element${st.high===st.low?'':'s'} left in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: the range is empty, so the loop ends.`,{chk:true,exit:!ok});
-   if(!ok){st.res=-1;P(['return -1;'],`return -1: no single element found.${bug?` Wrong: the answer is ${want}. The search stepped over it because of a value outside the array.`:''}`,{done:true});break}
+   if(!ok){st.res=-1;P(['return -1;'],`return -1: no single element found.${sw.bug?` Wrong: the answer is ${want}. The search stepped over it because of a value outside the array.`:''}`,{done:true});break}
    st.it++;const m=st.mid=Math.floor((st.low+st.high)/2),v=nums[m],r=at(m+1),l=nums[m-1],oob=m+1>=n,even=m%2===0;
    P(['int mid ='],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${m}. nums[${m}] = ${v}, and index ${m} is ${even?'even':'odd'}.`);
    const nr=v!==r,single=nr&&v!==l;
@@ -155,8 +141,9 @@ function build(key){
   }
  }
  }
- codeEl.innerHTML='';lineEls.length=0;codeEl.classList.toggle('bug',bug);
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';if(edited[i]>=0){d.classList.add('edit');d.title=bug?'The bug':'The fix'}lineEls.push(d);codeEl.appendChild(d)});
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
+ sw.mark(lineEls);
  sl.max=S.length-1;
 }
 
@@ -173,7 +160,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
   h+=`<g style="opacity:${dim?.35:1}"><rect${s.done&&hit&&!s.luck?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
   // The slot after the array, which only the buggy version can read.
- if(bug){const c=s.oob?'danger':null,x=BX(n);h+=`<g style="opacity:${s.oob?1:.5}"><rect x="${x}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${c?'var(--bg-danger)':'none'};stroke:${c?'var(--text-danger)':'var(--border-strong)'};stroke-dasharray:4 4"/>`+T(BM(n),AY+31,s.oob?junk:'?',c?'var(--text-danger)':'var(--text-muted)',18,1)+T(n>9?x+BW:x+BW+10,n>9?AY-22:AY+29,'past the end',c?'var(--text-danger)':'var(--text-muted)',12,s.oob,n>9?'end':'start')+'</g>'+T(BM(n),AY+64,n,'var(--text-muted)',11)}
+ if(sw.bug){const c=s.oob?'danger':null,x=BX(n);h+=`<g style="opacity:${s.oob?1:.5}"><rect x="${x}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${c?'var(--bg-danger)':'none'};stroke:${c?'var(--text-danger)':'var(--border-strong)'};stroke-dasharray:4 4"/>`+T(BM(n),AY+31,s.oob?junk:'?',c?'var(--text-danger)':'var(--text-muted)',18,1)+T(n>9?x+BW:x+BW+10,n>9?AY-22:AY+29,'past the end',c?'var(--text-danger)':'var(--text-muted)',12,s.oob,n>9?'end':'start')+'</g>'+T(BM(n),AY+64,n,'var(--text-muted)',11)}
  const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
  const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BM(n):BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
  h+=T(AX,AY+150,'(even, odd): single is right','var(--text-accent)',12,0,'start')+T(AX+264,AY+150,'(odd, even): single is left','var(--text-pro)',12,0,'start');
@@ -182,7 +169,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='one')cond.innerHTML=pill(`n == 1 → ${s.n} == 1`,c)+`<i>→ ${s.yes}</i>`;
  else if(s.test==='first')cond.innerHTML=pill(`nums[0] == nums[1] → ${nums[0]} == ${nums[1]}`,c)+`<i>→ ${s.yes}</i>`;
- else if(s.test==='last')cond.innerHTML=bug?pill(`nums[n-1] == nums[n-1] → ${nums[n-1]} == ${nums[n-1]}`,'d')+'<i>→ always true</i>':pill(`nums[n-1] == nums[n-2] → ${nums[n-1]} == ${nums[n-2]}`,c)+`<i>→ ${s.yes}</i>`;
+ else if(s.test==='last')cond.innerHTML=sw.bug?pill(`nums[n-1] == nums[n-1] → ${nums[n-1]} == ${nums[n-1]}`,'d')+'<i>→ always true</i>':pill(`nums[n-1] == nums[n-2] → ${nums[n-1]} == ${nums[n-2]}`,c)+`<i>→ ${s.yes}</i>`;
  else if(s.test==='single')cond.innerHTML=pill(`${v} != ${s.oob?junk:nums[s.mid+1]}`,s.oob?'d':s.nr?'t':'w')+and+pill(`${v} != ${nums[s.mid-1]}`,!s.nr?'':s.yes?'t':'w')+`<i>→ ${s.yes?'true: found it':s.nr?'false':'false (second check skipped)'}</i>`;
  else if(s.test==='parity')cond.innerHTML=pill(`mid % 2 == ${s.even?0:1}`,'a')+and+pill(`nums[${s.mid}] == nums[${s.p}] → ${v} == ${s.pv}`,s.oob?'d':c)+`<i>→ ${s.yes?'true: go right':'false: go left'}</i>`;
  else if(s.done)cond.innerHTML=pill(`return ${s.res}`,s.res!==want?'d':s.luck?'w':'t')+(s.res!==want?`<i>expected ${want}</i>`:s.luck?'<i>right by luck</i>':'');
@@ -191,34 +178,23 @@ const fmt=v=>v===undefined?'–':String(v);
 let cur=0,timer=null;
 // How a finished run went: right, right by luck, or wrong.
 const kind=s=>s.res!==want?'danger':s.luck?'warning':'success';
-// Bug version: three buttons that jump to the cause, the symptom and the result.
-const trailEl=document.getElementById('se-trail');
-function drawTrail(){trailEl.hidden=!bug;if(!bug)return;
- const cause=S.findIndex(s=>s.test==='last'),oob=S.findIndex(s=>s.oob),end=S.length-1,e=S[end];
- const items=[[cause,'1. Cause','compares the last element with itself'],[oob<0?end:oob,'2. Symptom',oob<0?'none: this input hides the bug':'reads past the end of the array'],[end,'3. Result',e.res!==want?`returns ${e.res}, expected ${want}`:e.luck?`returns ${e.res}, right by luck`:`returns ${e.res}, correct`]];
- trailEl.innerHTML=items.map(([i,a,b],q)=>`<button data-step="${i}" class="${cur>=i?'seen':''}${q&&(oob<0||q===2&&e.res===want)?' ok':''}"><small>${a}${q===1&&oob<0?'':` · step ${i+1}`}</small>${b}</button>`).join('')}
-trailEl.onclick=e=>{const b=e.target.closest('button');if(b){stop();cur=+b.dataset.step;render()}};
+// Cause, symptom and result of the bug, and the choice of what sits after the array.
+function bugView(){const cause=S.findIndex(s=>s.test==='last'),oob=S.findIndex(s=>s.oob),end=S.length-1,e=S[end],last=nums[n-1];
+ return {cur,trail:[{step:cause,text:'compares the last element with itself'},oob<0?{text:'none: this input hides the bug',tone:'ok'}:{step:oob,text:'reads past the end of the array'},
+  {step:end,text:e.res!==want?`returns ${e.res}, expected ${want}`:e.luck?`returns ${e.res}, right by luck`:`returns ${e.res}, correct`,tone:e.res===want?'ok':''}],
+  choice:oob<0?null:{label:'Memory after the array holds:',options:[[last,`${last} (same as last)`],[last+6,`${last+6} (different)`]],value:junk,onPick:v=>{stop();junk=v;rerun(s=>s.oob)}}}}
 function render(){const s=S[cur];const m=document.getElementById('se-msg');m.textContent=s.msg;m.style.borderColor=s.done?`var(--border-${kind(s)})`:s.oob||s.warn?'var(--border-danger)':'var(--border)';
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const at=i=>i===undefined?undefined:nums[i],m1=s.mid===undefined?undefined:s.mid+1<n?nums[s.mid+1]:s.luck?`${junk} (past end)`:'past end',v=[["low",s.low],["mid",s.mid],["high",s.high],["nums[mid-1]",s.mid===undefined?undefined:nums[s.mid-1]],["nums[mid]",at(s.mid)],["nums[mid+1]",m1],["n",s.n],["mid is",s.mid===undefined?undefined:s.mid%2?'odd':'even'],["iteration",s.it||undefined]];
- const r=s.done?kind(s):'success';drawTrail();
+ const r=s.done?kind(s):'success';sw.show(bugView());
  document.getElementById('se-vars').innerHTML=v.map(([k,x])=>`<div class="se-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="se-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}${s.res===want?'':` (expected ${want})`}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('se-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('se-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 // Rebuild after a switch, staying on the same step while both runs still agree up to there.
-function press(id,on){document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',on(b)))}
-function rerun(shared){const k=S.findIndex(shared);build(which);cur=Math.min(cur,k<0?0:k,S.length-1);sync();render()}
-function sync(){
- press('se-ver-cases',b=>!!b.dataset.bug===bug);
- const reads=bug&&S.some(s=>s.oob),last=nums[n-1];document.getElementById('se-mem').hidden=!reads;
- document.getElementById('se-mem-cases').innerHTML=[[last,`${last} (same as last)`],[last+6,`${last+6} (different)`]].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('');
- press('se-mem-cases',b=>+b.dataset.v===junk);
- history.replaceState(null,'',which==='ex1'&&!bug?location.pathname+location.search:`#${which}${bug?'-bug':''}`)}
-document.getElementById('se-ver-cases').onclick=e=>{const b=e.target.closest('button');if(b&&!!b.dataset.bug!==bug){stop();bug=!bug;rerun(s=>s.test==='last')}};
-document.getElementById('se-mem-cases').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.v!==junk){stop();junk=+b.dataset.v;rerun(s=>s.oob)}};
+function rerun(shared){const k=S.findIndex(shared);build(which);cur=Math.min(cur,k<0?0:k,S.length-1);sw.hash(which,which==='ex1');render()}
 function pick(k){stop();which=k;junk=undefined;build(k);cur=0;
  document.querySelectorAll('#se-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- sync();render()}
+ sw.hash(k,k==='ex1');render()}
 document.getElementById('se-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
 document.getElementById('se-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
 document.getElementById('se-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
@@ -228,8 +204,7 @@ sl.oninput=()=>{stop();cur=+sl.value;render()};
 document.getElementById('se-play').onclick=function(){if(timer){stop();return}
 if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
 timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-const start=location.hash.slice(1);bug=start.endsWith('-bug');
-const startCase=start.replace(/-bug$/,'');pick(CASES[startCase]?startCase:'ex1');
+pick(CASES[sw.base]?sw.base:'ex1');
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
