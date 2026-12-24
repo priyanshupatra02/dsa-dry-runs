@@ -1,0 +1,101 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Intersection of two sorted arrays</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/two-arrays.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="intersection-of-two-sorted-arrays" data-prefix="ia">
+<h2 class="sr-only">Intersection of two sorted arrays, nums1 = [1, 2, 2, 3, 5], nums2 = [1, 2, 7], answer [1, 2]. First an observation view: two drawers of socks sorted by size, find out why the smaller front sock never gets a partner. Then a line-by-line dry run with two pointers, a case where a number appears twice in both arrays, and a case with nothing in common.</h2>
+</div>
+<script>
+const MAIN=[[1,2,2,3,5],[1,2,7]];
+const code=`class Solution {
+public:
+    vector<int> intersectionArray(vector<int>& nums1, vector<int>& nums2) {
+        int n = nums1.size() - 1;
+        int m = nums2.size() - 1;
+        int i = 0, j = 0;
+        vector<int> intersection_vect;
+        //checking if any one of the array is exhausted
+        while(i <= n && j <= m){
+            if(nums1[i] == nums2[j]){
+                intersection_vect.push_back(nums1[i]);
+                i++;
+                j++;
+            }else if(nums1[i] < nums2[j]){
+                i++;
+            }else{
+                j++;
+            }
+        }
+        return intersection_vect;
+    }
+};`;
+let A,B,vals;
+function use([a,b]){A=a;B=b;vals=[...new Set([...a,...b])].sort((x,y)=>x-y)}
+const list=a=>`[${a.join(', ')}]`,count=(a,v)=>a.filter(x=>x===v).length,pairs=v=>Math.min(count(A,v),count(B,v)),s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const copy=s=>({...s,fate:s.fate.map(f=>[...f]),out:[...s.out]}),fresh=()=>({fate:[[],[]],out:[],looks:0});
+// One look at the two fronts: equal ones become a pair, otherwise the smaller one (on `side`) is skipped.
+function look(st){const {i,j}=st,side=A[i]===B[j]?undefined:A[i]<B[j]?0:1;st.looks++;
+ if(side===undefined){st.fate[0][i]=st.fate[1][j]='pair';st.out.push(A[i]);st.i++;st.j++}
+ else{st.fate[side][side?j:i]='alone';side?st.j++:st.i++}
+ return {i,j,side,slot:st.out.length-1}}
+const OBS=[
+ {t:'Equal fronts make a pair',d:'Take one from each side and move both pointers. Every sock is used once, so the smaller count decides.'},
+ {t:'The smaller front stays alone',d:'The other row is sorted and only gets bigger from its front on. So skip the smaller one.'},
+ {t:'One row empty: done',d:'What is left in the other row has nobody to pair with.'},
+ {t:'Never look back',d:'Every look moves at least one pointer. So there are never more looks than socks.'},
+];
+function observe(){use(MAIN);const S=[],st={...fresh(),i:0,j:0};
+ const O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,...copy(st),lines,msg,...x});
+ O([L('vector<int> intersectionArray(')],`Two drawers of socks 🧦, sorted by size: nums1 = ${list(A)} holds left socks, nums2 = ${list(B)} holds right socks. A pair needs the same size from both drawers. Which pairs can we make? Click a size at the bottom to count its pairs, or press Next for a guided tour.`,{i:undefined,j:undefined});
+ O([L('if(nums1[i] == nums2[j])'),L('intersection_vect.push_back(nums1[i]);')],'Look at the two front socks: 1 and 1. Same size, so that is a pair. Take both out. Observation 1: equal fronts make a pair, and each sock is used only once.',{known:1,now:0,moves:[look(st)]});
+ O([L('if(nums1[i] == nums2[j])'),L('intersection_vect.push_back(nums1[i]);')],'2 and 2: the next pair. nums1 has one more 2, and nums2 now shows 7.',{now:0,moves:[look(st)]});
+ O([L('}else if(nums1[i] < nums2[j]){')],'2 and 7: from its front on, nums2 has only 7 and bigger. So this second 2 can\'t find a partner any more. Skip it. Size 2 is there 2 times on the left and 1 time on the right, and that makes min(2, 1) = 1 pair. Observation 2: the smaller front stays alone.',{known:2,now:1,moves:[look(st)]});
+ O([L('while(i <= n && j <= m)')],'3 and 5 are smaller than 7 too, so they are skipped one after the other. Now nums1 is empty, and 7 has nobody left to pair with. Observation 3: as soon as one row is empty, we are done.',{known:3,now:2,moves:[look(st),look(st)],over:true});
+ O([L('return intersection_vect;')],`The pairs are ${list(st.out)}, after ${st.looks} looks. Comparing every sock with every other one would take ${A.length} × ${B.length} = ${A.length*B.length}. Observation 4: every look moves at least one pointer, so there are never more looks than socks. Press Next to watch the code do it.`,{known:4,now:3,all:true,over:true});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,...fresh()},n=A.length-1,m=B.length-1,p=(...y)=>V.pill(...y);
+ const P=(lines,msg,y)=>S.push({...copy(st),lines,msg,...y});
+ const IF=L('if(nums1[i] == nums2[j])'),EI=L('}else if(nums1[i] < nums2[j]){'),EL=L('}else{');
+ P([L('vector<int> intersectionArray(')],`nums1 = ${list(A)}, nums2 = ${list(B)}. Both are sorted. Return the numbers that are in both, as often as both have them.`);
+ st.n=n;st.m=m;P([L('int n ='),L('int m =')],`n = ${n+1} - 1 = ${n} and m = ${m+1} - 1 = ${m}. Careful: here n and m are the last indices, not the sizes. That is why the loop below says <= and not <.`);
+ st.i=st.j=0;P([L('int i = 0, j = 0;')],'i = j = 0: both pointers start at the front, at the smallest numbers.');
+ st.vec=true;P([L('vector<int> intersection_vect;')],'intersection_vect is empty.');
+ while(true){const a=st.i<=n,b=st.j<=m,go=a&&b,left=a?A.slice(st.i):B.slice(st.j);
+  P([L('while(i <= n && j <= m)')],go?`i = ${st.i} ≤ ${n} and j = ${st.j} ≤ ${m}: both rows still have a number.`:`${a?`j = ${st.j} is not ≤ ${m}: nums2`:`i = ${st.i} is not ≤ ${n}: nums1`} is empty, so the loop ends. ${left.length?`Left over in ${a?'nums1':'nums2'}: ${list(left)}. ${left.length===1?'It has':'They have'} no partner.`:'Nothing is left over.'}`,{loop:[[`i &lt;= n → ${st.i} &lt;= ${n}`,a],[`j &lt;= m → ${st.j} &lt;= ${m}`,b]],over:!go,...(go?{}:{now:2})});
+  if(!go){st.over=true;break}
+  const {i,j}=st,u=A[i],v=B[j],eq=u===v,less=u<v,q1=`nums1[i] == nums2[j] → ${u} == ${v}`,q2=`nums1[i] &lt; nums2[j] → ${u} &lt; ${v}`;
+  P(eq?[IF]:less?[IF,EI]:[IF,EI,EL],eq?`nums1[${i}] = ${u} and nums2[${j}] = ${v} are equal: a pair.`:less?`nums1[${i}] = ${u} is smaller than nums2[${j}] = ${v}. nums2 only gets bigger from here, so this ${u} has no partner.`:`nums1[${i}] = ${u} is bigger than nums2[${j}] = ${v}. nums1 only gets bigger from here, so this ${v} has no partner.`,
+   {say:`${u} ${eq?'=':less?'&lt;':'&gt;'} ${v}`,pills:eq?p(q1,'t'):less?p(q1,'w')+p(q2,'t'):p(q1,'w')+p(q2,'w')+'<i>→ else</i>',now:eq?0:1});
+  const mv=look(st);
+  P(eq?[L('intersection_vect.push_back(nums1[i]);'),L('i++;',IF),L('j++;',IF)]:[L(less?'i++;':'j++;',less?EI:EL)],eq?`${u} goes into the result. Both socks are used, so i++ gives ${st.i} and j++ gives ${st.j}.`:less?`i++ gives ${st.i}: skip this ${u}.`:`j++ gives ${st.j}: skip this ${v}.`,{moves:[mv],now:eq?0:1})}
+ P([L('return intersection_vect;')],`return ${list(st.out)}. ${st.out.length?'It is sorted, because both rows were walked from small to big.':'No number is in both rows.'} ${s_(st.looks,'look')} for ${A.length+B.length} numbers: every look moves at least one pointer, so the time is O(n + m). Apart from the result, the extra space is O(1).`,{done:true,res:list(st.out),hit:[...new Set(st.out)].map(v=>vals.indexOf(v))});
+ return S}
+function draw(s){const probing=s.size!==undefined,live=s.i!==undefined&&!s.done&&!s.all;
+ const T=TwoArrays.draw(V,{say:s.say,rows:[['nums1',A,s.i,'i'],['nums2',B,s.j,'j']].map(([name,a,at,ptr],k)=>({name,face:'🧦',a,ptr,at:live?at:undefined,look:q=>{
+  if(probing)return a[q]===s.size?{tone:pairs(s.size)?'success':'danger'}:{faded:true};
+  const f=s.fate[k][q];return f==='pair'?{tone:'success',note:'pair',faded:true}:f||s.over?{note:'no partner',faded:true}:{}}}))});
+ const R=TwoArrays.shelf(V,{name:'pairs',items:s.out.map((v,q)=>({v:`🧦${v}`,id:`o${q}`}))});
+ // Pairs found so far for a size, 0 once it is sure that there are none, undefined while that is open.
+ const got=v=>count(s.out,v)||(s.over||[A,B].some((a,k)=>a.some((x,q)=>x===v&&s.fate[k][q]))?count(s.out,v):undefined);
+ const row=V.row({...s,k:V.free?s.k:undefined},{label:'size',sub:'pairs',values:vals.map((v,q)=>q),name:q=>vals[q],val:q=>`min(${count(A,vals[q])}, ${count(B,vals[q])}) = ${pairs(vals[q])}`,unit:'',words:['no pair','makes a pair'],hint:'click a size to count its pairs',aria:q=>`Count the pairs of size ${vals[q]}`,good:q=>pairs(vals[q])>0,
+  note:q=>probing||V.free&&(s.all||V.tried.has(q))||got(vals[q])===undefined?undefined:got(vals[q])?s_(got(vals[q]),'pair'):'no pair',
+  tone:(q,known)=>V.free&&known||!probing&&got(vals[q])!==undefined?pairs(vals[q])?'success':'danger':'',
+  tags:live&&!s.over?[['i',vals.indexOf(A[s.i]),V.AMB],['j',vals.indexOf(B[s.j]),V.AMB]].filter(t=>t[1]>=0):[]});
+ const stops=probing?[A,B].flatMap((a,k)=>a.map((v,q)=>q).filter(q=>a[q]===s.size).map(q=>({at:[T.cell(k,q)[0],98]}))):(s.moves||[]).map(m=>({at:T.meet(m.i,m.j),...(m.side===undefined?{take:[`0-${m.i}`,`1-${m.j}`],into:R.at(m.slot),slot:`o${m.slot}`}:{})}));
+ return {svg:T.svg+R.svg+row,actor:{at:probing?stops[stops.length-1].at:T.meet(s.i,s.j),faces:['🦊','🦊',s.res==='[]'?'🤷':'🦊'],stops}}}
+const V=Observe.create({prefix:'ia',code,observations:OBS,draw,
+ cond:s=>s.pills||(s.size!==undefined?V.pill(`min(${count(A,s.size)}, ${count(B,s.size)}) = ${pairs(s.size)}`,pairs(s.size)?'t':'d'):'<i>same size → a pair, else skip the smaller one</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'twice',tab:'2 is twice in both',build:()=>dry([[1,2,2,3,5],[2,2,5]]),pace:1700},{key:'none',tab:'Nothing in common',build:()=>dry([[1,4,6],[2,3,5]]),pace:1700}],
+ probe:q=>{const v=vals[q],a=count(A,v),b=count(B,v),c=pairs(v);return {size:v,...fresh(),out:Array(c).fill(v),i:undefined,j:undefined,moves:undefined,over:false,all:false,lines:[L('if(nums1[i] == nums2[j])')],
+  msg:`Size ${v}: ${s_(a,'left sock')} and ${s_(b,'right sock')} make min(${a}, ${b}) = ${s_(c,'pair')}. Going through both drawers for every size means looking at the same socks again and again. Can we do it in one walk?`}},
+ vars:s=>V.free?s.size!==undefined?[['size',s.size],['in nums1',count(A,s.size)],['in nums2',count(B,s.size)]]:[['pairs',s.out.length],['looks',s.looks]]
+  :[['n',s.n],['m',s.m],['intersection_<wbr>vect',s.vec?list(s.out):undefined],['i',s.i],['j',s.j],['nums1[i]',A[s.i]],['nums2[j]',B[s.j]]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

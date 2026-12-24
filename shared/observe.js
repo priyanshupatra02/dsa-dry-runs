@@ -7,9 +7,10 @@
 //     observations: [{ t, d }],  // leave out on a page without an Observe view. Four cards; a step with known: n has unlocked the first n, now: i marks card i
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
 //     probe: (v, found) => step fields for a candidate the reader clicked,
-//     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots and V.row
+//     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots, V.legend and V.row
 //     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
+//     result: 'nums',           // for a void function: the last step shows `nums = res` instead of `return res`
 //   });
 //   V.start();                   // opens the view named in the URL
 //
@@ -28,6 +29,8 @@ window.Observe = (() => {
   const emoji = (x, y, t, size, id, opacity) => `<text${id === undefined ? '' : ` data-b="${id}"`} x="${x}" y="${y}" text-anchor="middle" style="transform-box:fill-box;transform-origin:50% 80%;font-size:${size}px;opacity:${opacity === undefined ? 1 : opacity}">${t}</text>`;
   const pill = (t, c) => `<span class="${c || ''}">${t}</span>`;
   const tone = c => `fill:var(--bg-${c});stroke:var(--border-${c})`;
+  // Colour key under a drawing: [[colour name, or '' for a plain cell, or css, text], ...].
+  const legend = (list, x = AX, y = 358) => list.map(([c, t], i) => `<rect x="${x + i * 130}" y="${y}" width="10" height="10" rx="2" style="${c.includes(':') ? c : c ? tone(c) : 'fill:var(--surface-2);stroke:var(--border-strong)'}"/>` + text(x + 15 + i * 130, y + 9, t, '', 11, 0, 'start')).join('');
 
   // One slot per unit used, against the limit: { label, items: [text], limit, name, kind: i => colour, sum, sumColor, w }.
   function slots(o) {
@@ -125,14 +128,14 @@ window.Observe = (() => {
     });
 
     let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
-    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, both, line, start, AX, AW, AMB };
+    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
     //   tone: v => 'danger' | 'success' | '', note: v => text instead of the number, and tags: [[text, v, colour]]
-    //   when the row is not a low / high search }
+    //   when the row is not a low / high search, legend: other colours for the key than `words` }
     function row(s, r) {
       const list = r.values, w = AW / list.length, wide = w >= 24, X = v => AX + (v - list[0]) * w, C = v => X(v) + w / 2, y = ROW_Y;
       const upto = steps.slice(0, cur + 1), seen = free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k));
@@ -159,7 +162,7 @@ window.Observe = (() => {
         const e = X(list.find(r.good));
         g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, r.words[0], 'var(--text-danger)', 12, 1) + text((e + AX + AW) / 2, under + 14, r.words[1], 'var(--text-success)', 12, 1);
       } else g += text(AX + AW / 2, under + 2, r.hint, 'var(--text-muted)', 12);
-      return g + [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']].map(([c, t], i) => `<rect x="${AX + i * 130}" y="358" width="10" height="10" rx="2" style="${c ? tone(c) : 'fill:var(--surface-2);stroke:var(--border-strong)'}"/>` + text(AX + 15 + i * 130, 367, t, '', 11, 0, 'start')).join('');
+      return g + legend(r.legend || [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']]);
     }
 
     // The actor lives in a data-own layer, which shared/motion.js leaves alone.
@@ -239,12 +242,12 @@ window.Observe = (() => {
       if (card !== undefined && found > card) cards.children[card].focus({ preventScroll: true });
       const c = ok ? 'success' : 'warning';
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
-        + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">return</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
+        + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
       const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor } = o.draw(s);
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
       act(actor);
-      $('cond').innerHTML = s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`return ${s.res}`, ok ? 't' : 'w') : o.cond(s);
+      $('cond').innerHTML = s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, ok ? 't' : 'w') : o.cond(s);
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }

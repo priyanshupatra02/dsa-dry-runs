@@ -40,7 +40,7 @@ window.MaxProduct = (() => {
     }
     if (o.line) g += T(LEFT, 330, o.line[0], o.line[1] || 'var(--text-secondary)', 14, 1, 'start');
     else if (o.hint) g += T(LEFT, 330, o.hint, 'var(--text-muted)', 12, 0, 'start');
-    return g + [['fill:var(--bg-success);stroke:var(--text-success)', 'largest so far'], ['fill:transparent;stroke:var(--border-strong);stroke-dasharray:2 2', o.skip || 'not known yet']].map(([style, t], i) => `<rect x="${LEFT + i * 130}" y="352" width="10" height="10" rx="2" style="${style}"/>` + T(LEFT + 15 + i * 130, 361, t, '', 11, 0, 'start')).join('');
+    return g + V.legend([['fill:var(--bg-success);stroke:var(--text-success)', 'largest so far'], ['fill:transparent;stroke:var(--border-strong);stroke-dasharray:2 2', o.skip || 'not known yet']], LEFT, 352);
   }
 
   const show = m => m === -Infinity ? 'INT_MIN' : m, INT = 'maxi = INT_MIN, the smallest int. Any product beats it, even a negative one.';

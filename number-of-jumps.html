@@ -1,0 +1,101 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Number of Jumps</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="number-of-jumps" data-prefix="nj">
+<h2 class="sr-only">Number of Jumps, nums = [3, 1, 10, 6, 5], k = 2, answer 5. First an observation view: a frog on pillars, find out why walking from right to left with sorted heights finds all the jumps. Then a line-by-line dry run with a multiset and upper_bound, example 2 from the problem, and the worst case for distance().</h2>
+</div>
+<script>
+const MAIN={nums:[3,1,10,6,5],k:2};
+const code=`//OPTIMAL APPROACH
+class Solution {
+public:
+    int NumberOfJumps(vector<int>& nums, int k) {
+        int count = 0;
+        int n = nums.size();
+        multiset<int> ms;
+        for(int i = n - 1; i >= 0; i--){
+            int threshold = nums[i] + k;
+            auto it = ms.upper_bound(threshold);
+            //if upper bound is found, we need to check for the distance of the found iterator until the end iterator
+            if(it != ms.end()){
+                count += distance(it, ms.end());
+            }
+            ms.insert(nums[i]);
+        }
+
+        return count;
+    }
+};`;
+let nums,K,n;
+function use(x){nums=x.nums;K=x.k;n=nums.length}
+const list=a=>`[${a.join(', ')}]`,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,sum=a=>a.reduce((x,y)=>x+y,0);
+// The later pillars that pillar i has to jump to, and the multiset once pillars n-1 .. from are in it (equal heights in order of arrival).
+const targets=i=>nums.map((v,j)=>j).filter(j=>j>i&&nums[j]>nums[i]+K),sorted=from=>nums.map((v,j)=>j).slice(from).sort((a,b)=>nums[a]-nums[b]||b-a);
+const above=(ms,t)=>{const q=ms.findIndex(j=>nums[j]>t);return q<0?ms.length:q};
+const OBS=[
+ {t:'Walk from right to left',d:'Only later pillars count. Coming from the right, every pillar seen so far is a later one.'},
+ {t:'Keep the heights sorted',d:'The order of the later pillars does not matter, only how high they are.'},
+ {t:'The first high one decides',d:'Everything after it is higher too. upper_bound finds it in O(log n).'},
+ {t:'But counting still walks',d:'A multiset has no positions. So distance() takes one step for every jump it counts.'},
+];
+function observe(){use(MAIN);const S=[],hi=targets(0),t=nums[0]+K,O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,lines,msg,...x});
+ O([L('int NumberOfJumps(')],`A frog 🐸 stands on pillar i. Climbing up to k = ${K} higher is easy. Every later pillar that is higher than that needs a jump. How many jumps are there, over all starting pillars? Click a pillar at the bottom to count its jumps, or press Next for a guided tour.`);
+ O([L('int threshold = nums[i] + k;')],`From pillar 0 (height ${nums[0]}) the frog can climb up to ${nums[0]} + ${K} = ${t}. Later pillars above ${t}: ${hi.map(j=>nums[j]).join(' and ')}, so ${hi.length} jumps. Only pillars further right count. Observation 1: walk from right to left. Then all pillars seen so far are later ones.`,{known:1,now:0,i:0,t,hop:true});
+ O([L('multiset<int> ms;'),L('ms.insert(nums[i]);')],`Pillars 1 to ${n-1} are ${list(nums.slice(1))}. Does their order matter? No, only which ones are above ${t}. Observation 2: keep the heights sorted: ${sorted(1).map(j=>nums[j]).join(', ')}. A multiset does that by itself, and it can hold the same height twice.`,{known:2,now:1,i:0,t,ms:sorted(1)});
+ O([L('auto it = ms.upper_bound(threshold);')],`Go to the first height above ${t}: that is ${nums[sorted(1)[above(sorted(1),t)]]}. Everything after it is higher too, so nothing else has to be compared. Observation 3: the first high one decides.`,{known:3,now:2,i:0,t,ms:sorted(1),it:above(sorted(1),t)});
+ O([L('count += distance(it, ms.end());')],`How many are there from it to the end? ${hi.length}. But a multiset has no positions like an array, so distance() has to walk there, one step per jump. Observation 4: counting still walks. All pillars together: ${nums.map((v,i)=>targets(i).length).join(' + ')} = ${sum(nums.map((v,i)=>targets(i).length))} jumps. Press Next to watch the code do it.`,{known:4,now:3,i:0,t,ms:sorted(1),it:above(sorted(1),t),all:true});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,per:[]},p=(...y)=>V.pill(...y),P=(lines,msg,y)=>S.push({...st,per:[...st.per],lines,msg,...y});
+ const IT=L('auto it = ms.upper_bound(threshold);');
+ P([L('int NumberOfJumps(')],`nums = ${list(nums)}, k = ${K}. Count all pairs i < j with nums[i] + k < nums[j].`);
+ st.count=0;P([L('int count = 0;')],'count = 0.');
+ st.n=n;P([L('int n = nums.size();')],`n = ${n}.`);
+ st.ms=[];P([L('multiset<int> ms;')],'ms is empty. A multiset keeps its numbers sorted and can hold the same number more than once.',{now:1});
+ for(let i=n-1;i>=0;i--){const v=nums[i],t=v+K,q=above(st.ms,t),hs=st.ms.slice(q).map(j=>nums[j]),c=hs.length,old=st.count;
+  st.i=i;st.t=st.it=undefined;
+  P([L('for(int i = n - 1;')],`i = ${i}: the frog stands on pillar ${i}, height ${v}. ${st.ms.length?`ms holds the ${s_(st.ms.length,'pillar')} further right.`:'There is no pillar further right.'}`,{loop:[[`i &gt;= 0 → ${i} &gt;= 0`,true]],now:0});
+  st.t=t;P([L('int threshold = nums[i] + k;')],`threshold = ${v} + ${K} = ${t}. Only pillars higher than ${t} need a jump.`,{pills:p(`${v} + ${K} = ${t}`,'a')});
+  st.it=q;P([IT],c?`The first height in ms above ${t} is ${hs[0]}. it points there.`:st.ms.length?`No height in ms is above ${t}, so upper_bound returns end().`:'ms is still empty, so upper_bound returns end().',{now:2,pills:p(`upper_bound(${t}) → ${c?hs[0]:'end()'}`,c?'a':'w')});
+  st.per[i]=c;st.count+=c;
+  P(c?[L('if(it != ms.end()){'),L('count += distance(it, ms.end());')]:[L('if(it != ms.end()){')],c?`it is not end(). distance() walks from it to the end: ${hs.join(', ')}. That is ${s_(c,'step')}, so ${s_(c,'jump')}. count = ${old} + ${c} = ${st.count}.`:`it is end(): no pillar further right is high enough. count stays ${st.count}.`,
+   {now:c?3:2,hop:c>0,pills:p(`it != ms.end() → ${c?'true':'false'}`,c?'t':'w')+(c?p(`${old} + ${c} = ${st.count}`,'t'):'')});
+  st.ms=sorted(i);st.t=st.it=undefined;P([L('ms.insert(nums[i]);')],`Insert ${v} into ms. ${i?`Now it is there for the pillars further left.`:'This was the last pillar.'}`,{now:1,fresh:i})}
+ st.i=-1;P([L('for(int i = n - 1;')],'i = -1: every pillar was used, so the loop ends.',{loop:[['i &gt;= 0 → -1 &gt;= 0',false]]});
+ const most=n*(n-1)/2;
+ P([L('return count;')],`return ${st.count}. Inserting and searching take O(log n) for each pillar, but distance() took ${s_(st.count,'step')} in total, one per jump. ${st.count===most?`Here every pillar jumps to all later ones: n(n - 1) / 2 = ${most}. So the worst case is O(n²), and from n = 65,537 on the count is too big for an int.`:`There can be up to n(n - 1) / 2 = ${most} jumps, so the worst case is O(n²).`} Merge sort can count the same pairs in O(n log n).`,{done:true,res:st.count,hit:st.per.map((c,i)=>c?i:-1).filter(i=>i>=0)});
+ return S}
+const BASE=140,CHIP=190;
+function draw(s){const {text:T,AX,AW,AMB}=V,W=AW/n,mid=i=>AX+(i+.5)*W,top=Math.max(...nums)+K,h=v=>v*98/top,roof=i=>[mid(i),BASE-h(nums[i])-12];let g='';
+ const live=s.i>=0&&!s.done,hits=live&&s.t!==undefined?targets(s.i):[];
+ // While the code walks from right to left, the pillars further left are not known yet.
+ g+=T(10,BASE+16,'height','',11,0,'start')+T(10,BASE+30,'i','var(--text-muted)',11,0,'start');
+ nums.forEach((v,i)=>{const cur=live&&s.i===i,hit=hits.includes(i),dim=!V.free&&s.i!==undefined&&i<s.i||s.t!==undefined&&live&&i<s.i;
+  g+=`<g style="opacity:${dim?.35:1}"><rect x="${mid(i)-27}" y="${BASE-h(v)}" width="54" height="${h(v)}" rx="5" style="fill:${hit?'var(--bg-success)':cur?'var(--bg-warning)':'var(--bg-neutral)'};stroke:${cur?AMB:hit?'var(--text-success)':'var(--border-strong)'};stroke-width:${cur||hit?2:1}"/>`
+   +T(mid(i),BASE+16,v,hit?'var(--text-success)':'var(--text-primary)',14,1)+T(mid(i),BASE+30,cur?`i = ${i}`:i,cur?AMB:'var(--text-muted)',11,cur)+'</g>'});
+ if(live&&s.t!==undefined)g+=`<line x1="${AX-10}" y1="${BASE-h(s.t)}" x2="${AX+AW}" y2="${BASE-h(s.t)}" style="stroke:${AMB};stroke-width:1.5;stroke-dasharray:5 4"/>`+T(10,BASE-h(s.t)+4,`&gt; ${s.t}`,AMB,12,1,'start');
+ if(s.ms){const M=s.ms.length,CW=Math.min(56,AW/(n+1)),x=q=>AX+q*CW;g+=T(10,CHIP+19,'ms','',12,0,'start');
+  s.ms.forEach((j,q)=>{const on=s.it!==undefined&&q>=s.it,c=on?'success':s.fresh===j?'accent':'';
+   g+=`<rect x="${x(q)}" y="${CHIP}" width="${CW-4}" height="28" rx="6" style="fill:${c?`var(--bg-${c})`:'var(--surface-2)'};stroke:${c?`var(--border-${c})`:'var(--border-strong)'}"/>`+T(x(q)+CW/2-2,CHIP+19,nums[j],c?`var(--text-${c})`:'var(--text-primary)',14,1)});
+  g+=`<rect x="${x(M)}" y="${CHIP}" width="${CW-4}" height="28" rx="6" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 3"/>`+T(x(M)+CW/2-2,CHIP+18,'end()','var(--text-muted)',11);
+  if(s.it!==undefined)g+=T(x(s.it)+CW/2-2,CHIP+42,'▲ it',AMB,12,1)}
+ const cnt=i=>s.per?.[i];
+ g+=V.row({...s,k:V.free?s.k:live?s.i:undefined,ans:undefined},{label:'from',sub:'jumps',values:nums.map((v,i)=>i),name:i=>nums[i],val:i=>`${targets(i).length}`,unit:'',words:['',''],legend:[['success','has to jump'],['','no jumps, or not known yet']],hint:'click a pillar to count its jumps',aria:i=>`Count the jumps from pillar ${i}`,good:()=>true,
+  note:i=>cnt(i)===undefined?undefined:`${cnt(i)}`,tone:(i,known)=>(V.free?known:cnt(i)!==undefined)&&targets(i).length?'success':'',tags:live?[['i',s.i,AMB]]:[]});
+ const home=roof(live?s.i:s.i===-1?0:n-1);
+ return {svg:g,actor:{at:V.free&&s.i===undefined?roof(0):home,faces:['🐸','🐸','🐸'],stops:s.hop?hits.map(j=>({at:roof(j)})):[]}}}
+const V=Observe.create({prefix:'nj',code,observations:OBS,draw,
+ cond:s=>s.pills||(V.free&&s.i!==undefined?V.pill(`${nums[s.i]} + ${K} = ${s.t}`,'a')+`<i>→ ${s_(targets(s.i).length,'jump')}</i>`:'<i>nums[i] + k &lt; nums[j], with j further right → a jump</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry({nums:[1,4,5,1,7],k:3}),pace:1700},{key:'worst',tab:'Worst case',build:()=>dry({nums:[1,2,3,4,5],k:0}),pace:1700}],
+ probe:i=>{const c=targets(i),t=nums[i]+K;return {i,t,ms:undefined,it:undefined,hop:c.length>0,all:false,lines:[L('int threshold = nums[i] + k;')],msg:`From pillar ${i} (height ${nums[i]}) the frog can climb up to ${nums[i]} + ${K} = ${t}. ${i===n-1?'There is no later pillar, so 0 jumps.':c.length?`Later pillars above ${t}: ${c.map(j=>nums[j]).join(', ')}. That is ${s_(c.length,'jump')}.`:`No later pillar is above ${t}, so 0 jumps.`} Comparing every pair takes n(n - 1) / 2 = ${n*(n-1)/2} looks. Can we skip some of them?`}},
+ vars:s=>V.free?s.i!==undefined?[['height',nums[s.i]],['threshold',s.t],['jumps',targets(s.i).length]]:[['n',n],['k',K]]
+  :[['n',s.n],['k',K],['count',s.count],['i',s.i],['nums[i]',s.i>=0?nums[s.i]:undefined],['threshold',s.t],['ms',s.ms?`{${s.ms.map(j=>nums[j]).join(', ')}}`:undefined],['*it',s.it===undefined?undefined:s.it<s.ms.length?nums[s.ms[s.it]]:'end()']]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

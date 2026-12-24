@@ -13,6 +13,31 @@ window.DRY_RUNS = [
     topic: 'Arrays',
     problems: [
       {
+        id: 'left-rotate-array-by-k-places',
+        name: 'Left Rotate Array by K Places',
+        input: 'nums = [1, 2, 3, 4, 5, 6], k = 2; [3, 4, 1, 5, 3, -5], k = 8; [1, 2, 3], k = 3',
+        approaches: [
+          { href: 'left-rotate-array-by-k-places.html', label: 'Optimal Approach (Reversal)', tab: 'Optimal (Reversal)', time: 'O(n)' },
+        ],
+      },
+      {
+        id: 'intersection-of-two-sorted-arrays',
+        name: 'Intersection of two sorted arrays',
+        input: 'nums1 = [1, 2, 2, 3, 5], nums2 = [1, 2, 7]; [1, 2, 2, 3, 5], [2, 2, 5]; [1, 4, 6], [2, 3, 5]',
+        approaches: [
+          { href: 'intersection-of-two-sorted-arrays.html', label: 'Optimal Approach (Two Pointers)', tab: 'Optimal (Two Pointers)', time: 'O(n + m)' },
+        ],
+      },
+      {
+        id: 'set-difference-of-two-arrays',
+        name: 'Set difference of two arrays',
+        input: 'nums1 = [1, 1, 4, 6], nums2 = [2, 4, 4, 7]; [1, 5, 7, 9], [1, 3, 4, 7]; [1, 2, 6, 6], [-2, 2, 3, 4, 6]',
+        approaches: [
+          { href: 'set-difference-of-two-arrays-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n·m)' },
+          { href: 'set-difference-of-two-arrays.html', label: 'Optimal Approach (Two Pointers)', tab: 'Optimal (Two Pointers)', time: 'O(n + m) + an extra sort' },
+        ],
+      },
+      {
         id: 'majority-element-ii',
         name: 'Majority Element - II',
         input: 'nums = [1, 2, 1, 1, 3, 2]; [1, 2, 1, 1, 3, 2, 2]; [1, 2, 2, 3, 2, 4, 4]; [1, 2, 3]',
@@ -28,6 +53,14 @@ window.DRY_RUNS = [
           { href: 'maximum-product-subarray-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n³)' },
           { href: 'maximum-product-subarray-running-product.html', label: 'Better Approach (Running Product)', tab: 'Better (Running Product)', time: 'O(n²)' },
           { href: 'maximum-product-subarray.html', label: 'Optimal Approach (Prefix and Suffix)', tab: 'Optimal (Prefix and Suffix)', time: 'O(n)' },
+        ],
+      },
+      {
+        id: 'number-of-jumps',
+        name: 'Number of Jumps',
+        input: 'nums = [3, 1, 10, 6, 5], k = 2; [1, 4, 5, 1, 7], k = 3; [1, 2, 3, 4, 5], k = 0',
+        approaches: [
+          { href: 'number-of-jumps.html', label: 'Optimal Approach (Multiset)', tab: 'Optimal (Multiset)', time: 'O(n log n + jumps), worst O(n²)' },
         ],
       },
       {

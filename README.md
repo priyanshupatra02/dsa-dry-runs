@@ -10,8 +10,12 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
+| Left Rotate Array by K Places | Ex 1: `nums = [1, 2, 3, 4, 5, 6], k = 2`<br>Ex 2: `nums = [3, 4, 1, 5, 3, -5], k = 8`<br>k = n: `nums = [1, 2, 3], k = 3` | [Optimal Approach (Reversal)](https://priyanshupatra02.github.io/dsa-dry-runs/left-rotate-array-by-k-places.html), O(n), with an Observe view before the dry run |
+| Intersection of two sorted arrays | Ex 1: `nums1 = [1, 2, 2, 3, 5], nums2 = [1, 2, 7]`<br>2 is twice in both: `nums1 = [1, 2, 2, 3, 5], nums2 = [2, 2, 5]`<br>Nothing in common: `nums1 = [1, 4, 6], nums2 = [2, 3, 5]` | [Optimal Approach (Two Pointers)](https://priyanshupatra02.github.io/dsa-dry-runs/intersection-of-two-sorted-arrays.html), O(n + m), with an Observe view before the dry run |
+| Set difference of two arrays | `nums1 = [1, 1, 4, 6], nums2 = [2, 4, 4, 7]`<br>Ex 1: `nums1 = [1, 5, 7, 9], nums2 = [1, 3, 4, 7]`<br>Ex 2: `nums1 = [1, 2, 6, 6], nums2 = [-2, 2, 3, 4, 6]`<br>Doubles at the end (optimal): `nums1 = [1, 3, 3], nums2 = [3, 5]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/set-difference-of-two-arrays-brute-force.html), O(n·m)<br>2. [Optimal Approach (Two Pointers)](https://priyanshupatra02.github.io/dsa-dry-runs/set-difference-of-two-arrays.html), O(n + m) and a final sort that changes nothing, with an Observe view before the dry run |
 | Majority Element - II | Ex 1: `nums = [1, 2, 1, 1, 3, 2]`<br>Ex 2: `nums = [1, 2, 1, 1, 3, 2, 2]`<br>New fruit in a bowl: `nums = [1, 2, 2, 3, 2, 4, 4]`<br>No answer: `nums = [1, 2, 3]` | [Optimal Approach (Moore's Voting)](https://priyanshupatra02.github.io/dsa-dry-runs/majority-element-ii.html), O(n), with an Observe view before the dry run |
 | Maximum Product Subarray | `nums = [-1, 3, -2, -4]`<br>Ex 1: `nums = [4, 5, 3, 7, 1, 2]`<br>Ex 2: `nums = [-5, 0, -2]`<br>Zeros at both ends (optimal): `nums = [0, 3, 4, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray-brute-force.html), O(n³)<br>2. [Better Approach (Running Product)](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray-running-product.html), O(n²)<br>3. [Optimal Approach (Prefix and Suffix)](https://priyanshupatra02.github.io/dsa-dry-runs/maximum-product-subarray.html), O(n), with an Observe view before the dry run |
+| Number of Jumps | Ex 1: `nums = [3, 1, 10, 6, 5], k = 2`<br>Ex 2: `nums = [1, 4, 5, 1, 7], k = 3`<br>Worst case: `nums = [1, 2, 3, 4, 5], k = 0` | [Optimal Approach (Multiset)](https://priyanshupatra02.github.io/dsa-dry-runs/number-of-jumps.html), O(n log n + jumps), worst O(n²), with an Observe view before the dry run |
 | Count subarrays with given sum | Ex 1: `nums = [1, 1, 1], k = 2`<br>Ex 2: `nums = [1, 2, 3], k = 3` | [Optimal Approach (Prefix Sum)](https://priyanshupatra02.github.io/dsa-dry-runs/count-subarrays-given-sum.html), O(n log n) |
 
 ### Binary Search: Logic Building
@@ -83,9 +87,10 @@ shared/motion.js               Step animations for every page: compares each red
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
-shared/observe.{js,css}        Observe view, four observations and emoji animation, for "binary search on the answer" pages
+shared/observe.{js,css}        Observe view, four observations and emoji animation, with the dry run around it
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
+shared/two-arrays.js           Two arrays under each other with a pointer each, used by set difference and intersection
 shared/max-product.js          Maximum product subarray triangle, used by its three pages, and the steps of the two slower ones
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```

@@ -1,0 +1,147 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Set difference of two arrays</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/two-arrays.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="set-difference-of-two-arrays" data-prefix="sd">
+<h2 class="sr-only">Set difference of two sorted arrays, nums1 = [1, 1, 4, 6], nums2 = [2, 4, 4, 7], answer [1, 2, 6, 7]. First an observation view: two kids compare their sorted stickers, find out why the smaller front sticker is only on one side. Then a line-by-line dry run with two pointers, both examples from the problem, and a case where doubles use up an array.</h2>
+</div>
+<script>
+const MAIN=[[1,1,4,6],[2,4,4,7]];
+const code=`//OPTIMAL APPROACH
+class Solution {
+public:
+    vector<int> setDifference(vector<int>& nums1, vector<int>& nums2) {
+        vector<int> result;
+        int i = 0, j = 0;
+        int n = nums1.size(), m = nums2.size();
+
+        // Traverse both arrays to find the symmetric difference
+        while (i < n && j < m) {
+            // Skip duplicates in nums1
+            while (i > 0 && i < n && nums1[i] == nums1[i - 1]) i++;
+            // Skip duplicates in nums2
+            while (j > 0 && j < m && nums2[j] == nums2[j - 1]) j++;
+
+            if (i >= n || j >= m) break;
+
+            // If nums1[i] is smaller, add it to the result
+            if (nums1[i] < nums2[j]) {
+                result.push_back(nums1[i]);
+                i++;
+            }
+            // If nums2[j] is smaller, add it to the result
+            else if (nums1[i] > nums2[j]) {
+                result.push_back(nums2[j]);
+                j++;
+            }
+            // If both are equal, move both pointers
+            else {
+                i++;
+                j++;
+            }
+        }
+
+        // Add remaining elements in nums1 if any
+        while (i < n) {
+            if (i == 0 || nums1[i] != nums1[i - 1])
+                result.push_back(nums1[i]);
+            i++;
+        }
+
+        // Add remaining elements in nums2 if any
+        while (j < m) {
+            if (j == 0 || nums2[j] != nums2[j - 1])
+                result.push_back(nums2[j]);
+            j++;
+        }
+
+        // Sort and remove duplicates
+        sort(result.begin(), result.end());
+        result.erase(unique(result.begin(), result.end()), result.end());
+
+        return result;
+    }
+};`;
+let A,B,vals;
+function use([a,b]){A=a;B=b;vals=[...new Set([...a,...b])].sort((x,y)=>x-y)}
+const list=a=>`[${a.join(', ')}]`,row=k=>k?B:A,name=k=>`nums${k+1}`,PTR=['i','j'],only=v=>A.includes(v)!==B.includes(v),where=v=>only(v)?`only ${name(A.includes(v)?0:1)}`:'in both';
+const copy=s=>({...s,at:[...s.at],fate:s.fate.map(f=>[...f]),out:[...s.out]}),fresh=()=>({at:[0,0],fate:[[],[]],out:[]});
+// The three things that can happen to the front of a row (k = 0 or 1).
+const put=(st,k)=>{const q=st.at[k]++;st.fate[k][q]='one';st.out.push(row(k)[q]);return {k,q,slot:st.out.length-1}};
+const drop=st=>[0,1].forEach(k=>{st.fate[k][st.at[k]++]='both'});
+const isDouble=(st,k)=>st.at[k]>0&&st.at[k]<row(k).length&&row(k)[st.at[k]]===row(k)[st.at[k]-1];
+const skip=(st,k)=>{let c=0;while(isDouble(st,k)){st.fate[k][st.at[k]++]='double';c++}return c};
+const OBS=[
+ {t:'The smaller front is on one side only',d:'The other row is sorted and only gets bigger from its front on. So the smaller one is an answer.'},
+ {t:'Doubles sit side by side',d:'The rows are sorted. Is it the same as the number before it? Then it was handled already: skip it.'},
+ {t:'Equal fronts are in both rows',d:'So this number is no answer. Move both pointers.'},
+ {t:'Leftovers are answers too',d:'Once one row is empty, nobody has the rest of the other row. Only skip the doubles.'},
+];
+function observe(){use(MAIN);const S=[],st=fresh();
+ const O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,...copy(st),lines,msg,...x});
+ O([L('vector<int> setDifference(')],`Two kids collect stickers. 👧 has nums1 = ${list(A)}, 👦 has nums2 = ${list(B)}, both sorted. Which numbers does only one of them have? Doubles count once. Click a number at the bottom to look for it, or press Next for a guided tour.`,{at:[]});
+ O([L('if (nums1[i] < nums2[j]) {'),L('result.push_back(nums1[i]);')],'Look at the two front stickers: 1 and 2. From its front on, the row of 👦 only gets bigger than 2, so 1 can\'t be anywhere in it. 1 goes into the answer. Observation 1: the smaller front is on one side only.',{known:1,now:0,moves:[put(st,0)]});
+ skip(st,0);O([L('while (i > 0 && i < n && nums1[i] == nums1[i - 1]) i++;')],'The next front of 👧 is 1 again, a double. In a sorted row, doubles always sit side by side. So compare with the number before it: the same, so skip it. Observation 2: doubles sit side by side.',{known:2,now:1});
+ O([L('else if (nums1[i] > nums2[j]) {'),L('result.push_back(nums2[j]);')],'4 and 2: now the smaller front is on the side of 👦. 👧 has only 4 and bigger left, so 2 is only his. It goes into the answer.',{now:0,moves:[put(st,1)]});
+ drop(st);O([L('else {')],'4 and 4: both kids have it, so 4 is no answer. Both move on. Observation 3: equal fronts are in both rows.',{known:3,now:2});
+ skip(st,1);O([L('while (j > 0 && j < m && nums2[j] == nums2[j - 1]) j++;'),L('if (nums1[i] < nums2[j]) {')],'The second 4 of 👦 is a double, so skip it. Then compare 6 and 7: 6 is smaller and goes into the answer. That was the last sticker of 👧.',{now:0,moves:[put(st,0)]});
+ O([L('while (j < m) {')],`👧 has nothing left, so nobody else has the 7 of 👦. It goes into the answer. Observation 4: leftovers are answers too. The result is [1, 2, 6, 7], already sorted, after one walk along both rows. Press Next to watch the code do it.`,{known:4,now:3,all:true,moves:[put(st,1)]});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,...fresh(),at:[]},n=A.length,m=B.length,len=[n,m],p=(...y)=>V.pill(...y);
+ const P=(lines,msg,y)=>S.push({...copy(st),lines,msg,...y});
+ const BR=L('if (i >= n || j >= m) break;'),LT=L('if (nums1[i] < nums2[j]) {'),GT=L('else if (nums1[i] > nums2[j]) {'),EL=L('else {'),TAIL=[L('while (i < n) {'),L('while (j < m) {')];
+ const SKIP=[L('while (i > 0 &&'),L('while (j > 0 &&')],PUSH=['result.push_back(nums1[i]);','result.push_back(nums2[j]);'];
+ P([L('vector<int> setDifference(')],`nums1 = ${list(A)}, nums2 = ${list(B)}. Both are sorted. Return every number that is in exactly one of them, each one once.`);
+ st.res0=true;P([L('vector<int> result;')],'result is empty.');
+ st.at=[0,0];P([L('int i = 0, j = 0;')],'i = j = 0: both pointers start at the front, at the smallest numbers.');
+ st.n=n;st.m=m;P([L('int n = nums1.size()')],`n = ${n} and m = ${m}.`);
+ while(true){const [i,j]=st.at,a=i<n,b=j<m;
+  P([L('while (i < n && j < m) {')],a&&b?`i = ${i} < ${n} and j = ${j} < ${m}: both rows still have a number.`:`${a?`j = ${j} is not < ${m}: nums2`:`i = ${i} is not < ${n}: nums1`} is used up, so the loop ends.`,{loop:[[`i &lt; n → ${i} &lt; ${n}`,a],[`j &lt; m → ${j} &lt; ${m}`,b]]});
+  if(!(a&&b))break;
+  for(const k of [0,1]){const q=st.at[k],R=row(k),c=PTR[k],eq=isDouble(st,k),d=skip(st,k),now=st.at[k];
+   P([SKIP[k]],!q?`${c} = 0: there is no number before it, so there is nothing to skip.`:!d?`${name(k)}[${q}] = ${R[q]} is not the same as ${name(k)}[${q-1}] = ${R[q-1]}: no double.`:`${name(k)}[${q}] = ${R[q]} is the same as the number before it: a double. ${d===1?`${c}++ skips it`:`${c}++ skips it and ${d-1} more`}, so ${c} = ${now}.${now===len[k]?` That was the last number of ${name(k)}.`:''}`,
+    {pills:V.both([[`${c} &gt; 0 → ${q} &gt; 0`,q>0],[`${name(k)}[${c}] == ${name(k)}[${c} - 1] → ${R[q]} == ${q?R[q-1]:'?'}`,eq]],`${c}++`,'nothing to skip'),now:1})}
+  const [u,w]=st.at;
+  if(u>=n||w>=m){P([BR],`Skipping the doubles used up ${u>=n?'nums1':'nums2'}, so there is nothing left to compare: break leaves the loop. Without this check, the next line would read past the end of the array.`,{pills:p(`i &gt;= n → ${u} &gt;= ${n}`,u>=n?'t':'w')+'<i>||</i>'+(u>=n?p('not checked'):p(`j &gt;= m → ${w} &gt;= ${m}`,'t'))+'<i>→ break</i>'});break}
+  const x1=A[u],y1=B[w],lt=x1<y1,gt=x1>y1,q1=`nums1[i] &lt; nums2[j] → ${x1} &lt; ${y1}`,q2=`nums1[i] &gt; nums2[j] → ${x1} &gt; ${y1}`;
+  P(lt?[BR,LT]:gt?[BR,LT,GT]:[BR,LT,GT,EL],lt?`${x1} is smaller than ${y1}. nums2 only gets bigger from here, so ${x1} is only in nums1: an answer.`:gt?`${y1} is smaller than ${x1}. nums1 only gets bigger from here, so ${y1} is only in nums2: an answer.`:`Both fronts are ${x1}. The number is in both rows, so it is no answer.`,
+   {say:`${x1} ${lt?'&lt;':gt?'&gt;':'='} ${y1}`,pills:lt?p(q1,'t'):p(q1,'w')+p(q2,gt?'t':'w')+(gt?'':'<i>→ else</i>'),now:lt||gt?0:2});
+  if(lt||gt){const k=lt?0:1,mv=put(st,k);P([L(PUSH[k],k?GT:LT),L(`${PTR[k]}++;`,k?GT:LT)],`${row(k)[mv.q]} goes into result. ${PTR[k]}++ gives ${st.at[k]}.`,{moves:[mv],now:0})}
+  else{drop(st);P([L('i++;',EL),L('j++;',EL)],`i++ gives ${st.at[0]} and j++ gives ${st.at[1]}: leave ${x1} behind in both rows.`,{now:2})}}
+ for(const k of [0,1]){const c=PTR[k],R=row(k),nm=k?'m':'n';
+  while(st.at[k]<len[k]){const q=st.at[k],dbl=isDouble(st,k),pills=p(`${c} == 0 → ${q} == 0`,q?'w':'t')+(q?`<i>||</i>${p(`${name(k)}[${c}] != ${name(k)}[${c} - 1] → ${R[q]} != ${R[q-1]}`,dbl?'w':'t')}`:'')+`<i>→ ${dbl?'false: skip it':'true'}</i>`,lines=[TAIL[k],L(`if (${c} == 0 ||`)];
+   if(dbl){st.fate[k][st.at[k]++]='double';P([...lines,L(`${c}++;`,TAIL[k])],`${c} = ${q} < ${len[k]}: ${name(k)} still has a ${R[q]}. It is the same as the number before it, so it was handled already. ${c}++ skips it.`,{pills,now:1})}
+   else{const mv=put(st,k);P([...lines,L(PUSH[k],TAIL[k]),L(`${c}++;`,TAIL[k])],`${c} = ${q} < ${len[k]}: ${name(k)} still has a ${R[q]}. ${name(1-k)} is used up, so ${R[q]} is only here: it goes into result.`,{pills,moves:[mv],now:3})}}
+  P([TAIL[k]],`${c} = ${st.at[k]} is not < ${len[k]}: nothing is left in ${name(k)}.`,{loop:[[`${c} &lt; ${nm} → ${st.at[k]} &lt; ${len[k]}`,false]]})}
+ P([L('sort(result.begin()')],`result = ${list(st.out)} is sorted already, because the walk always takes the smaller front. So this line changes nothing, for any two sorted arrays.`,{over:true});
+ P([L('result.erase(unique(')],'No number is in result twice, because doubles were skipped. So this line changes nothing either. You can delete both lines: the walk alone takes O(n + m), and sorting adds a log factor on top.',{over:true});
+ P([L('return result;')],`return ${list(st.out)}. ${st.out.length?'':'Both rows hold the same numbers. '}Each pointer only moves forward, so the walk takes O(n + m) time, against O(n · m) for the brute force.`,{done:true,res:list(st.out),hit:st.out.map(v=>vals.indexOf(v))});
+ return S}
+function draw(s){const probing=s.v!==undefined,live=s.at.length&&!s.done&&!s.over&&!s.all;
+ const LOOK={one:{tone:'success',note:'only here',faded:true},both:{tone:'danger',note:'in both',faded:true},double:{note:'double',faded:true}};
+ const T=TwoArrays.draw(V,{say:s.say,rows:[0,1].map(k=>({name:name(k),face:k?'👦':'👧',a:row(k),ptr:PTR[k],at:live?s.at[k]:undefined,look:q=>probing?row(k)[q]===s.v?{tone:only(s.v)?'success':'danger'}:{faded:true}:LOOK[s.fate[k][q]]}))});
+ const R=TwoArrays.shelf(V,{name:'result',items:s.out.map((v,q)=>({v,id:`o${q}`}))});
+ const seen=v=>[0,1].some(k=>row(k).some((x,q)=>x===v&&['one','both'].includes(s.fate[k][q])));
+ const line=V.row({...s,k:V.free?s.k:undefined},{label:'value',sub:'where?',values:vals.map((v,q)=>q),name:q=>vals[q],val:q=>where(vals[q]),unit:'',words:['in both','in one row only'],hint:'click a number to look for it',aria:q=>`Look for ${vals[q]}`,good:q=>only(vals[q]),
+  note:q=>!probing&&seen(vals[q])?where(vals[q]):undefined,tone:(q,known)=>V.free&&known||!probing&&seen(vals[q])?only(vals[q])?'success':'danger':'',
+  tags:live?[0,1].map(k=>[PTR[k],vals.indexOf(row(k)[s.at[k]]),V.AMB]).filter(t=>t[1]>=0):[]});
+ // Once a row is used up, the detective only looks at the other one.
+ const stand=(i,j)=>i>=A.length&&j<B.length?[T.cell(1,j)[0],98]:j>=B.length&&i<A.length?[T.cell(0,i)[0],98]:T.meet(Math.min(i,A.length-1),Math.min(j,B.length-1));
+ const stops=probing?[0,1].flatMap(k=>row(k).map((v,q)=>q).filter(q=>row(k)[q]===s.v).map(q=>({at:[T.cell(k,q)[0],98]}))):(s.moves||[]).map(m=>({at:[T.cell(m.k,m.q)[0],98],take:[`${m.k}-${m.q}`],into:R.at(m.slot),slot:`o${m.slot}`}));
+ return {svg:T.svg+R.svg+line,actor:{at:probing?stops[stops.length-1].at:s.at.length?stand(...s.at):stand(0,0),faces:['🕵️','🕵️',s.res==='[]'?'🤷':'🕵️'],stops}}}
+const V=Observe.create({prefix:'sd',code,observations:OBS,draw,
+ cond:s=>s.pills||(s.v!==undefined?V.pill(where(s.v),only(s.v)?'t':'d')+`<i>→ ${only(s.v)?'an answer':'no answer'}</i>`:'<i>smaller front → result, equal fronts → skip both</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry([[1,5,7,9],[1,3,4,7]]),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry([[1,2,6,6],[-2,2,3,4,6]]),pace:1700},{key:'doubles',tab:'Doubles at the end',build:()=>dry([[1,3,3],[3,5]]),pace:1700}],
+ probe:q=>{const v=vals[q],c=[A,B].map(a=>a.filter(x=>x===v).length),k=c[0]?0:1;return {v,...fresh(),at:[],out:only(v)?[v]:[],moves:undefined,all:false,lines:[L('vector<int> setDifference(')],
+  msg:`${only(v)?`${v} is only in ${name(k)}${c[k]>1?`. It is there ${c[k]} times, but doubles count once`:''}. So it is in the answer.`:`${v} is in both rows, so it is not in the answer.`} Looking up every number in the whole other row takes up to 2 × ${A.length} × ${B.length} = ${2*A.length*B.length} comparisons. Can we do it in one walk?`}},
+ vars:s=>V.free?s.v!==undefined?[['number',s.v],['in nums1',A.filter(x=>x===s.v).length],['in nums2',B.filter(x=>x===s.v).length]]:[['answers',s.out.length]]
+  :[['n',s.n],['m',s.m],['result',s.res0?list(s.out):undefined],['i',s.at[0]],['j',s.at[1]],['nums1[i]',A[s.at[0]]],['nums2[j]',B[s.at[1]]]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

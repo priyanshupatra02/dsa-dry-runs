@@ -51,7 +51,7 @@
     }
     if (!vb || !vb.width) return;
     for (const t of svg.querySelectorAll('text')) {
-      if (!t.textContent.trim()) continue;
+      if (!t.textContent.trim() || t.closest('[data-own]')) continue; // that layer is moved with transforms, which getBBox ignores
       let b; try { b = t.getBBox(); } catch { continue; }
       if (!b.width) continue;
       if (b.x < vb.x - 1 || b.y < vb.y - 1 || b.x + b.width > vb.x + vb.width + 1 || b.y + b.height > vb.y + vb.height + 1) {

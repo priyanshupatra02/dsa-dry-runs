@@ -1,0 +1,108 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Left Rotate Array by K Places</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="left-rotate-array-by-k-places" data-prefix="lr">
+<h2 class="sr-only">Left rotate an array by k places, nums = [1, 2, 3, 4, 5, 6], k = 2, result [3, 4, 5, 6, 1, 2]. First an observation view: a train and a turntable, find out why turning three pieces around rotates the train. Then a line-by-line dry run with three reversals, example 2 from the problem where k is bigger than n, and k = n where nothing changes.</h2>
+</div>
+<script>
+const MAIN={nums:[1,2,3,4,5,6],k:2};
+const code=`class Solution {
+public:
+    void reverseArray(vector<int>& nums, int start, int end) {
+
+        while (start < end) {
+            int temp = nums[start];
+            nums[start] = nums[end];
+            nums[end] = temp;
+            start++, end--;
+        }
+    }
+    void rotateArray(vector<int>& nums, int k) {
+        int n = nums.size();
+        k = k % n; // To avoid unnecessary rotations
+        reverseArray(nums, 0, k - 1); // Reverse the first k elements
+        reverseArray(nums, k, n - 1); // Reverse the remaining (n-k) elements
+        reverseArray(nums, 0, n - 1);// Reverse the entire array
+    }
+};`;
+// A train is a list of wagon ids: wagon q is the one that starts at index q and carries nums[q].
+let nums,n,K;
+function use(x){nums=x.nums;K=x.k;n=nums.length}
+const ids=()=>nums.map((v,q)=>q),rotated=k=>ids().map(q=>(q+k)%n),turned=(t,lo,hi)=>t.map((id,q)=>q<lo||q>hi?id:t[lo+hi-q]);
+const list=t=>`[${t.map(id=>nums[id]).join(', ')}]`,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const OBS=[
+ {t:'Only k % n matters',d:'After n steps the train looks like at the start. So whole rounds can be dropped.'},
+ {t:'Two blocks swap places',d:'The first k wagons go behind the rest. Inside each block the order stays the same.'},
+ {t:'Turning everything moves the blocks',d:'Each block lands on the right side, but its wagons come out backwards.'},
+ {t:'Turn each block once more',d:'Backwards twice is forwards again. Three turns, and no second array.'},
+];
+function observe(){use(MAIN);const S=[],O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,lines,msg,...x}),k=K,far=n+K,A=ids(),B=turned(A,0,n-1),C=turned(B,0,n-k-1),D=turned(C,n-k,n-1);
+ O([L('void rotateArray(')],`A train with ${n} wagons 🚃. One step to the left takes the first wagon and puts it at the back. What does the train look like after k = ${k} steps? Click a k at the bottom to try it, or press Next for a guided tour.`,{train:A});
+ O([L('k = k % n;')],`Try k = ${n}. By then every wagon was moved to the back once, and the train looks like at the start. From there it all repeats: k = ${far} ends up the same as k = ${k}. Observation 1: only k % n matters.`,{known:1,now:0,train:A,k:n});
+ O([L('void rotateArray(')],`k = ${k} cuts the train into two blocks, the first ${k} wagons and the rest. The goal: the rest comes first, then the first ${k}. Inside each block the order stays the same. Observation 2: the two blocks swap places.`,{known:2,now:1,train:A,k,cut:k,goal:true});
+ O([L('reverseArray(nums, 0, n - 1);')],`There is no second track, only a turntable that turns a piece of the train around. Turn the whole train: 3 to 6 are in front and 1, 2 at the back, just like in the goal. But both blocks are backwards. Observation 3: turning everything moves the blocks.`,{known:3,now:2,train:B,k,cut:k,goal:true,piece:[0,n-1]});
+ O([L('reverseArray(nums, k, n - 1);')],`Turn the front block once more: 6, 5, 4, 3 becomes 3, 4, 5, 6. Backwards twice is forwards again.`,{now:2,train:C,k,cut:k,goal:true,piece:[0,n-k-1]});
+ O([L('reverseArray(nums, 0, k - 1);')],`Then the back block: 2, 1 becomes 1, 2. That is the goal, after three turns. Observation 4: turn each block once more. The code turns the two blocks first and the whole train last. Each block is still turned twice, so the result is the same. Press Next to watch it.`,{known:4,now:3,train:D,k,cut:k,goal:true,piece:[n-k,n-1]});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,train:ids(),kv:K,past:[['start',ids()]]},p=(...y)=>V.pill(...y);
+ const P=(lines,msg,y)=>S.push({...st,train:[...st.train],past:[...st.past],lines,msg,...y});
+ const FN=L('void reverseArray('),WH=L('while (start < end) {'),SW=[L('int temp = nums[start];'),L('nums[start] = nums[end];'),L('nums[end] = temp;'),L('start++, end--;')];
+ P([L('void rotateArray(')],`nums = ${list(ids())}, k = ${K}. Rotate left by ${K}: each step takes the first number to the back. Do it inside nums, without a second array.`);
+ st.n=n;P([L('int n = nums.size();')],`n = ${n}.`);
+ const k=K%n;st.kv=st.cut=k;
+ P([L('k = k % n;')],`k = ${K} % ${n} = ${k}. ${K<n?'k was smaller than n already, so nothing changes.':k?`After ${n} steps everything is back at the start, so ${s_(K,'step')} end up the same as ${k}.`:`${s_(K,'step')} bring everything back to the start. So there is nothing to do, but the code runs its three turns anyway.`}`,{now:0,pills:p(`${K} % ${n} = ${k}`,'a')});
+ let swaps=0;
+ [[0,k-1,'reverseArray(nums, 0, k - 1);',`the first ${s_(k,'number')}`],[k,n-1,'reverseArray(nums, k, n - 1);',k?'the rest':'the rest, which is everything'],[0,n-1,'reverseArray(nums, 0, n - 1);','the whole array']].forEach(([lo,hi,call,what],t)=>{
+  const now=t<2?3:2;st.start=lo;st.end=hi;st.piece=hi>=lo?[lo,hi]:undefined;
+  P([L(call),FN],`Turn ${t+1}: reverse ${hi<lo?'the first 0 numbers, so nothing at all':`${what}, ${list(st.train.slice(lo,hi+1))}`}. start = ${lo}, end = ${hi}.`,{now});
+  while(true){const a=st.start,b=st.end,go=a<b,loop=[[`start &lt; end → ${a} &lt; ${b}`,go]];
+   if(!go){st.past.push([`turn ${t+1}`,[...st.train]]);P([WH],`${hi<lo?`start = ${a} is not < end = ${b}, so the loop never runs.`:a===b?`start = end = ${a}: the number in the middle stays where it is.`:`start = ${a} is not < end = ${b}: every pair is swapped.`} Turn ${t+1} is done: ${list(st.train)}.`,{loop,now});break}
+   P([WH],`start = ${a} < end = ${b}: swap nums[${a}] and nums[${b}].`,{loop,now});
+   const u=st.train[a],w=st.train[b];
+   if(!swaps++){ // The first swap line by line, the others in one step.
+    st.temp=u;P([SW[0]],`temp = nums[${a}] = ${nums[u]}. Keep it safe, because the next line overwrites nums[${a}].`,{now});
+    st.train[a]=w;P([SW[1]],`nums[${a}] = nums[${b}] = ${nums[w]}. Now ${nums[w]} is there twice, and ${nums[u]} is only in temp.`,{now});
+    st.train[b]=u;P([SW[2]],`nums[${b}] = temp = ${nums[u]}. The two numbers have swapped places.`,{now});
+    st.temp=undefined;st.start++;st.end--;P([SW[3]],`start++ gives ${st.start} and end-- gives ${st.end}.`,{now})}
+   else{st.train[a]=w;st.train[b]=u;st.start++;st.end--;P(SW,`Swap ${nums[u]} and ${nums[w]} with the help of temp. Then start++ gives ${st.start} and end-- gives ${st.end}.`,{now})}}});
+ st.start=st.end=st.piece=undefined;
+ P([L('reverseArray(nums, 0, n - 1);')],`nums = ${list(st.train)}. rotateArray returns nothing, because it changed nums itself. It took ${s_(swaps,'swap')} for ${n} numbers. There are never more than n, so the time is O(n). The extra space is O(1): only temp.`,{done:true,res:list(st.train)});
+ return S}
+const CY=50,CH=42;
+function draw(s){const {text:T,emoji:E,AX,AW,AMB}=V,W=Math.min(76,(AW-90)/n),X=q=>AX+q*W,mid=q=>X(q)+W/2-2,t=s.train,block=id=>s.cut===undefined?'':id<s.cut?'accent':'pro';let g='';
+ const cell=(q,y,h,c,extra)=>`<rect${extra||''} x="${X(q)}" y="${y}" width="${W-4}" height="${h}" rx="7" style="fill:${c?`var(--bg-${c})`:'var(--surface-2)'};stroke:${c?`var(--border-${c})`:'var(--border-strong)'}"/>`;
+ g+=T(10,CY+26,'nums','',12,0,'start');
+ t.forEach((id,q)=>{const c=block(id),on=s.start<=s.end&&(q===s.start||q===s.end);
+  // The zero-width space tells shared/motion.js that this number is a thing that moves, not a value that changes.
+  g+=cell(q,CY,CH,c,s.done?' data-answer':'')+(on?`<rect x="${X(q)}" y="${CY}" width="${W-4}" height="${CH}" rx="7" style="fill:none;stroke:${AMB};stroke-width:2"/>`:'')
+   +E(mid(q),CY+15,'🚃',13)+T(mid(q),CY+35,`${nums[id]}\u200b`,c?`var(--text-${c})`:'var(--text-primary)',16,1)+T(mid(q),CY-10,q,'var(--text-muted)',11)});
+ if(s.piece){const [a,b]=s.piece;g+=`<rect x="${X(a)-5}" y="${CY-5}" width="${(b-a+1)*W+6}" height="${CH+10}" rx="11" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:5 4"/>`}
+ // An arrow under every run of neighbours shows whether its block stands forwards or backwards.
+ if(s.cut!==undefined)for(let a=0,b;a<n;a=b+1){b=a;const d=t[a+1]-t[a];while(Math.abs(d)===1&&b+1<n&&t[b+1]-t[b]===d&&block(t[b+1])===block(t[a]))b++;
+  if(b>a){const c=block(t[a]),y=CY+CH+14,x=[X(a)+8,X(b)+W-12];g+=`<path d="M${d>0?x[0]:x[1]} ${y}H${d>0?x[1]:x[0]}" marker-end="url(#arrow)" style="fill:none;stroke:var(--text-${c});stroke-width:1.5"/>`+(V.free?T((x[0]+x[1])/2,y+15,d>0?'forwards':'backwards',`var(--text-${c})`,11):'')}}
+ if(s.start!==undefined){const px=q=>Math.max(30,mid(q)),y=CY+CH+34;g+=T(px(s.start),y,'start',AMB,12,1)+T(px(s.end),y+(s.start===s.end?14:0),'end',AMB,12,1)}
+ if(s.temp!==undefined)g+=`<rect x="${AX+AW-62}" y="${CY}" width="60" height="${CH}" rx="7" style="fill:var(--bg-warning);stroke:${AMB}"/>`+T(AX+AW-32,CY+27,nums[s.temp],'var(--text-warning)',16,1)+T(AX+AW-32,CY-10,'temp',AMB,12,1);
+ const strip=(y,h,name,tr)=>T(10,y+h/2+4,name,'',11,0,'start')+ids().map(q=>tr?cell(q,y,h,block(tr[q]))+T(mid(q),y+h/2+5,nums[tr[q]],block(tr[q])?`var(--text-${block(tr[q])})`:'',13,1):`<rect x="${X(q)}" y="${y}" width="${W-4}" height="${h}" rx="7" style="fill:none;stroke:var(--border);stroke-dasharray:3 3"/>`).join('');
+ const key=[['accent','the first k'],['pro','the rest']];
+ if(V.free){
+  if(s.goal){const G=rotated(s.cut),same=t.every((id,q)=>id===G[q]);g+=strip(166,30,'goal',G)+T(X(n)+8,186,same?'reached':'not yet',same?'var(--text-success)':'var(--text-muted)',12,1,'start')}
+  g+=V.row(s,{label:'k',sub:`k % ${n}`,values:Array.from({length:n+K+1},(_,k)=>k),name:k=>k,val:k=>k%n,unit:'',words:['',''],legend:[...key,['success','back at the start']],hint:'click a k to rotate by it',aria:k=>`Rotate by ${k}`,good:()=>true,tone:(k,known)=>known&&k%n===0?'success':''})}
+ else g+=['start','turn 1','turn 2','turn 3'].map((name,q)=>strip(152+q*48,32,name,s.past[q]?.[1])).join('')+V.legend(key);
+ const [a,b]=s.piece||(s.start!==undefined?[0,0]:[0,n-1]);
+ return {svg:g,actor:{at:[(mid(a)+mid(b))/2,16],faces:['👷','👷','👷']}}}
+const V=Observe.create({prefix:'lr',code,observations:OBS,draw,result:'nums',
+ cond:s=>s.pills||(V.free&&s.k!==undefined?V.pill(`${s.k} % ${n} = ${s.k%n}`,s.k%n?'a':'t'):'<i>turn the first k, turn the rest, turn everything</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry({nums:[3,4,1,5,3,-5],k:8}),pace:1700},{key:'full',tab:'k = n',build:()=>dry({nums:[1,2,3],k:3}),pace:1700}],
+ probe:k=>{const r=k%n;return {train:rotated(k),cut:r||undefined,goal:false,piece:undefined,lines:[L('k = k % n;')],msg:`k = ${k}: ${k>=n?`${k} % ${n} = ${r}, so whole rounds change nothing and `:''}${r?`the first ${s_(r,'wagon')} (${list(ids().slice(0,r)).slice(1,-1)}) go${r===1?'es':''} behind the rest.`:k?'every wagon is back where it started.':'no step, so nothing moves.'} Moving the wagons one step at a time would take k × n moves. Is there a faster way?`}},
+ vars:s=>V.free?s.k!==undefined?[['k',s.k],['n',n],['k % n',s.k%n]]:[['n',n]]
+  :[['n',s.n],['k',s.kv],['nums',list(s.train)],['start',s.start],['end',s.end],['temp',s.temp===undefined?undefined:nums[s.temp]]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
