@@ -144,7 +144,7 @@ window.DRY_RUNS = [
           {
             id: 'find-square-root-of-a-number',
             name: 'Find square root of a number',
-            input: 'n = 36; n = 28',
+            input: 'n = 36; n = 28; n = 100000',
             approaches: [
               { href: 'find-square-root-of-a-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
