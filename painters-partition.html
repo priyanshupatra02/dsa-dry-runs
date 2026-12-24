@@ -55,7 +55,7 @@ const need=x=>shares(x).length,list=p=>C.slice(p.a,p.a+p.len).join(' + ');
 const verdict=x=>need(x)<=A?'enough painters':`${s_(need(x)-A,'painter')} too many`;
 const OBS=[
  {t:'A limit is easy to test',d:'Give a painter boards until the next one goes over the limit, then call a new painter. Count them.'},
- {t:'Only 7 to 21 are worth trying',d:'Someone must paint the longest board. At the total length, one painter does it all.'},
+ {t:'Only max to sum are worth trying',d:'Someone must paint the longest board. At the total length, one painter does it all.'},
  {t:'The row flips only once',d:'A higher limit never needs more painters: too low, then high enough from there on.'},
  {t:'So one test drops half',d:'High enough: save it, try lower. Too low: try higher.'},
 ];
@@ -63,10 +63,10 @@ function observe(){use(MAIN_CASE);const S=[];
  const O=(x,lines,msg,y)=>S.push(Object.assign({k:x,lines,msg,known:S.length?S[S.length-1].known:0},y||{}));
  O(undefined,[MAIN],`${n} boards with lengths ${C.join(', ')}, and A = ${A} painters who start together. Each paints neighbouring boards, ${B} time units per unit of length. Everything is done when the painter with the longest share is done. So: how short can the longest share be? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
  O(10,[N('if (allocated + nums[i] <= maxLen)'),N('painters++;')],`Allow at most 10 units per painter. Painter 1 takes ${list(shares(10)[0])} = ${shares(10)[0].sum}, because board 2 would make 13. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(10)} painters, ${verdict(10)}. Observation 1: for a fixed limit, one walk along the boards counts the painters.`,{known:1,now:0});
- O(MAXC,[M('long long low =')],`Try limit ${MAXC}, the longest board: ${need(MAXC)} painters. Below ${MAXC} nobody could take board 2, since a board can't be split. So the answer is at least ${MAXC}.`);
- O(SUM,[M('long long high =')],`Try limit ${SUM}, the total length: painter 1 does everything alone. A higher limit changes nothing. Observation 2: the answer is somewhere in ${MAXC} to ${SUM}.`,{known:2,now:1});
- O(undefined,[M('if (countPainters(C, mid) <= A)')],`Now fill in the painters for every limit: ${limits.slice(0,7).map(need).join(', ')}, ... They never go up, for any boards: shares that respect a low limit respect a higher one too. Observation 3: ${MAXC} to ${BEST-1} are all too low, ${BEST} to ${SUM} are all high enough. One flip, and the answer is the first limit after it.`,{known:3,now:2,all:true});
- O(14,[M('while (low <= high)'),M('long long mid ='),M('if (countPainters(C, mid) <= A)')],`We don't need every limit to find the flip. Test the middle, 14: ${need(14)} painters, high enough. Then 15 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the answer. The time is the final limit times B = ${B}. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ O(MAXC,[M('long long low =')],`Try limit ${MAXC}, the longest board: ${need(MAXC)} painters. Below ${MAXC} nobody could take board 2, since a board can't be split. So the best limit is at least ${MAXC}.`);
+ O(SUM,[M('long long high =')],`Try limit ${SUM}, the total length: painter 1 does everything alone. A higher limit changes nothing. Observation 2: the best limit is somewhere in ${MAXC} to ${SUM}.`,{known:2,now:1});
+ O(undefined,[M('if (countPainters(C, mid) <= A)')],`Now fill in the painters for every limit: ${limits.slice(0,7).map(need).join(', ')}, ... They never go up, for any boards: shares that respect a low limit respect a higher one too. Observation 3: ${MAXC} to ${BEST-1} are all too low, ${BEST} to ${SUM} are all high enough. One flip, and the best limit is the first one after it.`,{known:3,now:2,all:true});
+ O(14,[M('while (low <= high)'),M('long long mid ='),M('if (countPainters(C, mid) <= A)')],`We don't need every limit to find the flip. Test the middle, 14: ${need(14)} painters, high enough. Then 15 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the limit. The answer is the best limit times B = ${B}, because that is the time the longest share takes. Press Next to watch the code do it.`,{known:4,now:3,all:true});
  return S}
 function dry(c){use(c);const S=[],st={known:4};
  const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));

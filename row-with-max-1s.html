@@ -63,7 +63,7 @@ function dry(x){use(x);const S=[],st={known:4,path:[],cnt:0,fresh:0};
  st.ans=-1;P([L('int ans = -1;')],'ans = -1: no 1 found yet. If there is none at all, this is returned.');
  let it=0;
  while(true){const a=st.row<n,b=st.col>=0,go=a&&b;
-  P([L('while(row < n && col >= 0)')],go?`row = ${st.row} < ${n} and col = ${st.col} ≥ 0: still inside the matrix, so keep going.`:!a?`row = ${st.row} is not < ${n}: every row is done, so the loop ends.`:`col = ${st.col} is not ≥ 0: a row full of 1s can't be beaten, so the loop ends.`,{loop:{a,b}});
+  P([L('while(row < n && col >= 0)')],go?`row = ${st.row} < ${n} and col = ${st.col} ≥ 0: still inside the matrix, so keep going.`:!a?`row = ${st.row} is not < ${n}: every row is done, so the loop ends.`:`col = ${st.col} is not ≥ 0: a row full of 1s can't be beaten, so the loop ends.`,{loop:[[`row &lt; n → ${st.row} &lt; ${n}`,a],[`col &gt;= 0 → ${st.col} &gt;= 0`,b]]});
   if(!go)break;it++;
   const r=st.row,c=st.col,v=mat[r][c],best=st.ans;st.path=[...st.path,[r,c]];
   P([L('if(mat[row][col] == 1)')],v?`Look ${it}: mat[${r}][${c}] = 1. Row ${r} has at least ${n1(m-c)}, ${best===-1?'the first one found':best===r?'one more than before':`more than row ${best}`}.`
@@ -77,12 +77,14 @@ function dry(x){use(x);const S=[],st={known:4,path:[],cnt:0,fresh:0};
 const GX=112,GY=20,CW=54,CH=30;
 function draw(s){let g='';const {text:T,emoji:E,AX,AW,AMB}=V,X=c=>GX+c*CW,Y=r=>GY+r*CH,at=(r,c)=>[X(c)+39,Y(r)+14],seen=new Map(s.path.map(([r,c],i)=>[`${r}-${c}`,i]));
  const inRow=r=>s.path.filter(p=>p[0]===r),TX=X(m)+16,live=!V.free&&s.row!==undefined&&s.col!==undefined&&!s.done,last=s.path[s.path.length-1];
- const best=V.free?s.k===undefined&&s.path.length?s.path.filter(([r,c])=>mat[r][c]).pop()[0]:s.k:s.ans;
+ const known=v=>s.all||V.free&&V.tried.has(v)||v===s.k,top=Math.max(-1,...rows.filter(known).map(ones)),tour=V.free&&s.k===undefined;
+ // A row the reader clicked is only the best one if it beats the others counted so far.
+ const best=!V.free?s.ans:tour?s.path.length?s.path.filter(([r,c])=>mat[r][c]).pop()[0]:undefined:top>0?rows.find(q=>known(q)&&ones(q)===top):undefined,who=V.free&&!tour?s.k:best;
  for(let c=0;c<m;c++)g+=T(X(c)+CW/2-2,GY-6,c,live&&s.col===c?AMB:'var(--text-muted)',11,live&&s.col===c);
  const notes=[];
  mat.forEach((R,r)=>{const cr=live&&s.row===r,mine=inRow(r),got=nuts(mine)?m-Math.min(...mine.filter(([a,c])=>mat[a][c]).map(p=>p[1])):0,zero=mine.find(([a,c])=>!mat[a][c]);
   g+=T(10,Y(r)+18,`row ${r}`,cr?AMB:r===best?'var(--text-success)':'',12,cr||r===best,'start');
-  R.forEach((v,c)=>{const on=seen.has(`${r}-${c}`),skip=!on&&s.path.length&&(V.free?mine.length||r<last[0]:r<s.row||c>s.col),here=cr&&s.col===c;
+  R.forEach((v,c)=>{const on=seen.has(`${r}-${c}`),skip=!on&&s.path.length&&(V.free?mine.length||tour&&r<last[0]:r<s.row||c>s.col),here=cr&&s.col===c;
    g+=`<g style="opacity:${skip?.35:1}"><rect x="${X(c)}" y="${Y(r)}" width="${CW-4}" height="${CH-3}" rx="6" style="fill:${on?`var(--bg-${v?'success':'danger'})`:'var(--surface-2)'};stroke:${here?AMB:on?`var(--border-${v?'success':'danger'})`:'var(--border-strong)'};stroke-width:${here?2:1}"/>`
     +E(X(c)+14,Y(r)+19,v?'🌰':'🍂',15,`${r}-${c}`,on&&v&&!(s.cmp&&here)?.25:1)+(on?'':T(X(c)+39,Y(r)+18,v,'var(--text-secondary)',12,1))+'</g>'});
   const cap=zero?m-1-zero[1]:0,t=!mine.length?'':got?zero||got===m?n1(got):`at least ${n1(got)}`:cap?`at most ${n1(cap)}, can't win`:'no 1s';
@@ -91,17 +93,15 @@ function draw(s){let g='';const {text:T,emoji:E,AX,AW,AMB}=V,X=c=>GX+c*CW,Y=r=>G
  // Each new column with a 1 gives one acorn, so slot numbers count from the right edge.
  const slot=c=>m-1-c,stops=V.free?s.path.slice(s.path.length-s.fresh).map(([r,c])=>({at:at(r,c),...(mat[r][c]?{take:[`${r}-${c}`],slot:slot(c)}:{})})):s.gain?[{at:at(...s.gain),take:[s.gain.join('-')],slot:slot(s.gain[1])}]:[];
  const rest=V.free?last?at(...last):at(0,m-1):s.row===undefined||s.col===undefined?at(0,m-1):s.done&&s.res!==-1?[X(m)-CW+39,Y(s.res)+14]:s.col<0?[GX-14,Y(s.row)+14]:s.row>=n?[X(s.col)+39,Y(n)+10]:at(s.row,s.col);
- g+=V.slots({label:'best',items:Array(s.cnt).fill('🌰'),limit:m,name:`m = ${m}`,w:44,kind:()=>s.done||V.free&&(s.all||s.k!==undefined)?'success':'warning',
-  sum:s.path.length?s.cnt?`row ${best}: ${n1(s.cnt)}${s.done||V.free&&(s.all||zeroEnd(s,best))?'':' so far'}`:'no 1s yet':'',sumColor:s.cnt?'var(--text-success)':'var(--text-muted)'});
- const known=v=>s.all||V.free&&V.tried.has(v)||v===s.k,top=Math.max(-1,...rows.filter(known).map(ones));
+ g+=V.slots({label:V.free&&!tour?`row ${s.k}`:'best',items:Array(s.cnt).fill('🌰'),limit:m,name:`m = ${m}`,w:44,kind:()=>s.done||V.free&&(s.all||s.k!==undefined)?'success':'warning',
+  sum:s.path.length?s.cnt?`row ${who}: ${n1(s.cnt)}${s.done||V.free&&(s.all||zeroEnd(s,who))?'':' so far'}`:'no 1s yet':'',sumColor:s.cnt?'var(--text-success)':'var(--text-muted)'});
  g+=V.row(s,{label:'row',sub:'1s',values:rows,name:v=>`row ${v}`,val:ones,unit:'',words:['beaten','best so far'],hint:'click a row to count it',aria:v=>`Count row ${v}`,good:()=>true,
-  note:v=>known(v)?undefined:notes[v],
-  tone:v=>V.free&&s.k===undefined&&!s.all?notes[v]?v===best&&s.cnt?'success':'danger':'':V.free?known(v)?v===rows.find(q=>known(q)&&ones(q)===top)&&top>0?'success':'danger':'':v===s.ans?'success':s.row!==undefined&&(v<s.row||s.done&&s.col<0)?'danger':'',
-  tags:live?[['row',Math.min(s.row,n-1),AMB]]:[]});
+  note:v=>tour&&!s.all?notes[v]||'?':known(v)?undefined:notes[v],
+  tone:v=>V.free&&s.k===undefined&&!s.all?notes[v]?v===best&&s.cnt?'success':'danger':'':V.free?known(v)?v===best?'success':'danger':'':v===s.ans?'success':s.row!==undefined&&(v<s.row||s.done&&s.col<0)?'danger':'',
+  tags:live&&s.row<n?[['row',s.row,AMB]]:[]});
  return {svg:g,actor:{at:rest,faces:['🐿️','🐿️',s.res===-1?'🤷':'🐿️'],stops}}}
 const zeroEnd=(s,r)=>s.path.some(([a,c])=>a===r&&!mat[a][c]);
 function cond(s){const p=V.pill;
- if(s.loop){const {a,b}=s.loop;return p(`row &lt; n: ${s.row} &lt; ${n}`,a?'t':'w')+'<i>&amp;&amp;</i>'+(a?p(`col &gt;= 0: ${s.col} &gt;= 0`,b?'t':'w'):p('col &gt;= 0: not checked'))+`<i>→ ${a&&b?'true':'false, exit loop'}</i>`}
  if(s.cmp!==undefined)return p(`mat[${s.row}][${s.col}] == 1 → ${s.cmp} == 1`,s.cmp?'t':'d')+`<i>→ ${s.cmp?'true: go left':'false: go down'}</i>`;
  if(V.free&&s.path.length)return p(s_(s.path.length,'look'),'a')+(s.all?`<i>instead of</i>${p(`${n} * ${m} = ${n*m}`)}`:'');
  return '<i>1 🌰 → go left, 0 🍂 → go down</i>'}

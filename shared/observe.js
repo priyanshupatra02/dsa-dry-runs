@@ -8,13 +8,14 @@
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
 //     probe: (v, found) => step fields for a candidate the reader clicked,
 //     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots and V.row
-//     cond: s => html,           // the test in pills, made with V.pill
+//     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
 //   });
 //   V.start();                   // opens the view named in the URL
 //
-// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit }.
-// The return step lights up the candidate `hit`, or `res` when the two are the same.
+// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop }.
+// `loop` is a while condition with &&, in the form V.both takes.
+// The return step lights up the candidate `hit`, or `res` when the two are the same. A res of -1 or false means not found.
 //
 // Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow }.
 // At each stop the emoji walks to `at`, the shapes with data-b in `take` fly to `into` (default: the
@@ -124,7 +125,7 @@ window.Observe = (() => {
     });
 
     let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
-    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, line, start, AX, AW, AMB };
+    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, both, line, start, AX, AW, AMB };
     const free = () => view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
@@ -217,12 +218,18 @@ window.Observe = (() => {
       });
     }
 
+    // Tests joined with && as [[text, true or false], ...]; what && skips is shown as not checked.
+    function both(parts, yes, no) {
+      const stop = parts.findIndex(q => !q[1]);
+      return parts.map(([t, ok], i) => stop >= 0 && i > stop ? pill('not checked') : pill(t, ok ? 't' : 'w')).join('<i>&amp;&amp;</i>') + `<i>→ ${stop < 0 ? yes : no}</i>`;
+    }
+
     function render() {
       let s = steps[cur];
       found = Math.max(found, s.known || 0);
       // A candidate the reader clicked replaces the guided one until the next step.
       if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found) };
-      const ok = s.res !== undefined && s.res !== -1;
+      const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
       $('msg').textContent = s.msg;
       $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
       lineEls.forEach((d, i) => d.classList.toggle('on', s.lines.includes(i)));
@@ -237,7 +244,7 @@ window.Observe = (() => {
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
       act(actor);
-      $('cond').innerHTML = s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`return ${s.res}`, ok ? 't' : 'w') : o.cond(s);
+      $('cond').innerHTML = s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`return ${s.res}`, ok ? 't' : 'w') : o.cond(s);
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }

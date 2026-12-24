@@ -56,7 +56,7 @@ const parts=x=>Observe.split(a,x),need=x=>parts(x).length,list=p=>a.slice(p.a,p.
 const verdict=x=>need(x)<=k?'enough children':`${need(x)-k} too many`;
 const OBS=[
  {t:'A limit is easy to test',d:'Give a child piles until the next one goes over the limit, then call the next child. Count them.'},
- {t:'Only 5 to 15 are worth trying',d:'Someone gets the biggest pile. At the total, one child gets everything.'},
+ {t:'Only max to sum are worth trying',d:'Someone gets the biggest pile. At the total, one child gets everything.'},
  {t:'The row flips only once',d:'A higher limit never needs more children: too low, then high enough from there on.'},
  {t:'So one test drops half',d:'High enough: try lower. Too low: try higher.'},
 ];
@@ -76,7 +76,7 @@ function dry(c){use(c);const S=[],st={known:4};
  P([M('int n = a.size();')],`n = ${n} piles.`);
  st.low=MAXA;P([M('int low =')],`low = ${MAXA}: the biggest pile, because some part must contain it.`,{now:1});
  st.high=SUM;P([M('int high =')],`high = ${a.join(' + ')} = ${SUM}: everything in one part.`,{now:1});
- P([M('int ans = -1;')],'ans = -1: this variable is never used again. The answer will be low.');
+ P([M('int ans = -1;')],'ans = -1: this variable is never used again. If the search runs, the code returns low instead.');
  if(k>n){P([M('if(k > n) return -1;')],`${k} > ${n} is true: ${n} numbers can't be cut into ${k} non-empty parts. Return -1 without searching.`,{done:true,res:-1});return S}
  P([M('if(k > n) return -1;')],`${k} > ${n} is false: ${n} numbers can be cut into ${k} non-empty parts.`);
  let it=0;

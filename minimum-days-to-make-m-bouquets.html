@@ -94,7 +94,7 @@ const made=day=>scan(day).nob,sums=day=>{const r=scan(day).runs;return r.length?
 const verdict=day=>made(day)>=m?'enough':`${s_(m-made(day),'bouquet')} short`;
 const OBS=[
  {t:'A day is easy to test',d:'Walk the row once. A run of cnt open roses in a row gives cnt / k bouquets.'},
- {t:'Only 7 to 13 are worth trying',d:'Before the first bloom there are no roses. After the last bloom nothing changes.'},
+ {t:'Only first to last bloom matter',d:'Before the first bloom there are no roses. After the last bloom nothing changes.'},
  {t:'The row flips only once',d:'Open roses stay open, so bouquets never go down: too early, then enough from there on.'},
  {t:'So one test drops half',d:'Enough: save it, try earlier. Too early: try later.'},
 ];
