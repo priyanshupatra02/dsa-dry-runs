@@ -77,7 +77,7 @@ if(has&&!inR(j)&&s.found!==j){f='var(--bg-neutral)';st='var(--border)'}
 if(cm.includes(j)){f='var(--bg-accent)';st='var(--border-accent)'}
 if(s.mid===j&&s.line>=8){f='var(--bg-warning)';st='var(--border-warning)'}
 if(s.found===j){f='var(--bg-success)';st='var(--border-success)'}
-h+=`<rect x="${X(j)-27}" y="272" width="54" height="40" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${X(j)}" y="298" text-anchor="middle" style="fill:var(--text-primary);font-size:15px;font-weight:500">${v}</text><text x="${X(j)}" y="326" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
+h+=`<rect${s.found===j?' data-answer':''} x="${X(j)-27}" y="272" width="54" height="40" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${X(j)}" y="298" text-anchor="middle" style="fill:var(--text-primary);font-size:15px;font-weight:500">${v}</text><text x="${X(j)}" y="326" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
 h+=`<text x="10" y="297" style="fill:var(--text-secondary);font-size:13px">arr</text>`;
 if(s.mid!==undefined&&s.line>=8)h+=down(X(s.mid),250,272,'mid','#BA7517');
 if(has){if(s.low===s.high)h+=up(X(s.low),374,330,'low, high','var(--text-primary)');

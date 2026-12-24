@@ -136,7 +136,7 @@ function render(){const s=S[cur];const m=document.getElementById('ba-msg');m.tex
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const c=s.inCall;
  const v=[["n",s.n],["m",s.m],["ans",s.ans],["low",s.low],["high",s.high],["mid",s.mid],["maxPages",c?s.maxPages:undefined],["i",c?s.i:undefined],["studentCount",c?s.sc:undefined],["allocatedPages",c?s.alloc:undefined],["students",s.students]];
- document.getElementById('ba-vars').innerHTML=v.map(([k,x])=>`<div class="ba-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="ba-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
+ document.getElementById('ba-vars').innerHTML=v.map(([k,x])=>`<div class="ba-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div data-answer class="ba-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
  document.getElementById('ba-hist').innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td style="color:${r.more?'var(--text-danger)':'var(--text-success)'}">${r.students} ${r.more?'&gt;':'≤'} ${M}</td></tr>`).join(''):`<tr><td colspan="5" style="color:var(--text-secondary)">Fills in after each check</td></tr>`;
  draw(s);sl.value=cur;document.getElementById('ba-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('ba-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}

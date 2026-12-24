@@ -83,7 +83,7 @@ for(let g=1;g<=10&&!done;g++){
 let p=0,timer=null;const $=id=>document.getElementById('acb-'+id);
 $('sl').max=S.length-1;
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function vb(l,v,key,s){return `<div class="mv${s.chg.includes(key)?' ch':''}"><div class="l">${l}</div><div class="v">${v}</div></div>`}
+function vb(l,v,key,s,ans){return `<div${ans?' data-answer':''} class="mv${s.chg.includes(key)?' ch':''}"><div class="l">${l}</div><div class="v">${v}</div></div>`}
 function render(){
  const s=S[p];$('cnt').textContent=`${p+1} / ${S.length}`;$('sl').value=p;$('msg').textContent=s.msg;
  const fin=p===S.length-1;$('msg').style.background=fin?'var(--bg-success)':'var(--bg-neutral)';$('msg').style.color=fin?'var(--text-success)':'var(--text-primary)';
@@ -92,7 +92,7 @@ function render(){
  CowStalls.render($('cows'),{title:`${sorted?'With sort':'Before sort'}: [${s.arr.join(', ')}]`,nums:s.arr,cows:s.placed,skip:s.skipped,cur:s.cur,
   count:inCall?s.cc:undefined,k,cmp:s.cmp,
   caption:!inCall?'':s.line===4?`First cow 🐄 always goes on nums[0] = ${s.arr[0]}.`:(s.line===14||s.line===15)?`cowsCount = ${s.cc} ${s.cc>=k?'≥':'<'} ${k} → return ${s.cc>=k}.`:''});
- $('v1').innerHTML=vb('n',s.n,'n',s)+vb('low',s.low,'low',s)+vb('high',s.high,'high',s)+vb('i',s.oi,'oi',s)+vb('ans',s.ans,'ans',s);
+ $('v1').innerHTML=vb('n',s.n,'n',s)+vb('low',s.low,'low',s)+vb('high',s.high,'high',s)+vb('i',s.oi,'oi',s)+vb('ans',s.ans,'ans',s,fin);
  $('v2').innerHTML=vb('max_gap',s.mg,'mg',s)+vb('i',s.ii,'ii',s)+vb('cowsCount',s.cc,'cc',s)+vb('last_cow_placed',s.lcp,'lcp',s);
  $('v2t').style.color=s.inF?'var(--text-accent)':'var(--text-secondary)';
  $('hist').innerHTML=s.hist.map(h=>`<tr><td style="font-family:var(--font-mono)">${h.g}</td><td style="font-family:var(--font-mono)">${h.pos.join(', ')}</td><td>${h.cc}</td><td style="color:${h.r==='true'?'var(--text-success)':h.r==='false'?'var(--text-danger)':'var(--text-secondary)'}">${h.r}</td></tr>`).join('');

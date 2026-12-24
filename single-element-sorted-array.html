@@ -138,7 +138,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  nums.forEach((v,i)=>{const isMid=s.mid===i,cmp=s.cmp&&s.cmp.includes(i),hit=s.hit===i,dim=s.elim.includes(i)&&!isMid&&!cmp;
   const k=hit?'success':isMid?'warning':cmp?'accent':null;
   const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
+  h+=`<g style="opacity:${dim?.35:1}"><rect${s.done&&hit&&!s.oob?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
  // The read past the end of the array.
  if(s.oob)h+=`<rect x="${BX(n)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:none;stroke:var(--text-warning);stroke-dasharray:4 4"/>`+T(BM(n),AY+31,'?','var(--text-warning)',18,1)+T(BM(n),AY+64,n,'var(--text-warning)',11)+T(BX(n)+BW+10,AY+29,'past the end','var(--text-warning)',12,1,'start');
  const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);

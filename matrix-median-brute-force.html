@@ -126,7 +126,7 @@ function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6
  s.flat.forEach((f,i)=>{const last=s.push&&i===s.flat.length-1,mid=s.median&&i===s.mid,lo=s.median&&s.even&&i===s.even.lo,k=mid?(s.even?'warning':'success'):last?'accent':null;
   const fl=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
   h+=`<text x="${BM(i)}" y="${FY-8}" text-anchor="middle" style="fill:${mid?`var(--text-${s.even?'warning':'success'})`:'var(--text-muted)'};font-size:11px">${i}</text>`;
-  h+=`<rect x="${BX(i)}" y="${FY}" width="${BW}" height="${BW}" rx="7" style="fill:${fl};stroke:${b}"/><text x="${BM(i)}" y="${FY+BW/2+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${f.v}</text>`;
+  h+=`<rect${s.done&&mid&&!s.even?' data-answer':''} x="${BX(i)}" y="${FY}" width="${BW}" height="${BW}" rx="7" style="fill:${fl};stroke:${b}"/><text x="${BM(i)}" y="${FY+BW/2+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${f.v}</text>`;
   if(lo)h+=`<rect x="${BX(i)-3}" y="${FY-3}" width="${BW+6}" height="${BW+6}" rx="9" style="fill:none;stroke:var(--text-success);stroke-width:2;stroke-dasharray:4 3"/>`;
   h+=`<text x="${BM(i)}" y="${FY+BW+16}" text-anchor="middle" style="fill:var(--text-muted);font-size:10px">[${f.r}][${f.c}]</text>`});
  if(s.median){const yy=FY+BW+36;

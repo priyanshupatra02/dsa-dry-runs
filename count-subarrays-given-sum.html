@@ -139,7 +139,7 @@ let cur=0,timer=null;
 function render(){const s=S[cur];const m=document.getElementById('sps-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const v=[["n",s.n],["k",K],["i",s.i],["nums[i]",s.i!==undefined&&s.i<n?nums[s.i]:undefined],["sum",s.sum],["rem",s.rem],["mpp[rem]",s.got],["subarrays_count",s.cnt],["mpp.size()",s.hasMap?s.mp.length:undefined]];
- document.getElementById('sps-vars').innerHTML=v.map(([k,x])=>`<div class="sps-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="sps-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
+ document.getElementById('sps-vars').innerHTML=v.map(([k,x])=>`<div class="sps-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div data-answer class="sps-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('sps-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('sps-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 function pick(k){stop();which=k;build(k);cur=0;

@@ -95,7 +95,7 @@ function render(){const s=S[cur];
  if(s.ans!==undefined)add(s.ans,'ans','var(--text-success)');
  let h='';for(let j=-1;j<=n;j++){const real=j>=0&&j<n;
   const cls=['pkb-cell',!real&&(s.oob.includes(j)?'oob':'ghost'),real&&s.peaks.includes(j)&&'peak',cmp.includes(j)&&real&&'cmp',j===s.i&&inCond&&'cur'].filter(Boolean).join(' ');
-  h+=`<div class="pkb-slot"><div class="pkb-ptr">${(ptr[j]||[]).join('')}</div><div class="${cls}"><b>${real?arr[j]:s.oob.includes(j)?'?':''}</b><small>${j}</small></div></div>`}
+  h+=`<div class="pkb-slot"><div class="pkb-ptr">${(ptr[j]||[]).join('')}</div><div${s.done&&j===s.ans?' data-answer':''} class="${cls}"><b>${real?arr[j]:s.oob.includes(j)?'?':''}</b><small>${j}</small></div></div>`}
  document.getElementById('pkb-arr').innerHTML=h;
  const cond=document.getElementById('pkb-cond');
  if(inCond){const i=s.i,c=arr[i];

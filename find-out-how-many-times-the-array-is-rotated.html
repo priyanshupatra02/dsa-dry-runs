@@ -131,7 +131,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   const k=hit?'success':isMid?'warning':isMin?'pro':inHalf(i)?'accent':null;
   const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
   // Bar height = value, so a sorted half reads as a rising staircase.
-  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+10}" y="${BASE-H(v)}" width="${BW-20}" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
+  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+10}" y="${BASE-H(v)}" width="${BW-20}" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect${s.done&&hit?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
  // Smallest value so far: its level across the bars, and a tag on the bar that holds it.
  if(s.ans===MAX)h+=T(AX,20,'ans = INT_MAX (nothing recorded yet)','var(--text-pro)',12,1,'start');
  else if(s.ans!==undefined){const y=BASE-H(s.ans);h+=`<path d="M${AX} ${y}H${BX(n)-CW+BW}" style="stroke:var(--text-pro);stroke-width:1.5;stroke-dasharray:4 4;fill:none"/>`+T(AX-18,y+4,`ans = ${s.ans}`,'var(--text-pro)',13,1,'end')}

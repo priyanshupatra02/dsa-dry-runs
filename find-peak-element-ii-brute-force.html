@@ -53,8 +53,8 @@ const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.incl
 const fv=v=>v===-Infinity?'INT_MIN':v;
 const CS=54,GX=64,GY=50,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+24,MY=r=>CY(r)+24,AMB='#BA7517',TX=GX+M*CS+26;
 // One cell. k: null | 'accent' | 'success' | 'danger' fill; ring: outline colour; dim: fade it.
-const cell=(r,c,{k,ring,dim,dash}={})=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
- let h=`<g style="opacity:${dim?0.3:1}"><rect x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${mat[r][c]}</text></g>`;
+const cell=(r,c,{k,ring,dim,dash,ans}={})=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+ let h=`<g style="opacity:${dim?0.3:1}"><rect${ans?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="48" height="48" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${mat[r][c]}</text></g>`;
  if(ring)h+=`<rect x="${CX(c)-3}" y="${CY(r)-3}" width="54" height="54" rx="9" style="fill:none;stroke:${ring};stroke-width:2.5;${dash?'stroke-dasharray:5 4':''}"/>`;return h};
 const axes=(hc,hr)=>{let h='';for(let c=0;c<M;c++)h+=`<text x="${MX(c)}" y="${GY-12}" text-anchor="middle" style="fill:${hc===c?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hc===c?500:400}">${c}</text>`;
  for(let r=0;r<N;r++)h+=`<text x="${GX-12}" y="${MY(r)+5}" text-anchor="end" style="fill:${hr===r?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${hr===r?500:400}">${r}</text>`;return h};
@@ -85,6 +85,7 @@ function draw(s){const inLoop=s.row!==undefined&&s.row<N&&s.col!==undefined&&s.c
   if(s.ans&&s.ans[0]===r&&s.ans[1]===c)o.k='success';
   if(inLoop&&r===s.row&&c===s.col)o.ring='var(--text-accent)';
   if(pk.some(q=>q.r===r&&q.c===c))o.ring='var(--text-accent)';
+  o.ans=s.done&&s.res[0]===r&&s.res[1]===c;
   h+=cell(r,c,o)}
  let y=44;h+=note(y,`cells checked: ${s.seen} / ${N*M}`);y+=24;
  if(s.maxi!==undefined){h+=note(y,!s.ans||s.ans[0]<0?`maxi = ${s.maxi}, nothing picked`:`maxi = ${s.maxi} at [${s.ans.join(', ')}]`,!s.ans||s.ans[0]<0?undefined:'var(--text-success)',1);y+=24}

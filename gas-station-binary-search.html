@@ -106,7 +106,7 @@ function render(){const s=S[cur];const m=document.getElementById('gs-msg');m.tex
 [...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));
 const iv=s.fn?s.i:s.hp;
 const v=[["low",fmt(s.low)],["high",fmt(s.high)],["mid",fmt(s.mid)],["i",fmt(iv)],["numberInBetween",s.fn?fmt(s.nib):'–'],["cnt",s.fn?fmt(s.cf):(s.ret!==undefined?'–':fmt(s.cntMain))]];
-document.getElementById('gs-vars').innerHTML=v.map(([k,x])=>`<div class="gs-var"><span>${k}</span><b>${x}</b></div>`).join('');
+document.getElementById('gs-vars').innerHTML=v.map(([k,x])=>`<div${s.done&&k==='high'?' data-answer':''} class="gs-var"><span>${k}</span><b>${x}</b></div>`).join('');
 zoomTo(target(s),s);
 document.getElementById('gs-count').textContent=(s.it?`Iteration ${s.it} of ${total} · `:'')+`Step ${cur+1} of ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('gs-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}

@@ -119,9 +119,10 @@ function draw(s){let h='';const n1=A.length,n2=B.length;
   if(b!==undefined)h+=`<line x1="${lp(s.mid2)}" y1="180" x2="${rp(s.mid1,n1)}" y2="152" style="stroke:${b?ok:bad};stroke-width:2.5"/>`}
  if(s.chk16!==undefined)h+=`<line x1="${lp(s.mid1)}" y1="152" x2="${rp(s.mid2,n2)}" y2="180" style="stroke:var(--text-accent);stroke-width:2.5"/>`;
  h+=`<line x1="10" y1="292" x2="670" y2="292" style="stroke:var(--border);stroke-width:1"/>`;
- const chips=(items,y)=>{let o='';items.forEach((it,q)=>{const x=120+q*50;o+=`<rect x="${x}" y="${y}" width="42" height="28" rx="6" style="fill:${it.l?'var(--bg-accent)':'var(--surface-2)'};stroke:var(--border-strong);stroke-width:1"/><text x="${x+21}" y="${y+19}" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:500">${it.v}</text><text x="${x+21}" y="${y+42}" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">${it.src}</text>`});return o};
+ const chips=(items,y)=>{let o='';items.forEach((it,q)=>{const x=120+q*50;o+=`<rect${it.ans?' data-answer':''} x="${x}" y="${y}" width="42" height="28" rx="6" style="fill:${it.l?'var(--bg-accent)':'var(--surface-2)'};stroke:var(--border-strong);stroke-width:1"/><text x="${x+21}" y="${y+19}" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:500">${it.v}</text><text x="${x+21}" y="${y+42}" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">${it.src}</text>`});return o};
  h+=`<text x="10" y="320" style="fill:var(--text-secondary);font-size:13px">left half</text><text x="10" y="372" style="fill:var(--text-secondary);font-size:13px">right half</text>`;
  if(s.mid2!==undefined){const L=[...A.slice(0,s.mid1).map(v=>({v,src:'arr1',l:1})),...B.slice(0,s.mid2).map(v=>({v,src:'arr2',l:1}))];const R=[...A.slice(s.mid1).map(v=>({v,src:'arr1'})),...B.slice(s.mid2).map(v=>({v,src:'arr2'}))];
+  if(s.done&&s.n%2)L[s.l1>s.l2?s.mid1-1:L.length-1].ans=1;
   h+=chips(L,302)+chips(R,354);const tx=130+Math.max(L.length,R.length,1)*50;
   if(s.valid)h+=`<text x="${tx}" y="320" style="fill:var(--text-success);font-size:13px;font-weight:500">max(l1, l2) = ${Math.max(s.l1,s.l2)}</text><text x="${tx}" y="372" style="fill:var(--text-success);font-size:13px;font-weight:500">min(r1, r2) = ${Math.min(s.r1,s.r2)}</text>`;
   else h+=`<text x="${tx}" y="320" style="fill:var(--text-secondary);font-size:12px">${L.length} elements (need left = ${s.left})</text>`}
@@ -137,7 +138,7 @@ let cur=0,timer=null,which;
 function render(){const s=S[cur];const m=document.getElementById('md-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
  lineEls.forEach((d,i)=>d.classList.toggle('on',i===s.line));
  const v=[["n1",s.n1],["n2",s.n2],["n",s.n],["left",s.left],["low",s.low],["high",s.high],["mid1",s.mid1],["mid2",s.mid2],["l1",s.l1],["r1",s.r1],["l2",s.l2],["r2",s.r2]];
- document.getElementById('md-vars').innerHTML=v.map(([k,x])=>`<div class="md-var"><span>${k}</span><b>${f(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="md-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res.toFixed(1)}</b></div>`:'');
+ document.getElementById('md-vars').innerHTML=v.map(([k,x])=>`<div class="md-var"><span>${k}</span><b>${f(x)}</b></div>`).join('')+(s.res!==undefined?`<div${s.n%2?'':' data-answer'} class="md-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res.toFixed(1)}</b></div>`:'');
  draw(s);sl.value=cur;document.getElementById('md-count').textContent=`Step ${cur+1} / ${S.length}`}
 function pick(k){stop();which=k;build(CASES[k].A,CASES[k].B);sl.max=S.length-1;cur=0;
  document.querySelectorAll('#md-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));

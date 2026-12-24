@@ -143,7 +143,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   R.forEach((v,c)=>{const le=s.mid!==undefined&&v<=s.mid,ed=edge&&(c===0||c===W-1),ans=s.median&&v===s.res;
    const k=ans?'success':ed?'accent':done?(le?'accent':null):null;
    const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:done&&!le?'var(--text-muted)':'var(--text-primary)';
-   h+=`<rect x="${CX(c)}" y="${CY(r)}" width="44" height="44" rx="7" style="fill:${f};stroke:${b}"/>`+T(CX(c)+22,CY(r)+28,v,t,15,1)});
+   h+=`<rect${s.done&&ans?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="44" height="44" rx="7" style="fill:${f};stroke:${b}"/>`+T(CX(c)+22,CY(r)+28,v,t,15,1)});
   if(done)h+=T(CX(W)+14,CY(r)+28,s.rows[r],'var(--text-accent)',14,1,'start');
   if(cur&&s.ub)h+=`<rect x="${CX(0)-5}" y="${CY(r)-5}" width="${W*CS}" height="54" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`});
  if(s.cnt!==undefined&&s.rows.length)h+=T(GX,CY(N)+18,`cnt = ${s.rows.join(' + ')} = ${s.cnt}`+(s.req!==undefined?`   ·   req = ${s.req}`:''),'var(--text-secondary)',12,0,'start');

@@ -82,7 +82,7 @@ function draw(s){let h='';const has=s.row!==undefined,seen={};s.path.forEach(([r
   R.forEach((v,c)=>{const sn=seen[r+','+c],hit=s.found&&s.found[0]===r&&s.found[1]===c,gone=has&&!sn&&(r<s.row||c>s.col);
    const k=hit?'success':sn?(v<T?'accent':'danger'):null;
    const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-   h+=`<g style="opacity:${gone?0.3:1}"><rect x="${CX(c)}" y="${CY(r)}" width="50" height="50" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:17px;font-weight:500">${v}</text></g>`})});
+   h+=`<g style="opacity:${gone?0.3:1}"><rect${s.done&&hit?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="50" height="50" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:17px;font-weight:500">${v}</text></g>`})});
  // Staircase walked so far, ending at the current cell.
  const pts=s.path.slice(),last=pts[pts.length-1];if(has&&last&&(last[0]!==s.row||last[1]!==s.col))pts.push([s.row,s.col]);
  for(let i=1;i<pts.length;i++){const [r0,c0]=pts[i-1],[r1,c1]=pts[i],dn=r1>r0;

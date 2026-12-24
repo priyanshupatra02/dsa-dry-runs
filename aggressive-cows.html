@@ -67,13 +67,13 @@ const sl=document.getElementById('ac-slider');sl.max=S.length-1;
 const AX=v=>144+(v-1)*52;
 const C={low:'var(--text-accent)',high:'#7F77DD',mid:'#BA7517',i:'var(--text-accent)',last:'var(--text-success)'};
 function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function cell(cx,y,w,h,v,f,st){return `<rect x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${cx}" y="${y+h/2+6}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
+function cell(cx,y,w,h,v,f,st,ans){return `<rect${ans?' data-answer':''} x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${cx}" y="${y+h/2+6}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
 function draw(s){let h='';
 h+=`<text x="10" y="70" style="fill:var(--text-secondary);font-size:13px">gap to test</text>`;
 for(let v=1;v<=10;v++){let f='var(--surface-2)',st='var(--border-strong)';
 if(s.low!==undefined&&s.high!==undefined){if(v<s.low){f='var(--bg-success)';st='var(--border-success)'}else if(v>s.high){f='var(--bg-danger)';st='var(--border-danger)'}}
 if(s.done&&v===s.high){st='var(--text-success)'}
-h+=cell(AX(v),44,46,40,v,f,st)}
+h+=cell(AX(v),44,46,40,v,f,st,s.done&&v===s.high)}
 const g={};[['low',s.low],['mid',s.mid],['high',s.high]].forEach(([k,v])=>{if(v!==undefined&&v>=1&&v<=10)(g[v]=g[v]||[]).push(k)});
 Object.keys(g).forEach(v=>{const ks=g[v];h+=down(AX(+v),16,44,ks.join(', '),ks.length>1?'var(--text-primary)':C[ks[0]])});
 [['low','var(--text-accent)'],['high','#7F77DD']].forEach(([k,c])=>{const v=s[k];if(v!==undefined&&(v<1||v>10))h+=`<text x="${v<1?118:660}" y="70" text-anchor="middle" style="fill:${c};font-size:12px;font-weight:500">${k}=${v}</text>`});

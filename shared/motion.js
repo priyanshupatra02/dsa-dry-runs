@@ -7,11 +7,14 @@
 //   values    variable cards with a new value pulse
 //   code      the highlight glides from the old line to the new one
 //   the rest  changed text and new rows fade
-// Pages need no code for this. Skipped for prefers-reduced-motion and while dragging the slider.
+//   answer    the cell or card marked data-answer gives one small pulse when it appears
+// Pages need no animation code. They only put data-answer on the answer's box, on the step that
+// returns it, and leave it out when nothing was found. Skipped for prefers-reduced-motion and while dragging the slider.
 (() => {
   const MOVE = { duration: 320, easing: 'cubic-bezier(.3, .7, .3, 1)' };
   const FADE = { duration: 240, easing: 'ease-out' };
   const PULSE = { duration: 650, easing: 'ease-out' };
+  const FOUND = { duration: 560, delay: 180, easing: 'ease-in-out' };
   const SHAPES = 'rect, circle, line, text, polygon, path, g';
   const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], text: ['x', 'y'], line: ['x1', 'y1', 'x2', 'y2'] };
   const SVG_STYLE = ['fill', 'stroke', 'opacity', 'fillOpacity', 'strokeWidth'];
@@ -168,6 +171,24 @@
     }
   }
 
+  const answers = root => [...root.querySelectorAll('[data-answer]')];
+
+  // One small pulse on the answer. In a diagram, the shapes sitting on the cell (its text, a ring
+  // around it) grow with it about the same centre. Wide cards grow by fewer percent than cells.
+  function pulse(cell) {
+    const size = (w, h) => 1 + Math.min(0.16, 12 / Math.max(w, h));
+    const beat = (n, frame, s) => n.animate([1, s, 1].map(k => ({ transform: frame(k) })), { ...FOUND, composite: 'add' });
+    const svg = cell.ownerSVGElement;
+    if (!svg) { beat(cell, k => `scale(${k})`, size(cell.offsetWidth, cell.offsetHeight)); return; }
+    const box = cell.getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    for (const n of svg.querySelectorAll('rect, circle, text')) {
+      if (n.closest('defs')) continue;
+      const b = n.getBBox(), dx = Math.abs(b.x + b.width / 2 - cx), dy = Math.abs(b.y + b.height / 2 - cy);
+      if (dx > box.width / 2 || dy > box.height / 2 || b.width > box.width * 1.4 || b.height > box.height * 1.4) continue;
+      beat(n, k => `translate(${cx}px, ${cy}px) scale(${k}) translate(${-cx}px, ${-cy}px)`, size(box.width, box.height));
+    }
+  }
+
   function watch(root) {
     const vars = document.getElementById(`${root.dataset.prefix}-vars`), code = document.getElementById(`${root.dataset.prefix}-code`);
     // Finish anything still running, so snapshots hold final colours and fast stepping never piles up.
@@ -177,7 +198,7 @@
         if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip')) a.cancel();
       }
     };
-    let last = snapshot(root), lastRuns = runs(code), lastTime = 0, scrubbing = false;
+    let last = snapshot(root), lastRuns = runs(code), lastTime = 0, scrubbing = false, answered = answers(root).length > 0;
     document.addEventListener('input', e => {
       if (!e.target.matches('input[type="range"]')) return;
       scrubbing = true;
@@ -197,12 +218,15 @@
         return;
       }
       settle();
+      const found = answers(root), arrived = found.length > 0 && !answered;
+      answered = found.length > 0;
       const now = snapshot(root), before = last, nowRuns = runs(code), oldRuns = lastRuns;
       last = now;
       lastRuns = nowRuns;
       if (scrubbing || reduced.matches) return;
       animateHtml(before.html, now.html, vars, glide(code, oldRuns, nowRuns));
       for (const [path, shapes] of now.svgs) if (before.svgs.has(path)) animateSvg(before.svgs.get(path), shapes);
+      if (arrived) found.forEach(pulse);
     }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
   }
 

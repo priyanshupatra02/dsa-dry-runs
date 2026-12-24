@@ -115,7 +115,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+8:BM(i);h+=T(x,AY+70+k*15,t,c,12,1)});
  if(s.low!==undefined&&s.high!==undefined&&s.low<=s.high)h+=`<path d="M${BX(s.low)} ${AY-8}H${BX(s.high)+64}" style="stroke:var(--text-accent);stroke-width:2;opacity:.6"/>`;
  // ans: floor / ceil cards.
- if(s.ans){const card=(x,lab,v,k,hl)=>`<rect x="${x}" y="${RY}" width="200" height="62" rx="9" style="fill:${v===-1?'var(--surface-2)':`var(--bg-${k})`};stroke:${hl?`var(--text-${k})`:v===-1?'var(--border-strong)':`var(--border-${k})`};stroke-width:${hl?2:1}"/>`+T(x+14,RY+22,lab,v===-1?'var(--text-muted)':`var(--text-${k})`,12,0,'start')+T(x+14,RY+50,v===-1?'-1 (none yet)':v,v===-1?'var(--text-muted)':`var(--text-${k})`,v===-1?14:20,1,'start');
+ if(s.ans){const card=(x,lab,v,k,hl)=>`<rect${s.done&&v!==-1?' data-answer':''} x="${x}" y="${RY}" width="200" height="62" rx="9" style="fill:${v===-1?'var(--surface-2)':`var(--bg-${k})`};stroke:${hl?`var(--text-${k})`:v===-1?'var(--border-strong)':`var(--border-${k})`};stroke-width:${hl?2:1}"/>`+T(x+14,RY+22,lab,v===-1?'var(--text-muted)':`var(--text-${k})`,12,0,'start')+T(x+14,RY+50,v===-1?'-1 (none yet)':v,v===-1?'var(--text-muted)':`var(--text-${k})`,v===-1?14:20,1,'start');
   h+=card(AX,'ans[0]  floor  (largest ≤ x)',fl,'success',s.set===0)+card(AX+230,'ans[1]  ceil  (smallest ≥ x)',ce,'pro',s.set===1)}
  document.getElementById('fc-svg').innerHTML=h;
  const cond=document.getElementById('fc-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined;

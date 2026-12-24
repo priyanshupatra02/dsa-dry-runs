@@ -88,7 +88,7 @@ function render(){const s=S[cur];
 const m=document.getElementById('gp-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
 [...codeEl.children].forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
 const v=[["n",s.n],["s",s.s],["i",s.i],["diff",s.d],["section",s.sec],["maxSection",s.ms],["maxInd",s.mi],["ans",s.ans]];
-document.getElementById('gp-vars').innerHTML=v.map(([k,x])=>`<div class="gp-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
+document.getElementById('gp-vars').innerHTML=v.map(([k,x])=>`<div${s.done&&k==='ans'?' data-answer':''} class="gp-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
 drawArr(s);drawLine(s);sl.value=cur;document.getElementById('gp-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('gp-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 document.getElementById('gp-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};

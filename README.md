@@ -93,7 +93,7 @@ Open any dry-run page with `?debug` in the URL, for example `book-allocation.htm
 ## Adding a dry run
 
 1. Save the page in the repository root with a lowercase, hyphenated name, for example `koko-eating-bananas.html`.
-2. Mark the page's root `<div>` with `data-dry-run="<problem id>"` and `data-prefix="<control id prefix>"`, and add the three include lines shown above.
+2. Mark the page's root `<div>` with `data-dry-run="<problem id>"` and `data-prefix="<control id prefix>"`, and add the three include lines shown above. On the step that returns the answer, put `data-answer` on the box that holds it (an svg `rect` or an HTML card): `shared/motion.js` gives it one small pulse. Leave it out when nothing was found.
 3. Add the page to `shared/problems.js`:
    - **New problem:** add an entry with `id`, `name`, `input` and one approach under the matching topic and group (for example Binary Search > FAQs), or add a new group `{ name, problems }` or topic. A topic can also list `problems` directly, without groups.
    - **New approach to an existing problem:** add one entry to that problem's `approaches`, in order from slowest to fastest.

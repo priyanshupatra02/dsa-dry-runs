@@ -113,7 +113,7 @@ function render(){const s=S[cur];const m=document.getElementById('rm-msg');m.tex
  lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
  const inside=s.row<N&&s.col>=0;
  const v=[["n",s.n],["m",s.m],["ans",s.ans],["row",s.row],["col",s.col],["mat[row][col]",inside?mat[s.row][s.col]:undefined]];
- document.getElementById('rm-vars').innerHTML=v.map(([k,x])=>`<div class="rm-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="rm-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
+ document.getElementById('rm-vars').innerHTML=v.map(([k,x])=>`<div class="rm-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div data-answer class="rm-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
  document.getElementById('rm-hist').innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.r}</td><td>${r.c}</td><td style="color:${r.v?'var(--text-success)':'var(--text-danger)'}">${r.v}</td><td>${r.move}</td><td>${r.ans}</td></tr>`).join(''):`<tr><td colspan="6" style="color:var(--text-secondary)">Fills in after each move</td></tr>`;
  draw(s);sl.value=cur;document.getElementById('rm-count').textContent=`Step ${cur+1} / ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('rm-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
