@@ -1,57 +1,13 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Koko eating bananas</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Koko eating bananas</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.ko{padding:1rem 0;font-size:14px}
-.ko-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.ko-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.ko-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.ko-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.ko-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.ko-var b{font-weight:500;font-size:14px}
-.ko-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.ko-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.ko-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.ko-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.ko-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
-.ko-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.ko-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
-.ko-cond i{font-style:normal;color:var(--text-muted)}
-.ko-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.ko-cases button{font-size:13px}
-.ko-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-.ko-svg [data-k]{cursor:pointer;outline:none}
-.ko-svg [data-k]:hover rect,.ko-svg [data-k]:focus-visible rect{stroke:var(--text-accent)!important;stroke-width:2}
-.ko-obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.ko-obs button{display:block!important;height:auto!important;text-align:left;padding:7px 10px!important;white-space:normal;line-height:1.45;font-size:12px;color:var(--text-secondary)!important}
-.ko-obs button b{display:block;font-size:13px;font-weight:500;color:var(--text-primary)}
-.ko-obs button.now{background:var(--bg-accent)!important;border-color:var(--border-accent)!important}
-.ko-obs button.now b{color:var(--text-accent)}
-.ko-obs button:disabled{opacity:.45}
-</style>
-<div class="ko" data-dry-run="koko-eating-bananas" data-prefix="ko">
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="koko-eating-bananas" data-prefix="ko">
 <h2 class="sr-only">Koko eating bananas, piles 7, 15, 6 and 3 with h = 8 hours, answer 5. First an observation view: try eating speeds, see the hours each one needs, and find why binary search on the speed works. Then a line-by-line dry run of the code.</h2>
-<div class="ko-cases" id="ko-cases" role="group" aria-label="View"><button data-view="observe">1. Observe</button><button data-view="code">2. Dry run</button></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="ko-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="ko-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="ko-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="ko-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="ko-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="ko-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="ko-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:92px;line-height:1.6">Loading</div>
-<svg id="ko-svg" class="ko-svg" viewBox="0 0 680 372" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="ko-cond" id="ko-cond"></div>
-<div class="ko-obs" id="ko-obs" role="group" aria-label="Observations"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="ko-code" id="ko-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="ko-vars"></div>
-</div>
 </div>
 <script>
 const nums=[7,15,6,3],h=8,n=nums.length,MAXI=Math.max(...nums);
@@ -82,22 +38,17 @@ public:
         }
         return ans;
     }    
-};`.split('\n');
-// Steps point at code lines by their text, so blank lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const MAIN=LN('int minimumRateToEatBananas('),M=t=>LN(t,MAIN);
+};`;
 const bites=k=>nums.map(p=>Math.ceil(p/k)),hours=k=>bites(k).reduce((a,b)=>a+b),plus=k=>bites(k).join(' + ');
 const speeds=Array.from({length:MAXI},(_,i)=>i+1),BEST=speeds.find(k=>hours(k)<=h);
 const verdict=k=>hours(k)<=h?'fast enough':`too slow by ${hours(k)-h} hour${hours(k)-h===1?'':'s'}`;
-// The four observations. `use` is the step in the observe view that finds each one.
 const OBS=[
- {t:'1. A speed is easy to test',d:'A pile of p takes ceil(p / k) hours. Add up the piles and compare with h.'},
- {t:`2. Only 1 to ${MAXI} are worth trying`,d:'At the biggest pile, every pile takes one hour. Faster changes nothing.'},
- {t:'3. The row flips only once',d:'A bigger k never raises ceil(p / k), so hours never go up: too slow, then fast enough from there on.'},
- {t:'4. So one test drops half',d:'Fast enough: save it, try slower. Too slow: try faster.'},
+ {t:'A speed is easy to test',d:'A pile of p takes ceil(p / k) hours. Add up the piles and compare with h.'},
+ {t:`Only 1 to ${MAXI} are worth trying`,d:'At the biggest pile, every pile takes one hour. Faster changes nothing.'},
+ {t:'The row flips only once',d:'A bigger k never raises ceil(p / k), so hours never go up: too slow, then fast enough from there on.'},
+ {t:'So one test drops half',d:'Fast enough: save it, try slower. Too slow: try faster.'},
 ];
-let S,view,cur=0,timer=null,probe,found=0,tried=new Set();
-function observe(){S=[];
+function observe(){const S=[];
  const O=(k,lines,msg,x)=>S.push(Object.assign({k,lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
  O(undefined,[MAIN],`Piles of ${nums.slice(0,-1).join(', ')} and ${nums[n-1]} bananas, h = ${h} hours. Each hour the monkey picks one pile and eats up to k bananas from it. If fewer are left, the rest of that hour is wasted. What is the smallest k that finishes in time? Click any speed in the bottom row to try it, or press Next for a guided tour.`);
  O(1,[LN('long long sumByD(')],`Start with the slowest speed, k = 1. Every banana costs a whole hour: ${plus(1)} = ${hours(1)} hours. We only have ${h}.`);
@@ -107,8 +58,8 @@ function observe(){S=[];
  O(MAXI,[M('int low = 1;'),M('int maxi ='),M('int high = maxi;')],`Try k = ${MAXI}, the biggest pile. Every pile is gone in one hour: ${n} piles, ${n} hours. The monkey eats from only one pile an hour, so k = ${MAXI+1} or k = 1000 also needs ${n}. Observation 2: the answer is somewhere in 1 to ${MAXI}.`,{known:2,now:1});
  O(undefined,[M('if(sumByD(nums, mid) <= h)')],`Now fill in the hours for every speed. Read them left to right: ${speeds.slice(0,6).map(hours).join(', ')}, ... They never go up, for any piles: a bigger k can only keep or lower ceil(pile / k), so the sum cannot grow. Observation 3: speeds 1 to ${BEST-1} are all too slow, ${BEST} to ${MAXI} are all fast enough. One flip, and the answer is the first speed after it.`,{known:3,now:2,all:true});
  O(8,[M('while(low <= high)'),M('int mid ='),M('if(sumByD(nums, mid) <= h)')],`We don't need every speed to find the flip. Test the middle, k = 8: ${hours(8)} hours, fast enough. Then 9 to ${MAXI} are fast enough too, so drop them and look for something slower. Observation 4: each test drops half. That is binary search on the answer. Press Next to watch the code do it.`,{known:4,now:3,all:true});
-}
-function dry(){S=[];let st={known:4};
+ return S}
+function dry(){const S=[];let st={known:4};
  const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
  const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
  P([MAIN],`nums = [${nums.join(', ')}], h = ${h}. We look for the smallest speed whose hours are at most ${h}.`);
@@ -133,79 +84,33 @@ function dry(){S=[];let st={known:4};
  }
  st.res=st.ans;st.k=st.ans;st.upto=n;st.sum=hours(st.ans);
  P([M('return ans;')],`return ${st.ans}: ${plus(st.ans)} = ${st.sum} hours fits in ${h}, while speed ${st.ans-1} needs ${hours(st.ans-1)}. ${it} speeds tested instead of ${MAXI}. Each test looks at all n piles, so the time is O(n log(max pile)), with O(1) extra space.`,{done:true});
-}
-const codeEl=document.getElementById('ko-code'),lineEls=[],sl=document.getElementById('ko-slider'),svg=document.getElementById('ko-svg');
-code.forEach(t=>{const d=document.createElement('div');d.textContent=t;lineEls.push(d);codeEl.appendChild(d)});
-const AMB='#BA7517',AX=54,AW=612,PX=76,PY=22,PH=30,CELL=15,HY=172,HH=24,KY=262,KH=42,CW=AW/MAXI;
-function draw(s){let g='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- const k=s.k,upto=s.upto===undefined?(view==='observe'&&k?n:0):s.upto,b=k?bites(k):[],sum=b.slice(0,upto).reduce((a,c)=>a+c,0),fits=sum<=h;
- // Piles: one small box per banana. Each outline around boxes is one hour of eating.
- g+=T(AX-44,12,'piles','var(--text-secondary)',12,0,'start')+(k?T(AX+AW,12,`k = ${k} per hour · one outline = one hour`,AMB,12,1,'end'):'');
+ return S}
+const PX=76,PY=22,PH=30,CELL=17;
+function draw(s){let g='';const {text:T,AX,AW,AMB}=V,k=s.k,upto=s.upto===undefined?(V.free&&k?n:0):s.upto,b=k?bites(k):[],sum=b.slice(0,upto).reduce((a,c)=>a+c,0),fits=sum<=h,counting=!V.free&&upto<n;
+ // Each outline is one hour of eating, and one stop for the monkey. Eaten bananas stay as faint ones.
+ const stops=[],ends=[];let hour=0;
+ g+=T(10,12,'piles','',12,0,'start')+(k?T(AX+AW,12,`k = ${k} 🍌 per hour · one outline = one hour`,AMB,12,1,'end'):'');
  nums.forEach((p,i)=>{const y=PY+i*PH,split=k&&i<upto,on=s.i===i;
   g+=T(PX-14,y+16,p,on?AMB:'var(--text-primary)',14,1,'end');let x=PX;
-  for(let q=0;q<p;q++){const start=split&&q%k===0;if(start){const m=Math.min(k,p-q);if(q)x+=8;g+=`<rect x="${x-3}" y="${y}" width="${m*CELL+4}" height="22" rx="5" style="fill:none;stroke:${AMB};stroke-width:1.5"/>`}
-   g+=`<rect x="${x}" y="${y+4}" width="${CELL-2}" height="14" rx="4" style="fill:${split?'var(--bg-warning)':'var(--surface-2)'};stroke:${split?'var(--border-warning)':'var(--border-strong)'}"/>`;x+=CELL}
-  if(split)g+=T(AX+AW,y+16,`ceil(${p} / ${k}) = ${b[i]} h`,on?AMB:'var(--text-secondary)',13,on,'end')});
- // Hours: one slot per hour used, against the h we have.
- const W=Math.min(34,AW/Math.max(sum,h)),HX=i=>AX+i*W,owner=[];b.slice(0,upto).forEach((c,i)=>{for(let j=0;j<c;j++)owner.push(i)});
- const counting=view==='code'&&upto<n;
- g+=T(AX-44,HY-10,'hours','var(--text-secondary)',12,0,'start');
- for(let i=0;i<Math.max(sum,h);i++){const used=i<sum,over=i>=h,c=!used?null:over?'danger':fits&&!counting?'success':'warning';
-  g+=`<rect x="${HX(i)+1}" y="${HY}" width="${W-2}" height="${HH}" rx="4" style="fill:${c?`var(--bg-${c})`:'none'};stroke:${c?`var(--border-${c})`:'var(--border-strong)'};${c?'':'stroke-dasharray:3 3'}"/>`+(used&&W>16?T(HX(i)+W/2,HY+16,nums[owner[i]],`var(--text-${c})`,11):'')}
- g+=`<line x1="${HX(h)}" y1="${HY-8}" x2="${HX(h)}" y2="${HY+HH+8}" style="stroke:var(--text-pro);stroke-width:2"/>`+T(HX(h),HY-13,`h = ${h}`,'var(--text-pro)',12,1);
- if(k&&upto)g+=T(AX,HY+HH+20,counting?`${sum} hours so far`:`${sum} hours: ${fits?'in time':verdict(k)}`,counting?AMB:fits?'var(--text-success)':'var(--text-danger)',13,1,'start');
- // Speeds: red is too slow, green is fast enough, plain is not known yet.
- const seen=view==='observe'?new Set([...tried,...S.slice(0,cur+1).map(q=>q.k)]):new Set(S.slice(0,cur+1).filter(q=>q.cmp).map(q=>q.k));
- g+=T(AX-44,KY+18,'speed','var(--text-secondary)',12,0,'start')+T(AX-44,KY+35,'hours','var(--text-muted)',10,0,'start');
- speeds.forEach(v=>{const x=AX+(v-1)*CW,known=s.all||seen.has(v),slow=view==='observe'?known&&hours(v)>h:s.low!==undefined&&v<s.low,ok=view==='observe'?known&&hours(v)<=h:s.high!==undefined&&v>s.high;
-  const now=v===k&&!s.done,c=slow?'danger':ok?'success':null,hit=s.res===v;
-  g+=`<g${view==='observe'?` data-k="${v}" role="button" tabindex="0" aria-label="Try speed ${v}"`:''} style="opacity:${s.done&&!hit?.4:1}"><rect${s.done&&hit?' data-answer':''} x="${x+1.5}" y="${KY}" width="${CW-3}" height="${KH}" rx="6" style="fill:${now&&!c?'var(--bg-warning)':c?`var(--bg-${c})`:'var(--surface-2)'};stroke:${now?AMB:hit?'var(--text-success)':c?`var(--border-${c})`:'var(--border-strong)'};stroke-width:${now||hit?2:1}"/>`
-   +T(x+CW/2,KY+19,v,c?`var(--text-${c})`:'var(--text-primary)',15,1)+T(x+CW/2,KY+35,known?`${hours(v)} h`:'?',known?(c?`var(--text-${c})`:'var(--text-secondary)'):'var(--text-muted)',10)+'</g>'});
- const KX=v=>AX+(v-1)*CW+CW/2,yT=KY+KH+17;
- if(s.ans>0)g+=T(KX(s.ans),KY-15,`ans ${s.ans}`,'var(--text-pro)',12,1)+`<path d="M${KX(s.ans)-4} ${KY-10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
- if(view==='code'){const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(k&&!s.done)tags.push(['mid',k,AMB]);
-  const used={};tags.forEach(([t,v,c])=>{const r=used[v]=(used[v]||0)+1;g+=T(KX(v),yT+(r-1)*14,t,c,12,1)})}
- else if(s.all){const e=AX+(BEST-1)*CW;g+=`<path d="M${AX+2} ${yT-8}v6H${e-3}v-6M${e+3} ${yT-8}v6H${AX+AW-2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>`+T((AX+e)/2,yT+14,'too slow','var(--text-danger)',12,1)+T((e+AX+AW)/2,yT+14,'fast enough','var(--text-success)',12,1)}
- else g+=T(AX+AW/2,yT+2,'click a speed to try it','var(--text-muted)',12);
- g+=[['danger','too slow'],['success','fast enough'],['','not known yet']].map(([c,t],i)=>`<rect x="${AX+i*112}" y="358" width="10" height="10" rx="2" style="fill:var(--${c?'bg-'+c:'surface-2'});stroke:var(--border-${c||'strong'})"/>`+T(AX+15+i*112,367,t,'var(--text-secondary)',11,0,'start')).join('');
- const focus=document.activeElement&&document.activeElement.getAttribute('data-k');
- svg.innerHTML=g;if(focus&&svg.contains(document.activeElement)===false){const f=svg.querySelector(`[data-k="${focus}"]`);if(f)f.focus({preventScroll:true})}
- const cond=document.getElementById('ko-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
- if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
- else if(s.done)cond.innerHTML=pill(`return ${s.res}`,'t');
- else if(k&&upto)cond.innerHTML=pill(b.slice(0,upto).join(' + ')+(b.slice(0,upto).length>1?` = ${sum}`:''),counting?'':'a')+(counting?'':'<i>&lt;=</i>'+pill(`h = ${h}`,'p')+`<i>→</i>`+pill(fits?'true: fast enough':'false: too slow',fits?'t':'d'));
- else cond.innerHTML='<i>hours for speed k = ceil(pile / k), added over all piles</i>'}
-const fmt=v=>v===undefined?'–':String(v);
-const obsEl=document.getElementById('ko-obs');
-function render(){let s=S[cur];found=Math.max(found,s.known);
- // A speed the reader clicked replaces the guided one until the next step.
- if(probe!==undefined)s=Object.assign({},s,{k:probe,now:undefined,lines:[LN('sum += ceil('),M('if(sumByD(nums, mid) <= h)')],msg:`k = ${probe}: ${plus(probe)} = ${hours(probe)} hours. ${hours(probe)>h?`That is ${verdict(probe)}. Try a faster one.`:probe===BEST&&found>2?`That fits in ${h}. Speed ${BEST-1} is too slow, and slower speeds never need fewer hours, so ${BEST} is the answer.`:`That fits in ${h}. Is there a slower speed that fits too?`}`});
- const m=document.getElementById('ko-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- // Found cards stay open, and the focused one keeps focus when the row is redrawn.
- const oF=obsEl.contains(document.activeElement)?document.activeElement.dataset.o:undefined;
- obsEl.innerHTML=OBS.map((o,i)=>i<found?`<button data-o="${i}" class="${s.now===i?'now':''}"><b>${o.t}</b>${o.d}</button>`:`<button disabled><b>${i+1}. ?</b>Not found yet</button>`).join('');if(oF!==undefined)obsEl.children[oF].focus({preventScroll:true});
- const v=view==='observe'?[["k",s.k],["hours needed",s.k?hours(s.k):undefined],["h",h]]:[["low",s.low],["mid",s.done?undefined:s.k],["high",s.high],["sum",s.done?undefined:s.sum],["h",h],["ans",s.ans]];
- document.getElementById('ko-vars').innerHTML=v.map(([a,x])=>`<div class="ko-var"><span>${a}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="ko-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('ko-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('ko-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function show(v,at){stop();view=v;probe=undefined;v==='observe'?observe():dry();sl.max=S.length-1;cur=at<0?S.length-1:at||0;
- document.querySelectorAll('#ko-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
- history.replaceState(null,'',v==='observe'?location.pathname+location.search:'#code');render()}
-const go=i=>{probe=undefined;cur=i;render()};
-const tryIt=e=>{const c=e.target.closest('[data-k]');if(!c)return false;stop();probe=+c.dataset.k;tried.add(probe);render();return true};
-svg.onclick=tryIt;svg.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&tryIt(e))e.preventDefault()};
-document.getElementById('ko-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.view!==view)show(b.dataset.view)};
-obsEl.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;if(view!=='observe')show('observe');stop();go(S.findIndex(s=>s.now===+b.dataset.o))};
-// The two views read as one story: Next at the end of Observe opens the dry run, Prev at its start goes back.
-document.getElementById('ko-next').onclick=()=>{stop();if(cur<S.length-1)go(cur+1);else if(view==='observe')show('code')};
-document.getElementById('ko-prev').onclick=()=>{stop();if(cur>0)go(cur-1);else if(view==='code')show('observe',-1)};
-document.getElementById('ko-reset').onclick=()=>{stop();tried.clear();found=0;go(0)};
-sl.oninput=()=>{stop();go(+sl.value)};
-document.getElementById('ko-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)go(0);this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1)go(cur+1);else stop()},view==='observe'?4500:1400)};
-show(location.hash==='#code'?'code':'observe');
+  for(let q=0;q<p;q++){if(split&&q%k===0){const m=Math.min(k,p-q);if(q)x+=8;
+    if(V.free||on)stops.push({at:[x-2,y+11],take:Array.from({length:m},(_,j)=>`${i}-${q+j}`),slot:hour});hour++;
+    g+=`<rect x="${x-3}" y="${y}" width="${m*CELL+4}" height="22" rx="5" style="fill:none;stroke:${AMB};stroke-width:1.5"/>`}
+   g+=V.emoji(x+CELL/2-1,y+16,'🍌',13,`${i}-${q}`,split?.22:1);x+=CELL}
+  ends[i]=[x+18,y+11];
+  if(split)g+=T(AX+AW,y+16,`ceil(${p} / ${k}) = ${b[i]} h`,on?AMB:'',13,on,'end')});
+ g+=V.slots({label:'hours',items:b.slice(0,upto).flatMap((c,i)=>Array(c).fill(nums[i])),limit:h,name:`h = ${h}`,kind:i=>i>=h?'danger':fits&&!counting?'success':'warning',
+  sum:k&&upto?counting?`${sum} hours so far`:`${sum} hours: ${fits?'in time':verdict(k)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
+ g+=V.row(s,{label:'speed',sub:'hours',values:speeds,val:hours,unit:' h',good:v=>hours(v)<=h,words:['too slow','fast enough'],hint:'click a speed to try it',aria:v=>`Try speed ${v}`});
+ return {svg:g,actor:{at:upto?ends[upto-1]:[26,PY+11],faces:['🐵','🙊',k&&upto&&!counting&&!fits?'🙈':'🐵'],stops}}}
+function cond(s){const k=s.k,upto=s.upto===undefined?(V.free&&k?n:0):s.upto;if(!k||!upto)return '<i>hours for speed k = ceil(pile / k), added over all piles</i>';
+ const b=bites(k).slice(0,upto),sum=b.reduce((a,c)=>a+c,0),counting=!V.free&&upto<n,fits=sum<=h;
+ return V.pill(b.join(' + ')+(b.length>1?` = ${sum}`:''),counting?'':'a')+(counting?'':'<i>&lt;=</i>'+V.pill(`h = ${h}`,'p')+'<i>→</i>'+V.pill(fits?'true: fast enough':'false: too slow',fits?'t':'d'))}
+const V=Observe.create({prefix:'ko',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:4500},{key:'code',tab:'2. Dry run',build:dry,pace:1700}],
+ probe:(k,found)=>({lines:[LN('sum += ceil('),M('if(sumByD(nums, mid) <= h)')],msg:`k = ${k}: ${plus(k)} = ${hours(k)} hours. ${hours(k)>h?`That is ${verdict(k)}. Try a faster one.`:k===BEST&&found>2?`That fits in ${h}. Speed ${BEST-1} is too slow, and slower speeds never need fewer hours, so ${BEST} is the answer.`:`That fits in ${h}. Is there a slower speed that fits too?`}`}),
+ vars:s=>V.free?[['k',s.k],['hours needed',s.k?hours(s.k):undefined],['h',h]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['sum',s.done?undefined:s.sum],['h',h],['ans',s.ans]]});
+const LN=V.line,MAIN=LN('int minimumRateToEatBananas('),M=t=>LN(t,MAIN);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

@@ -10,7 +10,8 @@
 //   the rest  changed text and new rows fade
 //   answer    the cell or card marked data-answer gives one small pulse when it appears
 // Pages need no animation code. They only put data-answer on the answer's box, on the step that
-// returns it, and leave it out when nothing was found. Skipped for prefers-reduced-motion and while dragging the slider.
+// returns it, and leave it out when nothing was found. A layer marked data-own is animated by the
+// page itself (the monkey in Koko eating bananas), so everything here ignores it. Skipped for prefers-reduced-motion and while dragging the slider.
 (() => {
   // A damped spring (stiffness 400, damping 28) sampled into a CSS easing: about 5% overshoot, then rest.
   const spring = (() => {
@@ -44,7 +45,7 @@
   }
 
   function readSvg(svg) {
-    return [...svg.querySelectorAll(SHAPES)].filter(n => !n.closest('defs')).map(n => {
+    return [...svg.querySelectorAll(SHAPES)].filter(n => !n.closest('defs, [data-own]')).map(n => {
       const tag = n.localName, cs = getComputedStyle(n);
       return { n, tag, geo: geometry(n, tag), text: tag === 'text' ? n.textContent.trim() : '', style: pick(cs, SVG_STYLE), dash: cs.strokeDasharray };
     });
@@ -54,7 +55,7 @@
   function snapshot(root) {
     const html = new Map(), svgs = new Map(), paths = new Map();
     const walk = (n, path) => {
-      if (n.matches('button, input, script, style, .dr-nav, .dr-controls, .dr-grip')) return;
+      if (n.matches('button, input, script, style, .dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]')) return;
       if (n.localName === 'svg') { svgs.set(path, readSvg(n)); paths.set(path, n); return; }
       html.set(path, { n, tag: n.localName, text: ownText(n), style: pick(getComputedStyle(n), HTML_STYLE) });
       [...n.children].forEach((c, i) => walk(c, `${path}/${i}`));
@@ -207,7 +208,7 @@
     if (!svg) { beat(cell, k => `scale(${k})`, size(cell.offsetWidth, cell.offsetHeight)); return; }
     const box = cell.getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     for (const n of svg.querySelectorAll('rect, circle, text')) {
-      if (n.closest('defs')) continue;
+      if (n.closest('defs, [data-own]')) continue;
       const b = n.getBBox(), dx = Math.abs(b.x + b.width / 2 - cx), dy = Math.abs(b.y + b.height / 2 - cy);
       if (dx > box.width / 2 || dy > box.height / 2 || b.width > box.width * 1.4 || b.height > box.height * 1.4) continue;
       beat(n, k => `translate(${cx}px, ${cy}px) scale(${k}) translate(${-cx}px, ${-cy}px)`, size(box.width, box.height));
@@ -223,7 +224,7 @@
     const settle = () => {
       root.querySelectorAll('.dr-glide').forEach(bar => bar.remove());
       for (const a of root.getAnimations({ subtree: true })) {
-        if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip')) a.cancel();
+        if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]')) a.cancel();
       }
     };
     let last = snapshot(root), lastRuns = runs(code), lastTime = 0, scrubbing = false, answered = answers(root).length > 0;
@@ -233,7 +234,7 @@
       setTimeout(() => { scrubbing = false; });
     }, true);
     new MutationObserver(records => {
-      const chrome = '.dr-nav, .dr-controls, .dr-grip';
+      const chrome = '.dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]';
       if (records.every(r => r.target === root || r.target.classList?.contains('dr-side') || (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest(chrome))) return;
       // A page that redraws only its svg frame after frame is running its own animation (gas station
       // binary search zooms its axis). Keep the snapshot current and leave the drawing alone.

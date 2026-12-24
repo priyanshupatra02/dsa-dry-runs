@@ -1,0 +1,27 @@
+/* Observe + dry run pages (shared/observe.js). */
+.ob{padding:1rem 0;font-size:14px}
+.ob-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.ob-code div.cm{color:var(--text-muted);font-style:italic}
+.ob-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.ob-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.ob-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.ob-var b{font-weight:500;font-size:14px}
+.ob-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.ob-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.ob-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.ob-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.ob-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
+.ob-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.ob-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.ob-cond i{font-style:normal;color:var(--text-muted)}
+.ob-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ob-cases button{font-size:13px}
+.ob-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+.ob-svg [data-k]{cursor:pointer;outline:none}
+.ob-svg [data-k]:hover rect,.ob-svg [data-k]:focus-visible rect{stroke:var(--text-accent)!important;stroke-width:2}
+.ob-obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.ob-obs button{display:block!important;height:auto!important;text-align:left;padding:7px 10px!important;white-space:normal;line-height:1.45;font-size:12px;color:var(--text-secondary)!important}
+.ob-obs button b{display:block;font-size:13px;font-weight:500;color:var(--text-primary)}
+.ob-obs button.now{background:var(--bg-accent)!important;border-color:var(--border-accent)!important}
+.ob-obs button.now b{color:var(--text-accent)}
+.ob-obs button:disabled{opacity:.45}

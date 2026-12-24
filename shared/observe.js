@@ -1,0 +1,289 @@
+// Pages for "binary search on the answer": an Observe view, where the reader tries candidate answers
+// and collects four observations, then a line-by-line dry run. Load in <head> with observe.css.
+//
+//   const V = Observe.create({
+//     prefix: 'ko',              // ids are ko-svg, ko-msg, ...; the root is <div class="ob" data-prefix="ko">
+//     code: '...',               // C++ exactly as given; comment lines are never highlighted
+//     observations: [{ t, d }],  // four cards; a step with known: n has unlocked the first n, now: i marks card i
+//     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
+//     probe: (v, found) => step fields for a candidate the reader clicked,
+//     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots and V.row
+//     cond: s => html,           // the test in pills, made with V.pill
+//     vars: s => [[label, value], ...],
+//   });
+//   V.start();                   // opens the view named in the URL
+//
+// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit }.
+// The return step lights up the candidate `hit`, or `res` when the two are the same.
+//
+// Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow }.
+// At each stop the emoji walks to `at`, the shapes with data-b in `take` fly to `into` (default: the
+// actor), the ones in `show` pop up where they are, and the shape with data-h = `slot` appears. The svg always holds the finished step, so an
+// animation that is cut short, skipped or switched off never leaves anything wrong on screen.
+window.Observe = (() => {
+  const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const text = (x, y, t, color, size, bold, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${color || 'var(--text-secondary)'};font-size:${size || 12}px;font-weight:${bold ? 500 : 400}">${t}</text>`;
+  const emoji = (x, y, t, size, id, opacity) => `<text${id === undefined ? '' : ` data-b="${id}"`} x="${x}" y="${y}" text-anchor="middle" style="transform-box:fill-box;transform-origin:50% 80%;font-size:${size}px;opacity:${opacity === undefined ? 1 : opacity}">${t}</text>`;
+  const pill = (t, c) => `<span class="${c || ''}">${t}</span>`;
+  const tone = c => `fill:var(--bg-${c});stroke:var(--border-${c})`;
+
+  // One slot per unit used, against the limit: { label, items: [text], limit, name, kind: i => colour, sum, sumColor, w }.
+  function slots(o) {
+    const used = o.items.length, count = Math.max(used, o.limit), w = Math.min(o.w || 34, AW / count), X = i => AX + i * w, y = SLOT_Y;
+    let g = text(10, y - 10, o.label, '', 12, 0, 'start');
+    for (let i = 0; i < count; i++) {
+      const box = style => `<rect x="${X(i) + 1}" y="${y}" width="${w - 2}" height="24" rx="4" style="${style}"/>`;
+      if (i < o.limit) g += box('fill:none;stroke:var(--border-strong);stroke-dasharray:3 3');
+      if (i < used) g += `<g data-h="${i}">${box(tone(o.kind(i)))}${w > 16 ? text(X(i) + w / 2, y + 16, o.items[i], `var(--text-${o.kind(i)})`, 11) : ''}</g>`;
+    }
+    g += `<line x1="${X(o.limit)}" y1="${y - 8}" x2="${X(o.limit)}" y2="${y + 32}" style="stroke:var(--text-pro);stroke-width:2"/>` + text(X(o.limit), y - 13, o.name, 'var(--text-pro)', 12, 1);
+    if (o.sum) g += `<g data-sum>${text(AX, y + 44, o.sum, o.sumColor, 13, 1, 'start')}</g>`;
+    return g;
+  }
+
+  // Cut a list into neighbouring groups, filling each one until the next number would go over the limit.
+  function split(list, limit) {
+    const groups = [];
+    list.forEach((v, i) => {
+      const g = groups[groups.length - 1];
+      if (g && g.sum + v <= limit) { g.len++; g.sum += v; } else groups.push({ a: i, len: 1, sum: v });
+    });
+    return groups;
+  }
+
+  // A row of piles, one emoji per unit, with an outline around each group and one stop per pile:
+  // { sizes, groups, limit, turn: group being made now, every: animate all groups, name: i => pile label, unit, size, max, paint: [emoji per group] }.
+  // Units are taken away by the actor, or painted over when `paint` is given.
+  function piles(o) {
+    const count = o.sizes.length, U = Math.min(o.max || 28, (AW - 12 * (count - 1)) / o.sizes.reduce((a, b) => a + b)), start = [], owner = [], y = 52;
+    o.sizes.reduce((x, c, i) => (start[i] = x) + c * U + 12, AX);
+    const mid = i => start[i] + o.sizes[i] * U / 2;
+    let svg = '';
+    o.groups.forEach((g, j) => {
+      const end = g.a + g.len - 1, x = start[g.a] - 5, w = start[end] + o.sizes[end] * U + 5 - x;
+      for (let i = g.a; i <= end; i++) owner[i] = j;
+      svg += `<rect x="${x}" y="${y}" width="${w}" height="50" rx="8" style="fill:none;stroke:${AMB};stroke-width:1.5"/>` + text(x + w / 2, y + 64, `${g.sum}/${o.limit}`, o.turn === j ? AMB : '', 11, o.turn === j);
+    });
+    const stops = [];
+    o.sizes.forEach((c, i) => {
+      const mine = owner[i] !== undefined, ids = [];
+      for (let q = 0; q < c; q++) {
+        const x = start[i] + q * U + U / 2;
+        ids.push(`${i}-${q}`);
+        if (o.paint) svg += emoji(x, y + 26, o.unit, U * o.size) + (mine ? emoji(x, y + 26, o.paint[owner[i] % o.paint.length], U * o.size, ids[q]) : '');
+        else svg += emoji(x, y + 26, o.unit, U * o.size, ids[q], mine ? 0.22 : 1);
+      }
+      svg += text(mid(i), y + 43, o.name(i), 'var(--text-primary)', 11, 1);
+      if (mine && (o.every || o.turn === owner[i])) stops.push({ at: [mid(i), 36], [o.paint ? 'show' : 'take']: ids, slot: owner[i + 1] === owner[i] ? undefined : owner[i] });
+    });
+    const last = o.groups[o.groups.length - 1];
+    return { svg, stops, at: [mid(last ? last.a + last.len - 1 : 0), 36] };
+  }
+
+  function create(o) {
+    const $ = name => document.getElementById(`${o.prefix}-${name}`), root = document.querySelector(`[data-prefix="${o.prefix}"]`), p = o.prefix;
+    root.insertAdjacentHTML('beforeend', `<div class="ob-cases" id="${p}-cases" role="group" aria-label="View">${o.views.map(v => `<button data-view="${v.key}">${v.tab}</button>`).join('')}</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="${p}-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="${p}-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="${p}-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="${p}-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="${p}-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="${p}-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="${p}-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:92px;line-height:1.6">Loading</div>
+<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 372" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="ob-cond" id="${p}-cond"></div>
+<div class="ob-obs" id="${p}-obs" role="group" aria-label="Observations"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="ob-code" id="${p}-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="${p}-vars"></div>
+</div>`);
+    const svg = $('svg'), cards = $('obs'), slider = $('slider');
+
+    // Code panel. Steps point at lines by their text, so blank lines and comments never shift them.
+    const code = o.code.split('\n'), comment = [];
+    let inside = false;
+    code.forEach((line, i) => {
+      const t = line.trim();
+      comment[i] = inside || t.startsWith('//') || t.startsWith('/*');
+      if (t.startsWith('/*')) inside = true;
+      if (t.includes('*/')) inside = false;
+    });
+    const line = (t, from) => {
+      const i = code.findIndex((c, j) => j >= (from || 0) && !comment[j] && c.includes(t));
+      if (i < 0) throw new Error('no line ' + t);
+      return i;
+    };
+    const lineEls = code.map((t, i) => {
+      const d = document.createElement('div');
+      d.textContent = t || ' ';
+      if (comment[i]) d.className = 'cm';
+      return $('code').appendChild(d);
+    });
+
+    let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
+    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, line, start, AX, AW, AMB };
+    const free = () => view === first;
+    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer } });
+
+    // The candidates as cells: red is too small, green is good, plain is not known yet.
+    // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria }
+    function row(s, r) {
+      const list = r.values, w = AW / list.length, wide = w >= 24, X = v => AX + (v - list[0]) * w, C = v => X(v) + w / 2, y = ROW_Y;
+      const upto = steps.slice(0, cur + 1), seen = free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k));
+      let g = text(10, y + 18, r.label, '', 12, 0, 'start') + text(10, y + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
+      for (const v of list) {
+        const known = s.all || seen.has(v), bad = free() ? known && !r.good(v) : s.low !== undefined && v < s.low, ok = free() ? known && r.good(v) : s.high !== undefined && v > s.high;
+        const now = v === s.k && !s.done, c = bad ? 'danger' : ok ? 'success' : null, hit = s.done && (s.hit === undefined ? s.res : s.hit) === v, ink = c ? `var(--text-${c})` : '';
+        g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + (wide ? 1.5 : 0.5)}" y="${y}" width="${w - (wide ? 3 : 1)}" height="${ROW_H}" rx="${wide ? 6 : 3}" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
+          + (wide || v % 5 === 0 || now ? text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', wide ? 15 : 10, 1) : '')
+          + (known ? text(C(v), y + 35, r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
+      }
+      if (s.ans > 0) g += text(C(s.ans), y - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${y - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
+      const under = y + ROW_H + 17, placed = [];
+      if (!free()) {
+        for (const [t, v, c] of [['low', s.low, 'var(--text-accent)'], ['high', s.high, 'var(--text-accent)'], ['mid', s.done ? undefined : s.k, AMB]]) {
+          if (v === undefined) continue;
+          const half = t.length * 3.7 + 2, x = Math.max(AX - 6, Math.min(AX + AW, C(v)));
+          let level = 0;
+          while (placed.some(q => q.level === level && Math.abs(q.x - x) < q.half + half)) level++;
+          placed.push({ x, half, level });
+          g += text(x, under + level * 14, t, c, 12, 1);
+        }
+      } else if (s.all) {
+        const e = X(list.find(r.good));
+        g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, r.words[0], 'var(--text-danger)', 12, 1) + text((e + AX + AW) / 2, under + 14, r.words[1], 'var(--text-success)', 12, 1);
+      } else g += text(AX + AW / 2, under + 2, r.hint, 'var(--text-muted)', 12);
+      return g + [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']].map(([c, t], i) => `<rect x="${AX + i * 130}" y="358" width="10" height="10" rx="2" style="${c ? tone(c) : 'fill:var(--surface-2);stroke:var(--border-strong)'}"/>` + text(AX + 15 + i * 130, 367, t, '', 11, 0, 'start')).join('');
+    }
+
+    // The actor lives in a data-own layer, which shared/motion.js leaves alone.
+    function act({ at: rest, faces, stops = [], grow = [] }) {
+      const own = svg.querySelector('[data-own]'), from = spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
+      spot = rest;
+      const face = (t, opacity) => `<text text-anchor="middle" y="8" style="font-size:22px;opacity:${opacity}">${t}</text>`;
+      own.innerHTML = `<g style="transform:${put(rest).transform}"><g>${face(faces[0], 0)}${face(faces[1], 0)}${face(faces[2], 1)}</g></g>`;
+      if (still || calm.matches || !own.animate) return;
+      // Shared motion reacts to the redraw in a microtask of its own; start after it.
+      queueMicrotask(() => {
+        if (!own.isConnected) return;
+        const body = own.firstChild, [walking, acting, resting] = body.firstChild.children;
+        grow.forEach((id, i) => {
+          // Only animate here. Changing a style would look like a new step to shared/motion.js.
+          svg.querySelector(`[data-b="${id}"]`).animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 340, delay: i * 25, fill: 'backwards', easing: 'ease-out' });
+        });
+        if (!stops.length) { if (from.some((v, i) => v !== rest[i])) body.animate([put(from), put(rest)], { duration: 350, easing: 'ease-in-out' }); return; }
+        const wait = 300, per = Math.min(430, (free() ? 2600 : 1000) / stops.length), last = wait + per * stops.length, total = last + 250;
+        // Frames are [time, style, easing until the next frame].
+        const play = (n, frames) => n.animate(frames.map(([t, style, easing]) => ({ ...style, offset: Math.min(1, t / total), easing: easing || 'linear' })), { duration: total, fill: 'backwards' });
+        const hold = 'steps(1, end)', see = opacity => ({ opacity }), size = (a, b) => ({ transform: `scale(${a}, ${b})` });
+        const walk = [[0, put(from), 'ease-in-out']], open = [[0, see(1), hold]], busy = [[0, see(0), hold]], squash = [[0, size(1, 1)]];
+        stops.forEach((stop, r) => {
+          const t0 = wait + r * per, bite = t0 + per * 0.5, done = t0 + per * 0.92, take = stop.take || [], show = stop.show || [], into = stop.into || [stop.at[0], stop.at[1] + 5];
+          if (r) walk.push([t0, walk[walk.length - 1][1], 'ease-in-out'], [t0 + per * 0.25, put(stop.at)]);
+          else walk.push([t0, put(stop.at)]);
+          if (take.length || show.length) {
+            open.push([bite, see(0), hold], [done, see(1), hold]);
+            busy.push([bite, see(1), hold], [done, see(0), hold]);
+            squash.push([t0 + per * 0.4, size(1, 1)], [bite, size(1.12, 0.86)], [bite + per * 0.14, size(0.94, 1.08)], [bite + per * 0.28, size(1.08, 0.92)], [done, size(1, 1)]);
+          }
+          take.forEach((id, j) => {
+            const n = svg.querySelector(`[data-b="${id}"]`), go = t0 + per * (0.25 + 0.3 * j / take.length), dx = into[0] - n.getAttribute('x'), dy = into[1] - n.getAttribute('y'), after = see(n.style.opacity);
+            const twin = n.cloneNode(true);
+            play(n, [[0, see(1), hold], [go, after], [total, after]]);
+            twin.removeAttribute('data-b');
+            twin.style.opacity = 0;
+            own.insertBefore(twin, body);
+            const fly = (f, opacity) => ({ transform: `translate(${dx * f}px, ${dy * f - 8 * Math.sin(Math.PI * f)}px)`, opacity });
+            play(twin, [[0, fly(0, 0), hold], [go, fly(0, 1), 'ease-in'], [go + per * 0.18, fly(0.5, 1), 'ease-out'], [go + per * 0.36, fly(1, 0)], [total, fly(1, 0)]]);
+          });
+          show.forEach((id, j) => {
+            const go = t0 + per * (0.25 + 0.45 * j / show.length), small = { opacity: 0, transform: 'scale(.3)' }, full = { opacity: 1, transform: 'scale(1)' };
+            play(svg.querySelector(`[data-b="${id}"]`), [[0, small, hold], [go, small, 'ease-out'], [go + per * 0.2, full], [total, full]]);
+          });
+          for (const id of [].concat(stop.slot === undefined ? [] : stop.slot)) play(svg.querySelector(`[data-h="${id}"]`), [[0, see(0), hold], [bite, see(0)], [done, see(1)], [total, see(1)]]);
+        });
+        play(body, [...walk, [last, walk[walk.length - 1][1], 'ease-in-out'], [total, put(rest)]]);
+        play(body.firstChild, [...squash, [total, size(1, 1)]]);
+        play(walking, [...open, [last, see(0), hold], [total, see(0)]]);
+        play(acting, [...busy, [last, see(0), hold], [total, see(0)]]);
+        play(resting, [[0, see(0), hold], [last, see(1), hold], [total, see(1)]]);
+        const sum = svg.querySelector('[data-sum]');
+        if (sum) play(sum, [[0, see(0), hold], [last - per * 0.1, see(0)], [total, see(1)]]);
+      });
+    }
+
+    function render() {
+      let s = steps[cur];
+      found = Math.max(found, s.known || 0);
+      // A candidate the reader clicked replaces the guided one until the next step.
+      if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found) };
+      const ok = s.res !== undefined && s.res !== -1;
+      $('msg').textContent = s.msg;
+      $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
+      lineEls.forEach((d, i) => d.classList.toggle('on', s.lines.includes(i)));
+      // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
+      const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
+      cards.innerHTML = o.observations.map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${b.t}</b>${b.d}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
+      if (card !== undefined && found > card) cards.children[card].focus({ preventScroll: true });
+      const c = ok ? 'success' : 'warning';
+      $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
+        + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">return</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
+      const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor } = o.draw(s);
+      svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
+      if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
+      act(actor);
+      $('cond').innerHTML = s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`return ${s.res}`, ok ? 't' : 'w') : o.cond(s);
+      slider.value = cur;
+      $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
+    }
+
+    function stop() { clearInterval(timer); timer = null; $('play').innerHTML = '<i class="ti ti-player-play" aria-hidden="true"></i> Play'; }
+    function go(i) { picked = undefined; cur = i; render(); }
+    function show(key, at) {
+      stop();
+      view = o.views.find(v => v.key === key) || first;
+      steps = view.build();
+      slider.max = steps.length - 1;
+      $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));
+      history.replaceState(null, '', free() ? location.pathname + location.search : '#' + view.key);
+      go(at === 'end' ? steps.length - 1 : 0);
+    }
+    function start() { show(location.hash.slice(1)); }
+
+    const tryIt = e => {
+      const c = e.target.closest('[data-k]');
+      if (!c) return false;
+      stop();
+      picked = +c.dataset.k;
+      tried.add(picked);
+      render();
+      return true;
+    };
+    svg.onclick = tryIt;
+    svg.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && tryIt(e)) e.preventDefault(); };
+    $('cases').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.view !== view.key) show(b.dataset.view); };
+    cards.onclick = e => {
+      const b = e.target.closest('[data-o]');
+      if (!b) return;
+      if (!free()) show(first.key);
+      stop();
+      go(steps.findIndex(s => s.now === +b.dataset.o));
+    };
+    // Observe and the dry run read as one story: Next at the end of the first opens the second, Prev goes back.
+    $('next').onclick = () => { stop(); if (cur < steps.length - 1) go(cur + 1); else if (free()) show(o.views[1].key); };
+    $('prev').onclick = () => { stop(); if (cur > 0) go(cur - 1); else if (view === o.views[1]) show(first.key, 'end'); };
+    $('reset').onclick = () => { stop(); tried.clear(); found = 0; go(0); };
+    slider.oninput = () => { stop(); still = true; go(+slider.value); still = false; };
+    $('play').onclick = () => {
+      if (timer) { stop(); return; }
+      if (cur >= steps.length - 1) go(0);
+      $('play').innerHTML = '<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+      timer = setInterval(() => { if (cur < steps.length - 1) go(cur + 1); else stop(); }, view.pace);
+    };
+    return V;
+  }
+  return { create, split };
+})();
