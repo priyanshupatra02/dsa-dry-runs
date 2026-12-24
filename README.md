@@ -30,6 +30,9 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Find Nth root of a number | Ex 1: `N = 3, M = 27`<br>Ex 2: `N = 4, M = 69` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-nth-root-of-a-number.html), O(log m) |
 | Find the smallest divisor | Ex 1: `nums = [1, 2, 3, 4, 5], limit = 8`<br>Unsorted: `nums = [8, 4, 2, 3], limit = 10`<br>No answer: `nums = [2, 3, 5], limit = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-the-smallest-divisor.html), O(n log(max)) |
 | Koko eating bananas | `nums = [7, 15, 6, 3], h = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/koko-eating-bananas.html), O(n log(max)), with an Observe view before the dry run |
+| Minimum days to make M bouquets | Ex 1: `nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3`<br>Too few roses: `nums = [1, 10, 3, 10, 2], m = 3, k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/minimum-days-to-make-m-bouquets.html), O(n log(max)), with an Observe view before the dry run |
+| Capacity to ship packages within D days | `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/capacity-to-ship-packages.html), O(n log(sum)), with an Observe view before the dry run |
+| Kth missing positive number | Ex 1: `arr = [3, 5, 7, 10], k = 6`<br>After the array: `arr = [1, 2, 3, 4], k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number.html), O(log n), with an Observe view before the dry run |
 
 ### Binary Search: FAQs
 
@@ -37,6 +40,8 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | --- | --- | --- |
 | Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html#bug) to compare | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)) |
 | Book allocation problem | `nums = [25, 46, 28, 49, 24], m = 4` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/book-allocation.html), O(n log(sum - max)) |
+| Painter's partition | `A = 2, B = 5, C = [4, 2, 7, 3, 5]`<br>Ex 1: `A = 2, B = 5, C = [1, 10]` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/painters-partition.html), O(n log(sum)), with an Observe view before the dry run |
+| Split array - largest sum | Ex 1: `a = [1, 2, 3, 4, 5], k = 3`<br>Ex 2: `a = [3, 5, 1], k = 3`<br>k > n: `a = [3, 5], k = 3` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/split-array-largest-sum.html), O(n log(sum)), with an Observe view before the dry run |
 | Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
 | Median of two sorted arrays | Odd: `A = [2, 4], B = [1, 3, 4]`<br>Even: `A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
 | Kth element of two sorted arrays | Ex 1: `a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5`<br>Ex 2: `a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-element-two-sorted-arrays.html), O(log min(k, n1)) |
@@ -74,6 +79,7 @@ shared/dry-run.js              Shared page behaviour: back link, approach tabs, 
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
+shared/observe.{js,css}        Observe view, four observations and emoji animation, for "binary search on the answer" pages
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 .nojekyll                      Tells GitHub Pages to serve files as-is

@@ -1,0 +1,119 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Split array - largest sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="split-array-largest-sum" data-prefix="sa">
+<h2 class="sr-only">Split array, largest sum, a = 1, 2, 3, 4, 5 and k = 3, answer 6. First an observation view: try limits for the largest sum, see how many parts each one needs, and find why binary search on the limit works. Then a line-by-line dry run of the code, Example 2 with 3, 5, 1, answer 5, and a case with k larger than n that returns -1.</h2>
+</div>
+<script>
+const MAIN_CASE={a:[1,2,3,4,5],k:3},EX2={a:[3,5,1],k:3},MANY={a:[3,5],k:3};
+const code=`//OPTIMAL APPROACH - follows the same approach as the Book Allocation Problem
+class Solution {
+public:
+    int countStudents(vector<int> &a, int maxPages){
+        int studentCount = 1, allocatedPages = 0; 
+        for(int i = 0; i < a.size(); i++){
+            //check whether the current student can hold the books or not
+            if(allocatedPages + a[i] <= maxPages){
+                //update the allocates pages
+                allocatedPages += a[i];
+            }else{
+                //pass on to the next student with current pages
+                studentCount++;
+                allocatedPages = a[i];
+            }
+
+        }
+        return studentCount;
+    }
+    int largestSubarraySumMinimized(vector<int> &a, int k) {
+        int n = a.size();
+        int low = *max_element(a.begin(), a.end()); //starting from max element in the array
+        int high = accumulate(a.begin(), a.end(), 0); //sum of all the elements in the array
+        int ans = -1;
+        if(k > n) return -1;
+
+        while(low <= high){
+            int mid = (low + high) / 2;
+            int students = countStudents(a, mid);
+            if(students > k){
+                low = mid + 1;
+            }else{
+                high = mid - 1;
+            }
+        }
+        return low;          
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,kids=c=>c===1?'1 child':`${c} children`;
+let a,k,n,MAXA,SUM,limits,BEST;
+function use(c){({a,k}=c);n=a.length;MAXA=Math.max(...a);SUM=a.reduce((x,y)=>x+y);limits=Array.from({length:SUM-MAXA+1},(_,i)=>MAXA+i);BEST=limits.find(x=>need(x)<=k)}
+const parts=x=>Observe.split(a,x),need=x=>parts(x).length,list=p=>a.slice(p.a,p.a+p.len).join(' + ');
+const verdict=x=>need(x)<=k?'enough children':`${need(x)-k} too many`;
+const OBS=[
+ {t:'A limit is easy to test',d:'Give a child piles until the next one goes over the limit, then call the next child. Count them.'},
+ {t:'Only 5 to 15 are worth trying',d:'Someone gets the biggest pile. At the total, one child gets everything.'},
+ {t:'The row flips only once',d:'A higher limit never needs more children: too low, then high enough from there on.'},
+ {t:'So one test drops half',d:'High enough: try lower. Too low: try higher.'},
+];
+function observe(){use(MAIN_CASE);const S=[];
+ const O=(x,lines,msg,y)=>S.push(Object.assign({k:x,lines,msg,known:S.length?S[S.length-1].known:0},y||{}));
+ O(undefined,[MAIN],`Think of a = [${a.join(', ')}] as piles of candy in a row, shared by k = ${k} children. Each child gets one or more neighbouring piles: that is one subarray. The largest sum is what the luckiest child gets. How small can we make it? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
+ O(MAXA,[C('if(allocatedPages + a[i] <= maxPages)'),C('studentCount++;')],`Allow at most ${MAXA} candies per child. Child 1 takes ${list(parts(MAXA)[0])} = ${parts(MAXA)[0].sum}, because the pile of 3 would make 6. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(MAXA)} children, ${verdict(MAXA)}. Observation 1: for a fixed limit, one walk along the piles counts the children.`,{known:1,now:0});
+ O(SUM,[M('int low ='),M('int high =')],`Allow ${SUM}, the total: child 1 takes everything. More changes nothing. And below ${MAXA} nobody could take the pile of ${MAXA}, since a pile can't be split. Observation 2: the answer is somewhere in ${MAXA} to ${SUM}.`,{known:2,now:1});
+ O(9,[M('int students ='),M('if(students > k)')],`Try limit 9: only ${need(9)} children are needed, but we must make exactly ${k} parts. No problem: cut a part in two and both halves are smaller, so the limit still holds. That is why "at most k" is a good enough test.`);
+ O(undefined,[M('if(students > k)')],`Now fill in the children for every limit: ${limits.slice(0,6).map(need).join(', ')}, ... They never go up, for any piles: parts that respect a low limit respect a higher one too. Observation 3: ${BEST-1===MAXA?`${MAXA} is`:`${MAXA} to ${BEST-1} are`} too low, ${BEST} to ${SUM} are all high enough. One flip, and the answer is the first limit after it.`,{known:3,now:2,all:true});
+ O(10,[M('while(low <= high)'),M('int mid ='),M('if(students > k)')],`We don't need every limit to find the flip. Test the middle, 10: ${need(10)} children, high enough. Then 11 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the answer. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
+ P([MAIN],`a = [${a.join(', ')}], k = ${k}. We look for the smallest possible largest sum when a is cut into ${k} parts. The code counts "students", our children.`);
+ P([M('int n = a.size();')],`n = ${n} piles.`);
+ st.low=MAXA;P([M('int low =')],`low = ${MAXA}: the biggest pile, because some part must contain it.`,{now:1});
+ st.high=SUM;P([M('int high =')],`high = ${a.join(' + ')} = ${SUM}: everything in one part.`,{now:1});
+ P([M('int ans = -1;')],'ans = -1: this variable is never used again. The answer will be low.');
+ if(k>n){P([M('if(k > n) return -1;')],`${k} > ${n} is true: ${n} numbers can't be cut into ${k} non-empty parts. Return -1 without searching.`,{done:true,res:-1});return S}
+ P([M('if(k > n) return -1;')],`${k} > ${n} is false: ${n} numbers can be cut into ${k} non-empty parts.`);
+ let it=0;
+ while(true){
+  const ok=st.low<=st.high;st.k=st.c=st.load=st.team=undefined;
+  P([M('while(low <= high)')],ok?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'limit')} left to try, so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. ${st.high<MAXA?`No limit below ${MAXA} can work`:`${st.high} is too low`}, ${st.low} is high enough.`,{chk:true,exit:!ok,now:2});
+  if(!ok)break;
+  it++;const x=st.k=Math.floor((st.low+st.high)/2),T=parts(x);st.team=0;
+  P([M('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${x}. Test a limit of ${x} per child.`,{now:3});
+  st.c=1;st.load=0;P([M('int students ='),C('int countStudents('),C('int studentCount = 1')],`Call countStudents(a, ${x}): start with child 1, who has nothing yet.`,{now:0});
+  T.forEach((t,j)=>{st.c=j+1;st.load=t.sum;st.team=j+1;const e=t.a+t.len,next=a[e],lines=[C('for(int i = 0;'),C('if(allocatedPages + a[i] <= maxPages)')];
+   if(!j||t.len>1)lines.push(C('allocatedPages += a[i];'));if(j)lines.push(C('}else{'),C('studentCount++;'),C('allocatedPages = a[i];'));
+   P(lines,`${j?`a[${t.a}] did not fit, so studentCount = ${j+1} and the next child starts with it. `:''}Child ${j+1} takes ${t.len>1?`a[${t.a}] to a[${e-1}]: ${list(t)} = ${t.sum}`:`a[${t.a}] = ${t.sum}`}. ${next?`a[${e}] would make ${t.sum} + ${next} = ${t.sum+next} > ${x}.`:'That was the last pile.'}`,{turn:j,now:0})});
+  const no=st.c>k;
+  P([C('return studentCount;'),M('int students ='),M('if(students > k)')],`students = ${st.c}. ${st.c} > ${k} is ${no?`true: limit ${x} is too low, and so is every lower one.`:`false: limit ${x} is high enough, and so is every higher one.`}`,{cmp:true,now:2});
+  if(no){st.low=x+1;P([M('low = mid + 1;')],`low = mid + 1 = ${st.low}: drop ${x} and everything lower. ${left()}`,{now:3})}
+  else{st.high=x-1;P([M('}else{'),M('high = mid - 1;')],`high = mid - 1 = ${st.high}: ${x} works, but look for something lower. low stays, so ${x} is not lost: if nothing lower works, low climbs back up to it. ${left()}`,{now:3})}
+ }
+ Object.assign(st,{res:st.low,k:st.low,team:need(st.low),c:need(st.low)});
+ P([M('return low;')],`return low = ${st.low}: the parts ${parts(st.low).map(p=>`[${a.slice(p.a,p.a+p.len).join(', ')}]`).join(', ')} have sums ${parts(st.low).map(p=>p.sum).join(', ')}. ${s_(it,'limit')} tested. Each test walks past all n numbers, so the time is O(n log(sum - max)), with O(1) extra space.`,{done:true});
+ return S}
+function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?parts(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=k;
+ const row=V.piles({sizes:a,groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`a[${i}]=${a[i]}`,unit:'🍬',size:.66,max:34});
+ let g=T(10,12,'candy','',12,0,'start')+(x?T(AX+AW,12,`limit ${x} · one outline = one child = one subarray`,AMB,12,1,'end'):'')+row.svg;
+ g+=V.slots({label:'sums',items:team.map(p=>p.sum),limit:k,name:`k = ${k}`,w:44,kind:i=>i>=k?'danger':fits&&!counting?'success':'warning',
+  sum:team.length?counting?`${kids(team.length)} so far`:`${kids(team.length)}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
+ g+=V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:v=>need(v)<=k,words:['too low','high enough'],hint:'click a limit to try it',aria:v=>`Try limit ${v}`});
+ return {svg:g,actor:{at:row.at,faces:['🧒','😋',s.res===-1||team.length&&!counting&&!fits?'🤷':'🧒'],stops:row.stops}}}
+function cond(s){const x=s.k;if(!x||s.team===0)return '<i>children for a limit: take piles in order, call the next child when a pile does not fit</i>';
+ if(s.turn!==undefined)return V.pill(`studentCount = ${s.c}`,'a')+V.pill(`allocatedPages = ${s.load} &lt;= ${x}`);
+ const c=need(x);return V.pill(`students = ${c}`,'a')+'<i>&gt;</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c>k?'true: too low':'false: high enough',c>k?'d':'t')}
+const V=Observe.create({prefix:'sa',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1600},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1600},{key:'many',tab:'Extra: k > n',build:()=>dry(MANY),pace:2000}],
+ probe:(x,found)=>({lines:[C('if(allocatedPages + a[i] <= maxPages)'),C('return studentCount;')],msg:`Limit ${x}: the sums are ${parts(x).map(p=>p.sum).join(', ')}. That takes ${kids(need(x))}, and we have ${k}. ${need(x)>k?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer children, so ${BEST} is the answer.`:'That works. Is there a lower limit that works too?'}`}),
+ vars:s=>V.free?[['limit',s.k],['children needed',s.k?need(s.k):undefined],['k',k]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['allocatedPages',s.done?undefined:s.load],['studentCount',s.done?undefined:s.c],['k',k]]});
+const C=V.line,MAIN=C('int largestSubarraySumMinimized('),M=t=>C(t,MAIN);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

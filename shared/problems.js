@@ -105,6 +105,30 @@ window.DRY_RUNS = [
               { href: 'koko-eating-bananas.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
             ],
           },
+          {
+            id: 'minimum-days-to-make-m-bouquets',
+            name: 'Minimum days to make M bouquets',
+            input: 'nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3; nums = [1, 10, 3, 10, 2], m = 3, k = 2',
+            approaches: [
+              { href: 'minimum-days-to-make-m-bouquets.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
+            ],
+          },
+          {
+            id: 'capacity-to-ship-packages',
+            name: 'Capacity to ship packages within D days',
+            input: 'weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5',
+            approaches: [
+              { href: 'capacity-to-ship-packages.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum))' },
+            ],
+          },
+          {
+            id: 'kth-missing-positive-number',
+            name: 'Kth missing positive number',
+            input: 'arr = [3, 5, 7, 10], k = 6; arr = [1, 2, 3, 4], k = 2',
+            approaches: [
+              { href: 'kth-missing-positive-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
         ],
       },
       {
@@ -125,6 +149,22 @@ window.DRY_RUNS = [
             input: 'nums = [25, 46, 28, 49, 24], m = 4',
             approaches: [
               { href: 'book-allocation.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum - max))' },
+            ],
+          },
+          {
+            id: 'painters-partition',
+            name: "Painter's partition",
+            input: 'A = 2, B = 5, C = [4, 2, 7, 3, 5]; A = 2, B = 5, C = [1, 10]',
+            approaches: [
+              { href: 'painters-partition.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum))' },
+            ],
+          },
+          {
+            id: 'split-array-largest-sum',
+            name: 'Split array - largest sum',
+            input: 'a = [1, 2, 3, 4, 5], k = 3; a = [3, 5, 1], k = 3; a = [3, 5], k = 3',
+            approaches: [
+              { href: 'split-array-largest-sum.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum))' },
             ],
           },
           {

@@ -1,0 +1,118 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Painter's partition</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="painters-partition" data-prefix="pp">
+<h2 class="sr-only">Painter's partition, boards 4, 2, 7, 3 and 5, A = 2 painters, B = 5 time units per unit of length, answer 65. First an observation view: try limits for the longest share, see how many painters each one needs, and find why binary search on the limit works. Then a line-by-line dry run of the code, and Example 1 from the problem, boards 1 and 10, answer 50.</h2>
+</div>
+<script>
+const MAIN_CASE={A:2,B:5,C:[4,2,7,3,5]},GIVEN={A:2,B:5,C:[1,10]};
+const code=`//binary search like the BOOK ALLOCATION PROBLEM
+class Solution {
+public:
+    int countPainters(vector<int>& nums, long long maxLen) {
+        int painters = 1;
+        long long allocated = 0;
+        for (int i = 0; i < nums.size(); i++) {
+            if (allocated + nums[i] <= maxLen) {
+                allocated += nums[i];
+            } else {
+                painters++;
+                allocated = nums[i];
+            }
+        }
+        return painters;
+    }
+
+    int paint(int A, int B, vector<int>& C) {
+        long long low = *max_element(C.begin(), C.end());
+        long long high = accumulate(C.begin(), C.end(), 0LL);
+        long long ans = high;
+        const int MOD = 10000003;
+
+        while (low <= high) {
+            long long mid = low + (high - low) / 2;
+            if (countPainters(C, mid) <= A) {   // feasible
+                ans = mid;
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return (int)((ans * B) % MOD);
+    }
+};`;
+const MOD=10000003,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+let A,B,C,n,MAXC,SUM,limits,BEST;
+function use(c){({A,B,C}=c);n=C.length;MAXC=Math.max(...C);SUM=C.reduce((a,b)=>a+b);limits=Array.from({length:SUM-MAXC+1},(_,i)=>MAXC+i);BEST=limits.find(x=>need(x)<=A)}
+// Each painter takes boards in order until the next one would go over the limit.
+const shares=limit=>Observe.split(C,limit);
+const need=x=>shares(x).length,list=p=>C.slice(p.a,p.a+p.len).join(' + ');
+const verdict=x=>need(x)<=A?'enough painters':`${s_(need(x)-A,'painter')} too many`;
+const OBS=[
+ {t:'A limit is easy to test',d:'Give a painter boards until the next one goes over the limit, then call a new painter. Count them.'},
+ {t:'Only 7 to 21 are worth trying',d:'Someone must paint the longest board. At the total length, one painter does it all.'},
+ {t:'The row flips only once',d:'A higher limit never needs more painters: too low, then high enough from there on.'},
+ {t:'So one test drops half',d:'High enough: save it, try lower. Too low: try higher.'},
+];
+function observe(){use(MAIN_CASE);const S=[];
+ const O=(x,lines,msg,y)=>S.push(Object.assign({k:x,lines,msg,known:S.length?S[S.length-1].known:0},y||{}));
+ O(undefined,[MAIN],`${n} boards with lengths ${C.join(', ')}, and A = ${A} painters who start together. Each paints neighbouring boards, ${B} time units per unit of length. Everything is done when the painter with the longest share is done. So: how short can the longest share be? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
+ O(10,[N('if (allocated + nums[i] <= maxLen)'),N('painters++;')],`Allow at most 10 units per painter. Painter 1 takes ${list(shares(10)[0])} = ${shares(10)[0].sum}, because board 2 would make 13. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(10)} painters, ${verdict(10)}. Observation 1: for a fixed limit, one walk along the boards counts the painters.`,{known:1,now:0});
+ O(MAXC,[M('long long low =')],`Try limit ${MAXC}, the longest board: ${need(MAXC)} painters. Below ${MAXC} nobody could take board 2, since a board can't be split. So the answer is at least ${MAXC}.`);
+ O(SUM,[M('long long high =')],`Try limit ${SUM}, the total length: painter 1 does everything alone. A higher limit changes nothing. Observation 2: the answer is somewhere in ${MAXC} to ${SUM}.`,{known:2,now:1});
+ O(undefined,[M('if (countPainters(C, mid) <= A)')],`Now fill in the painters for every limit: ${limits.slice(0,7).map(need).join(', ')}, ... They never go up, for any boards: shares that respect a low limit respect a higher one too. Observation 3: ${MAXC} to ${BEST-1} are all too low, ${BEST} to ${SUM} are all high enough. One flip, and the answer is the first limit after it.`,{known:3,now:2,all:true});
+ O(14,[M('while (low <= high)'),M('long long mid ='),M('if (countPainters(C, mid) <= A)')],`We don't need every limit to find the flip. Test the middle, 14: ${need(14)} painters, high enough. Then 15 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the answer. The time is the final limit times B = ${B}. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
+ P([MAIN],`A = ${A} painters, B = ${B} time units per unit of length, C = [${C.join(', ')}]. We look for the smallest possible longest share, then multiply by B.`);
+ st.low=MAXC;P([M('long long low =')],`low = ${MAXC}: the longest board, because someone must paint it whole.`,{now:1});
+ st.high=SUM;P([M('long long high =')],`high = ${C.join(' + ')} = ${SUM}: one painter does everything.`,{now:1});
+ st.ans=SUM;P([M('long long ans =')],`ans = high = ${SUM}: this limit always works, so it is a safe start value.`);
+ P([M('const int MOD =')],`MOD = ${MOD}: the problem wants the final time modulo this number.`);
+ let it=0;
+ while(true){
+  const ok=st.low<=st.high;st.k=st.p=st.load=st.team=undefined;
+  P([M('while (low <= high)')],ok?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'limit')} left to try, so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. The smallest limit that works is ans = ${st.ans}.`,{chk:true,exit:!ok,now:2});
+  if(!ok)break;
+  it++;const x=st.k=st.low+Math.floor((st.high-st.low)/2),T=shares(x);st.team=0;
+  P([M('long long mid =')],`Iteration ${it}: mid = ${st.low} + (${st.high} - ${st.low}) / 2 = ${x}. Test a limit of ${x} per painter.${it===1?' Written this way, low + high can never overflow.':''}`,{now:3});
+  st.p=1;st.load=0;P([M('if (countPainters(C, mid) <= A)'),N('int countPainters('),N('int painters = 1;'),N('long long allocated = 0;')],`Call countPainters(C, ${x}): start with painter 1, who has nothing yet.`,{now:0});
+  T.forEach((t,j)=>{st.p=j+1;st.load=t.sum;st.team=j+1;const e=t.a+t.len,next=C[e],lines=[N('for (int i = 0;'),N('if (allocated + nums[i] <= maxLen)')];
+   if(!j||t.len>1)lines.push(N('allocated += nums[i];'));if(j)lines.push(N('} else {'),N('painters++;'),N('allocated = nums[i];'));
+   P(lines,`${j?`Board ${t.a} did not fit, so painters = ${j+1} and the new painter starts with it. `:''}Painter ${j+1} takes ${t.len>1?`boards ${t.a} to ${e-1}: ${list(t)} = ${t.sum}`:`board ${t.a}: ${t.sum}`}. ${next?`Board ${e} would make ${t.sum} + ${next} = ${t.sum+next} > ${x}.`:'That was the last board.'}`,{turn:j,now:0})});
+  const yes=st.p<=A;
+  P([N('return painters;'),M('if (countPainters(C, mid) <= A)')],`countPainters returns ${st.p}. ${st.p} ≤ ${A} is ${yes?`true: limit ${x} is high enough, and so is every higher one.`:`false: limit ${x} is too low, and so is every lower one.`}`,{cmp:true,now:2});
+  if(yes){const o=st.ans;st.ans=x;st.high=x-1;P([M('ans = mid;'),M('high = mid - 1;')],`ans = ${x}${o===x?'':` (was ${o})`}: the smallest working limit so far. high = mid - 1 = ${st.high}: look for something lower. ${left()}`,{now:3})}
+  else{st.low=x+1;P([M('} else {'),M('low = mid + 1;')],`low = mid + 1 = ${st.low}: drop ${x} and everything lower. ${left()}`,{now:3})}
+ }
+ Object.assign(st,{hit:st.ans,k:st.ans,team:need(st.ans),p:need(st.ans),res:st.ans*B%MOD});
+ P([M('return (int)((ans * B) % MOD);')],`return ${st.ans} * ${B} % ${MOD} = ${st.res}: the longest share is ${st.ans} units, at ${B} time units each. ${s_(it,'limit')} tested. Each test walks past all n boards, so the time is O(n log(sum - max)), with O(1) extra space.`,{done:true});
+ return S}
+// Brown squares are bare wood, one per unit of length. Each painter has a colour of their own.
+const PAINT=['🟦','🟩','🟨','🟪','🟥'];
+function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?shares(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=A;
+ const row=V.piles({sizes:C,groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`C[${i}]=${C[i]}`,unit:'🟫',size:.74,paint:PAINT});
+ let g=T(10,12,'boards','',12,0,'start')+(x?T(AX+AW,12,`limit ${x} · one outline = one painter`,AMB,12,1,'end'):'')+row.svg;
+ g+=V.slots({label:'team',items:team.map(p=>p.sum),limit:A,name:`A = ${A}`,w:44,kind:i=>i>=A?'danger':fits&&!counting?'success':'warning',
+  sum:team.length?counting?`${s_(team.length,'painter')} so far`:`${s_(team.length,'painter')}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
+ g+=V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:v=>need(v)<=A,words:['too low','high enough'],hint:'click a limit to try it',aria:v=>`Try limit ${v}`});
+ return {svg:g,actor:{at:row.at,faces:['🧑‍🎨','🧑‍🎨',team.length&&!counting&&!fits?'🤷':'🧑‍🎨'],stops:row.stops}}}
+function cond(s){const x=s.k;if(!x||s.team===0)return '<i>painters for a limit: take boards in order, call a new painter when the next board does not fit</i>';
+ if(s.turn!==undefined)return V.pill(`painters = ${s.p}`,'a')+V.pill(`allocated = ${s.load} &lt;= ${x}`);
+ const c=need(x);return V.pill(s_(c,'painter'),'a')+'<i>&lt;=</i>'+V.pill(`A = ${A}`,'p')+'<i>→</i>'+V.pill(c<=A?'true: high enough':'false: too low',c<=A?'t':'d')}
+const V=Observe.create({prefix:'pp',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1600},{key:'ex1',tab:'Example 1: C = [1, 10]',build:()=>dry(GIVEN),pace:1600}],
+ probe:(x,found)=>({lines:[N('if (allocated + nums[i] <= maxLen)'),N('return painters;')],msg:`Limit ${x}: the shares are ${shares(x).map(p=>p.sum).join(', ')}. That takes ${s_(need(x),'painter')}, and we have ${A}. ${need(x)>A?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer painters, so ${BEST} is the smallest. The answer is ${BEST} * ${B} = ${BEST*B}.`:'That works. Is there a lower limit that works too?'}`}),
+ vars:s=>V.free?[['limit',s.k],['painters needed',s.k?need(s.k):undefined],['A',A]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['allocated',s.done?undefined:s.load],['painters',s.done?undefined:s.p],['ans',s.ans]]});
+const N=V.line,MAIN=N('int paint('),M=t=>N(t,MAIN);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
