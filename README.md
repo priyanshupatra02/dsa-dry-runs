@@ -19,6 +19,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Floor and ceil in sorted array | Ex 1: `nums = [3, 4, 4, 7, 8, 10], x = 5`<br>Ex 2: `nums = [3, 4, 4, 7, 8, 10], x = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/floor-ceil-sorted-array.html), O(log n) |
 | Search in rotated sorted array - I | Ex 1: `nums = [4, 5, 6, 7, 0, 1, 2], k = 0`<br>Ex 2: `nums = [4, 5, 6, 7, 0, 1, 2], k = 3`<br>Ex 3: `nums = [2, 3, 4, 5, 6, 7, 1], k = 1` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/search-rotated-sorted-array-i.html), O(log n) |
 | Search in rotated sorted array - II | Ex 1: `nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3`<br>Ex 2: same nums, `k = 10`<br>Ex 3: same nums, `k = 7`<br>Duplicates: `nums = [3, 1, 2, 3, 3, 3, 3], k = 1` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/search-rotated-sorted-array-ii.html), O(log n), worst O(n) |
+| Find out how many times the array is rotated | Ex 1: `nums = [4, 5, 6, 7, 0, 1, 2, 3]`<br>Ex 2: `nums = [3, 4, 5, 1, 2]`<br>Ex 3: `nums = [4, 5, 1, 2]`<br>Right half sorted: `nums = [5, 1, 2, 3, 4]` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/array-rotation-count.html), O(log n) |
 
 ### Binary Search: FAQs
 
