@@ -126,25 +126,27 @@ window.Observe = (() => {
     let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, row, line, start, AX, AW, AMB };
     const free = () => view === first;
-    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer } });
+    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
-    // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria }
+    // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
+    //   tone: v => 'danger' | 'success' | '', note: v => text instead of the number, and tags: [[text, v, colour]]
+    //   when the row is not a low / high search }
     function row(s, r) {
       const list = r.values, w = AW / list.length, wide = w >= 24, X = v => AX + (v - list[0]) * w, C = v => X(v) + w / 2, y = ROW_Y;
       const upto = steps.slice(0, cur + 1), seen = free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k));
       let g = text(10, y + 18, r.label, '', 12, 0, 'start') + text(10, y + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
       for (const v of list) {
         const known = s.all || seen.has(v), bad = free() ? known && !r.good(v) : s.low !== undefined && v < s.low, ok = free() ? known && r.good(v) : s.high !== undefined && v > s.high;
-        const now = v === s.k && !s.done, c = bad ? 'danger' : ok ? 'success' : null, hit = s.done && (s.hit === undefined ? s.res : s.hit) === v, ink = c ? `var(--text-${c})` : '';
+        const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && (s.hit === undefined ? s.res : s.hit) === v, ink = c ? `var(--text-${c})` : '';
         g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + (wide ? 1.5 : 0.5)}" y="${y}" width="${w - (wide ? 3 : 1)}" height="${ROW_H}" rx="${wide ? 6 : 3}" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
           + (wide || v % 5 === 0 || now ? text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', wide ? 15 : 10, 1) : '')
-          + (known ? text(C(v), y + 35, r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
+          + (known || r.note?.(v) ? text(C(v), y + 35, r.note?.(v) || r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
       }
-      if (s.ans > 0) g += text(C(s.ans), y - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${y - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
+      if (s.ans !== undefined && s.ans !== -1) g += text(C(s.ans), y - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${y - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
       const under = y + ROW_H + 17, placed = [];
       if (!free()) {
-        for (const [t, v, c] of [['low', s.low, 'var(--text-accent)'], ['high', s.high, 'var(--text-accent)'], ['mid', s.done ? undefined : s.k, AMB]]) {
+        for (const [t, v, c] of r.tags || [['low', s.low, 'var(--text-accent)'], ['high', s.high, 'var(--text-accent)'], ['mid', s.done ? undefined : s.k, AMB]]) {
           if (v === undefined) continue;
           const half = t.length * 3.7 + 2, x = Math.max(AX - 6, Math.min(AX + AW, C(v)));
           let level = 0;
@@ -152,7 +154,7 @@ window.Observe = (() => {
           placed.push({ x, half, level });
           g += text(x, under + level * 14, t, c, 12, 1);
         }
-      } else if (s.all) {
+      } else if (s.all && !r.tone) {
         const e = X(list.find(r.good));
         g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, r.words[0], 'var(--text-danger)', 12, 1) + text((e + AX + AW) / 2, under + 14, r.words[1], 'var(--text-success)', 12, 1);
       } else g += text(AX + AW / 2, under + 2, r.hint, 'var(--text-muted)', 12);
