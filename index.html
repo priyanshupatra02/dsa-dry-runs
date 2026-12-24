@@ -27,7 +27,8 @@
   summary .label { flex: 1; min-width: 0; }
   summary .num { font-size: 0.75rem; color: var(--muted); }
   .chev { flex: none; width: 18px; height: 18px; color: var(--muted); transition: transform .15s; transform: rotate(180deg); }
-  details[open] > summary .chev { transform: none; }
+  details[open]:not(.closing) > summary .chev { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
   .ico { flex: none; width: 22px; height: 22px; }
   .topic { margin-top: 28px; }
   .topic > summary { padding: 6px 4px; font-size: 1.25rem; font-weight: 600; }
@@ -117,11 +118,36 @@
     if (d.open) delete closed[id]; else closed[id] = 1;
     try { localStorage.setItem(KEY, JSON.stringify(closed)); } catch {}
   });
+  // Slide a clicked folder open or shut. Search opens folders directly, so typing never waits on this.
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const slide = (d, kids) => {
+    let anim = null;
+    d.firstElementChild.addEventListener('click', e => {
+      if (reduced.matches || !kids.animate) return;
+      e.preventDefault();
+      // Clicked again mid-slide: turn around from wherever it is now.
+      const opening = !d.open || d.classList.contains('closing');
+      const from = d.open ? kids.offsetHeight : 0, fade = anim ? getComputedStyle(kids).opacity : opening ? 0 : 1;
+      if (anim) anim.cancel();
+      d.classList.toggle('closing', !opening);
+      d.open = true;
+      kids.style.overflow = 'hidden';
+      const to = opening ? kids.offsetHeight : 0;
+      const run = anim = kids.animate([{ height: `${from}px`, opacity: fade }, { height: `${to}px`, opacity: opening ? 1 : 0 }], { duration: 220, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+      run.onfinish = () => {
+        anim = null;
+        kids.style.overflow = '';
+        d.classList.remove('closing');
+        if (!opening && !document.getElementById('q').value.trim()) d.open = false;
+      };
+    });
+  };
   const folder = (cls, id, ico, name, count, kids) => {
     const d = el('details', { class: cls, 'data-id': id });
     if (!closed[id]) d.open = true;
     d.append(el('summary', {}, icon('ico', ico), el('span', { class: 'label' }, name), el('span', { class: 'num' }, String(count)), icon('chev', CHEV)), kids);
     remember(d, id);
+    slide(d, kids);
     return d;
   };
   const tree = items => {

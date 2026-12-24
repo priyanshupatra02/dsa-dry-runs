@@ -42,6 +42,11 @@
   .dr-split > .dr-side { margin-top: 0; position: sticky; top: 16px; max-height: calc(100vh - 120px); overflow: auto; border-radius: 12px; }
 }
 
+/* Moving highlight (motion.js): above the code panel's background, below the code's text. */
+.dr-side { isolation: isolate; }
+.dr-side [id$="-code"] > * { position: relative; z-index: 1; }
+.dr-glide { position: absolute; z-index: 0; pointer-events: none; }
+
 /* Top bar: back link and approach tabs */
 .dr-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
 .dr-nav a { color: var(--text-secondary); text-decoration: none; }

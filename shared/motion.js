@@ -5,7 +5,8 @@
 // the new one after each redraw (before the browser paints), and animates only what changed:
 //   diagram   pointers and labels slide, bars resize, colours fade, new shapes fade in
 //   values    variable cards with a new value pulse
-//   the rest  changed text, new rows and highlighted code lines fade
+//   code      the highlight glides from the old line to the new one
+//   the rest  changed text and new rows fade
 // Pages need no code for this. Skipped for prefers-reduced-motion and while dragging the slider.
 (() => {
   const MOVE = { duration: 320, easing: 'cubic-bezier(.3, .7, .3, 1)' };
@@ -101,7 +102,46 @@
     for (const b of news) if (b.tag !== 'g') b.n.animate([{ opacity: 0 }, { opacity: b.style.opacity }], FADE);
   }
 
-  function animateHtml(before, after, vars) {
+  // Highlighted code lines as runs of neighbours: [[first, last], ...] by position in the panel.
+  function runs(code) {
+    const out = [];
+    if (code) [...code.children].forEach((line, i) => {
+      if (!line.classList.contains('on')) return;
+      const run = out[out.length - 1];
+      if (run && run[1] === i - 1) run[1] = i; else out.push([i, i]);
+    });
+    return out;
+  }
+
+  // Slide a temporary bar from each old run to its new one, behind the text. The lines' own
+  // highlight hides meanwhile and takes over when the bar arrives, so nothing stays behind.
+  // Returns the lines whose background the bar is standing in for.
+  function glide(code, olds, news) {
+    const covered = new Set(), side = code && code.closest('.dr-side'), lines = code ? [...code.children] : [];
+    if (!side) return covered;
+    const origin = side.getBoundingClientRect();
+    const box = ([i, j]) => {
+      const a = lines[i].getBoundingClientRect(), b = lines[j].getBoundingClientRect();
+      return { top: a.top - origin.top - side.clientTop + side.scrollTop, left: a.left - origin.left - side.clientLeft + side.scrollLeft, width: a.width, height: b.bottom - a.top };
+    };
+    news.slice(0, olds.length).forEach((to, k) => {
+      const from = olds[k];
+      if (from[1] >= lines.length || (from[0] === to[0] && from[1] === to[1])) return;
+      const look = getComputedStyle(lines[to[0]]), a = box(from), b = box(to);
+      const bar = document.createElement('div');
+      bar.className = 'dr-glide';
+      bar.style.cssText = `top:${b.top}px;left:${b.left}px;width:${b.width}px;height:${b.height}px;background:${look.backgroundColor};border-radius:${look.borderRadius}`;
+      side.append(bar);
+      bar.animate([{ transform: `translateY(${a.top - b.top}px)`, height: `${a.height}px` }, { transform: 'translateY(0px)', height: `${b.height}px` }], MOVE).onfinish = () => bar.remove();
+      for (const [run, hide] of [[from, false], [to, true]]) for (let i = run[0]; i <= run[1]; i++) {
+        covered.add(lines[i]);
+        if (hide) lines[i].animate([{ backgroundColor: 'transparent' }, { backgroundColor: 'transparent' }], MOVE);
+      }
+    });
+    return covered;
+  }
+
+  function animateHtml(before, after, vars, covered) {
     const fresh = new Set(), pulsed = new Set();
     for (const [path, b] of after) {
       const a = before.get(path), parent = path.slice(0, path.lastIndexOf('/'));
@@ -123,20 +163,21 @@
         } else b.n.animate([{ opacity: 0.25 }, { opacity: b.style.opacity }], FADE);
       }
       const from = {}, to = {};
-      for (const k of HTML_STYLE) if (a.style[k] !== b.style[k]) { from[k] = a.style[k]; to[k] = b.style[k]; }
+      for (const k of HTML_STYLE) if (a.style[k] !== b.style[k] && !(k === 'backgroundColor' && covered.has(b.n))) { from[k] = a.style[k]; to[k] = b.style[k]; }
       if (Object.keys(from).length) b.n.animate([from, to], FADE);
     }
   }
 
   function watch(root) {
-    const vars = document.getElementById(`${root.dataset.prefix}-vars`);
+    const vars = document.getElementById(`${root.dataset.prefix}-vars`), code = document.getElementById(`${root.dataset.prefix}-code`);
     // Finish anything still running, so snapshots hold final colours and fast stepping never piles up.
     const settle = () => {
+      root.querySelectorAll('.dr-glide').forEach(bar => bar.remove());
       for (const a of root.getAnimations({ subtree: true })) {
         if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip')) a.cancel();
       }
     };
-    let last = snapshot(root), lastTime = 0, scrubbing = false;
+    let last = snapshot(root), lastRuns = runs(code), lastTime = 0, scrubbing = false;
     document.addEventListener('input', e => {
       if (!e.target.matches('input[type="range"]')) return;
       scrubbing = true;
@@ -144,7 +185,7 @@
     }, true);
     new MutationObserver(records => {
       const chrome = '.dr-nav, .dr-controls, .dr-grip';
-      if (records.every(r => r.target === root || (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest(chrome))) return;
+      if (records.every(r => r.target === root || r.target.classList?.contains('dr-side') || (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest(chrome))) return;
       // A page that redraws only its svg frame after frame is running its own animation (gas station
       // binary search zooms its axis). Keep the snapshot current and leave the drawing alone.
       const time = performance.now(), gap = time - lastTime;
@@ -156,10 +197,11 @@
         return;
       }
       settle();
-      const now = snapshot(root), before = last;
+      const now = snapshot(root), before = last, nowRuns = runs(code), oldRuns = lastRuns;
       last = now;
+      lastRuns = nowRuns;
       if (scrubbing || reduced.matches) return;
-      animateHtml(before.html, now.html, vars);
+      animateHtml(before.html, now.html, vars, glide(code, oldRuns, nowRuns));
       for (const [path, shapes] of now.svgs) if (before.svgs.has(path)) animateSvg(before.svgs.get(path), shapes);
     }).observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
   }
