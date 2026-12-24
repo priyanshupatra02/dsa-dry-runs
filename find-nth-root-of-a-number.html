@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find Nth root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find Nth root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -107,22 +107,11 @@ function build(key){
 }
 
 const codeEl=document.getElementById('nr-code'),lineEls=[],sl=document.getElementById('nr-slider');
-const AMB='#BA7517',AX=54,AW=612,AY=20,AH=34,GX=AX+30,GB=296,GH=138,BW=54,GAP=16;
+const AMB='#BA7517',AX=54,AW=612,AY=20,GX=AX+30,GB=296,GH=138,BW=54,GAP=16;
 function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
  // Every candidate from 1 to m: blue is too small, red is too big, plain is still in range.
- const CW=AW/m,BX=v=>AX+(v-1)*CW,BM=v=>BX(v)+CW/2,wide=CW>=17,none=s.res===-1;
- h+=T(AX-10,AY+22,'x','var(--text-secondary)',12,0,'end');
- let nums='';// Written after all the cells, so a narrow cell never covers its neighbour's number.
- for(let v=1;v<=m;v++){const hit=s.res===v,isMid=s.mid===v&&!hit,small=s.low!==undefined&&v<s.low,big=s.high!==undefined&&v>s.high;
-  const k=hit?'success':isMid?'warning':small?'accent':big?'danger':null,f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  // Narrow cells: write only every fifth number, and leave room around mid.
-  const show=wide||v===s.mid||hit||(v===1||v%5===0)&&!(s.mid!==undefined&&Math.abs(v-s.mid)<3);
-  const g=`<g style="opacity:${s.done&&!none&&!hit?.35:1}">`;
-  h+=g+`<rect${s.done&&hit?' data-answer':''} x="${BX(v)+(wide?1:.5)}" y="${AY}" width="${CW-(wide?2:1)}" height="${AH}" rx="${wide?4:2}" style="fill:${f};stroke:${hit?'var(--text-success)':b}"/></g>`;if(show)nums+=g+T(BM(v),AY+22,v,t,wide?11:10,isMid||hit)+'</g>'}
- h+=nums;
- const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
- // Labels closer than their own width stack instead of touching.
- const put=[];tags.forEach(([t,v,c])=>{const x=Math.min(Math.max(BM(v),AX+10),AX+AW-18);let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-x)<58))row++;put.push([x,row]);h+=T(x,AY+AH+16+row*14,`${t} ${v}`,c,12,1)});
+ const none=s.res===-1;
+ h+=numberStrip({n:m,y:AY,label:'x',low:s.low,high:s.high,mid:s.mid,hit:s.res,below:'accent',above:'danger',fade:s.done&&!none});
  // Bars against the line m. Log scale: each multiplication by mid adds one equal step.
  const L=Math.log,bars=[];
  if(none)[[s.high,'accent'],[s.low,'danger']].forEach(([v,k])=>bars.push({v:v**n,k,lab:up(v,n)}));

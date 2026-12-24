@@ -80,6 +80,7 @@ shared/dry-run.js              Shared page behaviour: back link, approach tabs, 
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
+shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
 shared/observe.{js,css}        Observe view, four observations and emoji animation, for "binary search on the answer" pages
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -102,18 +102,11 @@ function build(key){
 }
 
 const codeEl=document.getElementById('sq-code'),lineEls=[],sl=document.getElementById('sq-slider');
-const AMB='#BA7517',AX=54,AW=612,AY=52,AH=34,SX=AX,SB=322,SIDE=160,TX=AX+SIDE+36;
+const AX=54,AY=52,SX=AX,SB=322,SIDE=160,TX=AX+SIDE+36;
 function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
  // Every side from 1 to n: green fits, red is too big, plain is still in range.
- const CW=AW/n,BX=v=>AX+(v-1)*CW,BM=v=>BX(v)+CW/2;
- h+=T(AX-10,AY+22,'side','var(--text-secondary)',12,0,'end');
- for(let v=1;v<=n;v++){const isMid=s.mid===v&&!s.done,hit=s.res===v,small=s.low!==undefined&&v<s.low,big=s.high!==undefined&&v>s.high;
-  const k=isMid?'warning':small?'success':big?'danger':null,f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  h+=`<g style="opacity:${s.done&&!hit?.35:1}"><rect${s.done&&hit?' data-answer':''} x="${BX(v)+1}" y="${AY}" width="${CW-2}" height="${AH}" rx="4" style="fill:${f};stroke:${hit?'var(--text-success)':b}"/>`+T(BM(v),AY+22,v,t,n>30?10:12,isMid||hit)+'</g>'}
- if(s.ans!==undefined)h+=T(BM(s.ans),AY-22,`ans ${s.ans}`,'var(--text-pro)',12,1)+`<path d="M${BM(s.ans)-4} ${AY-14}h8l-4 7z" style="fill:var(--text-pro)"/>`;
- const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined&&!s.done)tags.push(['mid',s.mid,AMB]);
- // Labels closer than a word apart stack instead of touching.
- const put=[];tags.forEach(([t,v,c])=>{let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-BM(v))<34))row++;put.push([BM(v),row]);h+=T(BM(v),AY+AH+15+row*14,t,c,12,1)});
+ h+=numberStrip({n,y:AY,label:'side',low:s.low,high:s.high,mid:s.done?undefined:s.mid,hit:s.res,below:'success',above:'danger',fade:s.done});
+ if(s.ans!==undefined){const x=numberStrip.x(s.ans,n);h+=T(x,AY-22,`ans ${s.ans}`,'var(--text-pro)',12,1)+`<path d="M${x-4} ${AY-14}h8l-4 7z" style="fill:var(--text-pro)"/>`}
  // The square being tried against a square of area n, both to one scale.
  const side=s.done?s.res:s.mid,root=Math.sqrt(n),u=SIDE/Math.max(side||0,root),q=side*side,fits=s.done||s.fit;
  const k=s.done||s.fit===true?'success':s.fit===false?'danger':'warning';
