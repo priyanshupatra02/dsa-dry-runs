@@ -89,6 +89,14 @@ window.DRY_RUNS = [
               { href: 'find-nth-root-of-a-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log m)' },
             ],
           },
+          {
+            id: 'find-the-smallest-divisor',
+            name: 'Find the smallest divisor',
+            input: 'nums = [1, 2, 3, 4, 5], limit = 8; nums = [8, 4, 2, 3], limit = 10; nums = [2, 3, 5], limit = 2',
+            approaches: [
+              { href: 'find-the-smallest-divisor.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
+            ],
+          },
         ],
       },
       {

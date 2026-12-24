@@ -28,6 +28,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | --- | --- | --- |
 | Find square root of a number | Ex 1: `n = 36`<br>Ex 2: `n = 28` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html), O(log n) |
 | Find Nth root of a number | Ex 1: `N = 3, M = 27`<br>Ex 2: `N = 4, M = 69` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-nth-root-of-a-number.html), O(log m) |
+| Find the smallest divisor | Ex 1: `nums = [1, 2, 3, 4, 5], limit = 8`<br>Unsorted: `nums = [8, 4, 2, 3], limit = 10`<br>No answer: `nums = [2, 3, 5], limit = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-the-smallest-divisor.html), O(n log(max)) |
 
 ### Binary Search: FAQs
 

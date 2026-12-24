@@ -1,0 +1,194 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the smallest divisor</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container"><style>
+.sd{padding:1rem 0;font-size:14px}
+.sd-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
+.sd-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
+.sd-code div.on{background:var(--bg-accent);color:var(--text-accent)}
+.sd-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
+.sd-var span{display:block;font-size:11px;color:var(--text-secondary)}
+.sd-var b{font-weight:500;font-size:14px}
+.sd-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
+.sd-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
+.sd-cond span.t{background:var(--bg-success);color:var(--text-success)}
+.sd-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
+.sd-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
+.sd-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
+.sd-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
+.sd-cond i{font-style:normal;color:var(--text-muted)}
+.sd-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sd-cases button{font-size:13px}
+.sd-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+</style>
+<div class="sd" data-dry-run="find-the-smallest-divisor" data-prefix="sd">
+<h2 class="sr-only">Line-by-line dry run of finding the smallest divisor with binary search on the answer. nums = [1, 2, 3, 4, 5], limit = 8 gives 3, because dividing by 3 and rounding up sums to 7, while dividing by 2 sums to 9.</h2>
+<div class="sd-cases" id="sd-cases" role="group" aria-label="Test case"></div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+<button id="sd-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
+<button id="sd-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
+<button id="sd-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+<button id="sd-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+<input type="range" id="sd-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
+<span id="sd-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
+</div>
+<div id="sd-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
+<svg id="sd-svg" viewBox="0 0 680 392" width="100%" style="display:block;margin-bottom:10px"></svg>
+<div class="sd-cond" id="sd-cond"></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
+<div class="sd-code" id="sd-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="sd-vars"></div>
+</div>
+</div>
+<script>
+const CASES={
+ ex1:{tab:'Example 1: [1, 2, 3, 4, 5], limit = 8',nums:[1,2,3,4,5],limit:8},
+ unsorted:{tab:'Unsorted: [8, 4, 2, 3], limit = 10',nums:[8,4,2,3],limit:10},
+ none:{tab:'No answer: [2, 3, 5], limit = 2',nums:[2,3,5],limit:2},
+};
+const code=`class Solution {
+public:
+    int sumByD(vector<int> &nums, int mid){
+        int n = nums.size();
+        int sum = 0;
+        for(int i = 0; i < n; i++){
+            sum += ceil((double) nums[i]/(double) mid);
+        }
+        return sum;
+    }
+    int smallestDivisor(vector<int> &nums, int limit) {
+        int n = nums.size();
+        int low = 1;
+        int maxi = *max_element(nums.begin(), nums.end());
+        int high = maxi;
+        int ans = -1;
+        while(low <= high){
+            int mid = (low + high)/2;
+            if(sumByD(nums, mid) <= limit){
+                ans = mid;
+                high = mid - 1;
+            }else{
+                low = mid + 1;
+            }
+        }
+        return ans;
+    }
+};`.split('\n');
+// Steps point at code lines by their text, so edits to the code never shift them.
+const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
+const MAIN=LN('int smallestDivisor(');
+let nums,n,limit,maxi,S,st,which;
+const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t))},x||{}));
+const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
+const up=(v,d)=>Math.ceil(v/d),dec=(v,d)=>v%d?String(+(v/d).toFixed(2)):String(v/d);
+function build(key){
+ ({nums,limit}=CASES[key]);n=nums.length;maxi=Math.max(...nums);S=[];
+ st={it:0,parts:[],sums:{}};
+ P(['int smallestDivisor('],`Divide every number by the same divisor, round each result up, and add them. Find the smallest divisor whose sum is at most ${limit}.`);
+ P(['int smallestDivisor('],'A bigger divisor never makes the sum bigger. So if one divisor works, every bigger one works too, and one test tells which half to drop: binary search works.');
+ P([LN('int n = nums.size();',MAIN)],`n = ${n} numbers. (This n is not used again here; sumByD counts its own.)`);
+ st.low=1;P(['int low = 1;'],'low = 1: the smallest positive divisor.');
+ st.maxi=maxi;P(['int maxi ='],`maxi = ${maxi}: the biggest number in nums.${key==='unsorted'?' nums is not sorted, so max_element has to look at all of it.':''}`);
+ st.high=maxi;P(['int high = maxi;'],`high = ${maxi}: dividing by ${maxi} already turns every number into 1. A bigger divisor gives the same sum, ${n}, so there is no reason to go higher.`);
+ st.ans=-1;P(['int ans = -1;'],'ans = -1: no working divisor found yet.');
+ while(true){
+  const ok=st.low<=st.high;st.mid=st.sum=st.i=st.side=undefined;st.parts=[];
+  P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} divisor${st.high===st.low?'':'s'} left to try in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends.`,{chk:true,exit:!ok});
+  if(!ok)break;
+  st.it++;const d=st.mid=Math.floor((st.low+st.high)/2);
+  P(['int mid = '],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${d}. Test ${d} as the divisor.`);
+  st.sum=0;
+  P(['if(sumByD(nums, mid)','int sumByD(',LN('int n = nums.size();'),'int sum = 0;'],`Call sumByD(nums, ${d}). It starts at sum = 0 and cuts every number into groups of ${d}.`);
+  nums.forEach((v,i)=>{const c=up(v,d),was=st.sum;st.i=i;st.sum+=c;st.parts=[...st.parts,c];
+   const why=v%d===0?`exactly ${c} group${c>1?'s':''}, nothing to round`:`${c===1?'one group that is not full':`${c} groups, the last one not full`}, so ceil rounds up to ${c}`;
+   P(['for(int i = 0;','sum += ceil('],`i = ${i}: ${v} / ${d} = ${dec(v,d)}: ${why}. sum = ${was} + ${c} = ${st.sum}.${st.it===1&&i===0?' The (double) casts matter: int / int would drop the fraction before ceil sees it.':''}`)});
+  st.i=undefined;
+  P(['return sum;'],`return ${st.sum}: ${st.parts.join(' + ')} = ${st.sum}.`);
+  const fits=st.sum<=limit;st.side=fits?'ok':'over';st.sums={...st.sums,[d]:st.sum};
+  P(['if(sumByD(nums, mid)'],fits?`${st.sum} ≤ ${limit}: true, so ${d} works. A smaller divisor might work too.`:`${st.sum} > ${limit}: false, so ${d} is too small.${d>1?' Every smaller divisor gives a sum at least this big, so they fail too.':''}`,{test:true});
+  if(fits){st.ans=d;P(['ans = mid;'],`ans = ${d}: the smallest working divisor so far.`);
+   st.high=d-1;P(['high = mid - 1;'],`high = mid - 1 = ${st.high}: drop ${d} and everything above it, then look for something smaller. ${left()}`)}
+  else{st.low=d+1;P(['}else{','low = mid + 1;'],`low = mid + 1 = ${st.low}: drop ${d}${d>1?' and everything below it':''}. ${left()}`)}
+ }
+ const cost=`${st.it} iterations, each adds up all ${n} numbers: O(n log(max)) time, O(1) extra space.`;
+ // The last step draws the proof: the answer's groups, or the biggest divisor's when even that is over the limit.
+ const pd=st.ans===-1?maxi:st.ans,proof=nums.map(v=>up(v,pd));
+ P(['return ans;'],st.ans===-1?`return -1: every number gives at least 1, so ${n} numbers never sum below ${n}, and limit = ${limit}. No divisor works. ${cost}`:`return ${st.ans}: the smallest divisor that works. ${st.ans>1?`Dividing by ${st.ans-1} already goes over ${limit}. `:''}${cost}`,{done:true,res:st.ans,parts:proof,by:pd,total:proof.reduce((a,b)=>a+b,0)});
+ const h=ROW0+n*RH+110;svgEl.setAttribute('viewBox',`0 0 680 ${h}`);
+ codeEl.innerHTML='';lineEls.length=0;
+ code.forEach(t=>{const d=document.createElement('div');d.textContent=t||' ';lineEls.push(d);codeEl.appendChild(d)});
+ sl.max=S.length-1;
+}
+
+const svgEl=document.getElementById('sd-svg'),codeEl=document.getElementById('sd-code'),lineEls=[],sl=document.getElementById('sd-slider');
+const AMB='#BA7517',AX=62,AW=604,AY=8,AH=46,ROW0=114,RH=34,BX0=110,U=26;
+function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ const R=(x,y,w,ht,rx,f,b,o)=>`<rect x="${x}" y="${y}" width="${w}" height="${ht}" rx="${rx}" style="fill:${f};stroke:${b}${o||''}"/>`;
+ const none=s.res===-1;
+ // Every divisor from 1 to max: red goes over the limit, green works, plain is still in range.
+ const CW=AW/maxi,CX=v=>AX+(v-1)*CW,CM=v=>CX(v)+CW/2;
+ h+=T(AX-10,AY+20,'divisor','var(--text-secondary)',12,0,'end')+T(AX-10,AY+37,'sum','var(--text-muted)',11,0,'end');
+ for(let v=1;v<=maxi;v++){const hit=s.done&&s.res===v,isMid=s.mid===v,best=s.ans===v,over=s.low!==undefined&&v<s.low,works=s.high!==undefined&&v>s.high;
+  const k=hit||best&&!isMid?'success':isMid?'warning':over?'danger':works?'success':null;
+  const f=k?`var(--bg-${k})`:'var(--surface-2)',b=hit?'var(--text-success)':k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
+  const dim=s.done?!hit&&!none:works&&!best&&!isMid;
+  // Tried divisors show their real sum, skipped ones only which side of the limit they are on.
+  const note=s.sums[v]!==undefined?s.sums[v]:over?`&gt; ${limit}`:works?`≤ ${limit}`:'';
+  h+=`<g style="opacity:${dim?.4:1}"><rect${hit?' data-answer':''} x="${CX(v)+1}" y="${AY}" width="${CW-2}" height="${AH}" rx="6" style="fill:${f};stroke:${b}"/>`+T(CM(v),AY+20,v,t,14,1)+T(CM(v),AY+37,note,t,11)+'</g>'}
+ const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
+ // Labels closer than their own width stack instead of touching.
+ const put=[];tags.forEach(([t,v,c])=>{const x=Math.min(Math.max(CM(v),AX+10),AX+AW-18);let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-x)<58))row++;put.push([x,row]);h+=T(x,AY+AH+16+row*14,`${t} ${v}`,c,12,1)});
+ // One row per number. Each box is one group of mid units, so the boxes in a row count ceil(nums[i] / mid).
+ nums.forEach((v,i)=>{const y=ROW0+i*RH,c=s.parts[i],on=s.i===i,k=on?'warning':'accent';
+  h+=T(BX0-12,y+18,`nums[${i}] = ${v}`,on?AMB:'var(--text-primary)',12,on,'end');
+  if(c===undefined){for(let j=0;j<v;j++)h+=R(BX0+j*U+4,y+5,U-6,18,4,'var(--bg-neutral)','var(--border-strong)');return}
+  const d=s.by||s.mid;
+  for(let g=0;g<c;g++){const x=BX0+g*(d*U+8);h+=R(x,y,d*U+2,28,7,`var(--bg-${k})`,`var(--border-${k})`);
+   for(let j=0;j<d;j++){const full=g*d+j<v;h+=R(x+j*U+4,y+5,U-6,18,4,full?'var(--surface-1)':'none',full?`var(--text-${k})`:`var(--border-${k})`,full?'':';stroke-dasharray:3 3')}}
+  h+=T(AX+AW,y+18,`${v} / ${d} = ${dec(v,d)}${v%d?` → ${c}`:''}`,on?AMB:'var(--text-accent)',12,on,'end')});
+ // The sum so far, one block per group, against the limit.
+ const SY=ROW0+n*RH+32,SH=26,most=Math.max(limit,nums.reduce((a,b)=>a+b,0)),SU=Math.min(34,(AX+AW-BX0-34)/most),LX=BX0+limit*SU,sum=s.total||s.sum||0;
+ h+=T(BX0-12,SY+18,'sum','var(--text-primary)',12,0,'end');
+ h+=`<line x1="${BX0}" y1="${SY+SH+3}" x2="${BX0+most*SU}" y2="${SY+SH+3}" style="stroke:var(--border-strong);stroke-width:1"/>`;
+ let at=0;s.parts.forEach((c,i)=>{const k0=s.i===i?'warning':'accent';
+  for(let j=0;j<c;j++){const k=at+j>=limit?'danger':k0;h+=R(BX0+(at+j)*SU+1,SY,SU-2,SH,4,`var(--bg-${k})`,`var(--text-${k})`)}
+  const a=BX0+at*SU+3,b=BX0+(at+c)*SU-3;h+=`<line x1="${a}" y1="${SY+SH+8}" x2="${b}" y2="${SY+SH+8}" style="stroke:var(--text-muted);stroke-width:1.5"/>`+T((a+b)/2,SY+SH+22,c,s.i===i?AMB:'var(--text-secondary)',11,s.i===i);at+=c});
+ if(s.parts.length)h+=T(BX0+sum*SU+8,SY+18,sum,sum>limit?'var(--text-danger)':'var(--text-primary)',14,1,'start');
+ h+=`<line x1="${LX}" y1="${SY-8}" x2="${LX}" y2="${SY+SH+8}" style="stroke:var(--text-pro);stroke-width:2;stroke-dasharray:5 4"/>`+T(LX,SY-13,`limit = ${limit}`,'var(--text-pro)',12,1);
+ const nt=none?[`even dividing by ${maxi} gives ${sum} &gt; ${limit}`,'var(--text-warning)']:s.done?[`${sum} ≤ ${limit}: ${s.res} is the smallest that works`,'var(--text-success)']:s.side==='ok'?[`${sum} ≤ ${limit}: ${s.mid} works`,'var(--text-success)']:s.side==='over'?[`${sum} &gt; ${limit}: ${s.mid} is too small`,'var(--text-danger)']:s.mid!==undefined?[`each box is one group of ${s.mid}`,'var(--text-secondary)']:['which divisor keeps the sum within the limit?','var(--text-secondary)'];
+ h+=T(AX+AW,SY+SH+42,nt[0],nt[1],12,1,'end');
+ svgEl.innerHTML=h;
+ const cond=document.getElementById('sd-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
+ if(s.chk)cond.innerHTML=pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
+ else if(s.test)cond.innerHTML=pill(`sumByD(nums, ${s.mid}) &lt;= limit → ${sum} &lt;= ${limit}`,s.side==='ok'?'t':'d')+`<i>→ ${s.side==='ok'?'true: go left':'false: go right'}</i>`;
+ else if(s.done)cond.innerHTML=pill(`return ${s.res}`,none?'w':'t');
+ else cond.innerHTML='<i>sum within limit → save mid, go left · sum over limit → go right</i>'}
+const fmt=v=>v===undefined?'–':String(v);
+let cur=0,timer=null;
+function render(){const s=S[cur];const box=document.getElementById('sd-msg');box.textContent=s.msg;box.style.borderColor=s.done?`var(--border-${s.res===-1?'warning':'success'})`:'var(--border)';
+ lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
+ const v=[["low",s.low],["mid",s.mid],["high",s.high],["i",s.i],["sum",s.sum],["limit",limit],["n",n],["maxi",s.maxi],["ans",s.ans]];
+ const r=s.res===-1?'warning':'success';
+ document.getElementById('sd-vars').innerHTML=v.map(([k,x])=>`<div class="sd-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="sd-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
+ draw(s);sl.value=cur;document.getElementById('sd-count').textContent=`Step ${cur+1} / ${S.length}`}
+function stop(){clearInterval(timer);timer=null;document.getElementById('sd-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
+function pick(k){stop();which=k;build(k);cur=0;
+ document.querySelectorAll('#sd-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
+ history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
+document.getElementById('sd-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
+document.getElementById('sd-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
+document.getElementById('sd-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
+document.getElementById('sd-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
+document.getElementById('sd-reset').onclick=()=>{stop();cur=0;render()};
+sl.oninput=()=>{stop();cur=+sl.value;render()};
+document.getElementById('sd-play').onclick=function(){if(timer){stop();return}
+if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
+timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
+pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
