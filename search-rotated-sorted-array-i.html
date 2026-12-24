@@ -25,7 +25,7 @@
 .rs-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
 </style>
 <div class="rs" data-dry-run="search-rotated-sorted-array-i" data-prefix="rs">
-<h2 class="sr-only">Line-by-line dry run of searching for k in a rotated sorted array of distinct values with binary search. Example 1: nums = [4, 5, 6, 7, 0, 1, 2], k = 0 returns 4. Example 2: same nums, k = 3 returns -1. Extra case: nums = [6, 7, 0, 1, 2, 4, 5], k = 4 returns 5 and uses the right-half-sorted branch.</h2>
+<h2 class="sr-only">Line-by-line dry run of searching for k in a rotated sorted array of distinct values with binary search. Example 1: nums = [4, 5, 6, 7, 0, 1, 2], k = 0 returns 4. Example 2: same nums, k = 3 returns -1. Example 3: nums = [2, 3, 4, 5, 6, 7, 1], k = 1 returns 6.</h2>
 <div class="rs-cases" id="rs-cases" role="group" aria-label="Test case"></div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="rs-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
@@ -47,7 +47,7 @@
 const CASES={
  ex1:{tab:'Example 1: k = 0',nums:[4,5,6,7,0,1,2],k:0},
  ex2:{tab:'Example 2: k = 3',nums:[4,5,6,7,0,1,2],k:3},
- right:{tab:'Extra: right half sorted, k = 4',nums:[6,7,0,1,2,4,5],k:4},
+ ex3:{tab:'Example 3: k = 1',nums:[2,3,4,5,6,7,1],k:1},
 };
 const code=`class Solution {
 public:
