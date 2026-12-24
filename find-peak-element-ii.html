@@ -95,7 +95,7 @@ function dry(x){use(x);const S=[],st={known:4,looked:[]};
   for(let i=0;i<n;i++){const v=mat[i][c],prev=st.maxi,up=v>prev;st.i=i;st.spot=[i,c];if(up){st.maxi=v;st.index=i}
    P([L('for(int i = 0'),L('if(arr[i][col_number]'),...(up?[L('maxi = arr[i][col_number];'),L('index = i;')]:[])],up?`i = ${i}: ${v} > ${num(prev)}, the highest so far. maxi = ${v}, index = ${i}.`:`i = ${i}: ${v} is not higher than ${prev}. Row ${st.index} stays the best.`,{test:[v,prev],fresh:up})}
   const r=st.index,v=mat[r][c];st.spot=[r,c];
-  P([L('return index;')],`Every row of column ${c} is checked. return index = ${r}, where ${v} stands.`);
+  P([L('return index;')],`Every row of column ${c} is checked. return index = ${r}, where ${v} stands.`,{over:true});
   st.call=false;st.i=undefined;st.row=r;st.looked=[...st.looked,c];
   P([L('int row_index_with_largest_element =')],`row_index_with_largest_element = ${r}. ${v} is the highest in column ${c}, so it already beats the mountains above and below.`,{now:0,slot:true});
   st.left=side(r,c-1);P([L('int left = mid - 1 >= 0')],st.left===NO?`mid - 1 = -1 is outside the matrix, so left = INT_MIN: nothing higher there.`:`left = mat[${r}][${c-1}] = ${st.left}.`);
@@ -143,7 +143,7 @@ const V=Observe.create({prefix:'pk',code,observations:OBS,draw,cond,
  probe:c=>{const r=topRow(c),v=mat[r][c],w=way(c),l=side(r,c-1),q=side(r,c+1);return {looked:[c],lo:0,hi:m-1,sides:true,lines:[L('int row_index_with_largest_element ='),L('int left = mid - 1 >= 0'),L('int right = mid + 1 < m')],
   msg:`Column ${c}: the highest mountain is ${v}, in row ${r}, so up and down are lower. ${w==='peak'?`${l===NO?'There is nothing on the left':`${l} on the left is lower`} and ${q===NO?'nothing on the right':`${q} on the right is lower`} too. This is a peak 🚩.`:`But ${w==='left'?l:q} on the ${w} is higher, so this is not a peak. Which side is sure to have one?`}`}},
  vars:s=>V.free?[['column',s.k],['row',s.k===undefined?undefined:topRow(s.k)],['value',s.k===undefined?undefined:mat[topRow(s.k)][s.k]]]
-  :s.call?[['col_number',s.k],['i',s.i],['arr[i][col_number]',s.i===undefined?undefined:mat[s.i][s.k]],['maxi',s.maxi===undefined?undefined:num(s.maxi)],['index',s.index],['n',s.maxi===undefined?undefined:n]]
+  :s.call?[['col_number',s.k],['i',s.over?undefined:s.i],['arr[i][col_number]',s.i===undefined||s.over?undefined:mat[s.i][s.k]],['maxi',s.maxi===undefined?undefined:num(s.maxi)],['index',s.index],['n',s.maxi===undefined?undefined:n]]
   :[['low',s.low],['mid',s.k],['high',s.high],['row_index_…',s.row],['left',s.left===undefined?undefined:num(s.left)],['right',s.right===undefined?undefined:num(s.right)]]});
 const L=V.line;
 V.start();
