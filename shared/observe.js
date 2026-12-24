@@ -1,5 +1,5 @@
-// Pages for "binary search on the answer": an Observe view, where the reader tries candidate answers
-// and collects four observations, then a line-by-line dry run. Load in <head> with observe.css.
+// Pages with an Observe view, where the reader tries candidate answers and collects four observations,
+// followed by a line-by-line dry run. Load in <head> with observe.css.
 //
 //   const V = Observe.create({
 //     prefix: 'ko',              // ids are ko-svg, ko-msg, ...; the root is <div class="ob" data-prefix="ko">
@@ -18,10 +18,12 @@
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
 //
-// Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow }.
+// Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow, from, size, mirror, slide }.
 // At each stop the emoji walks to `at`, the shapes with data-b in `take` fly to `into` (default: the
 // actor), the ones in `show` pop up where they are, and the shape with data-h = `slot` appears. The svg always holds the finished step, so an
 // animation that is cut short, skipped or switched off never leaves anything wrong on screen.
+// `from` is where a new actor starts, `size` its font size, and mirror: [1, 1, 0] makes the first two faces look the other way.
+// slide: [{ id, by: [dx, dy] }] moves shapes with data-b to their place, from where they were a step ago.
 window.Observe = (() => {
   const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -134,7 +136,7 @@ window.Observe = (() => {
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
-    //   tone: v => 'danger' | 'success' | '', note: v => text instead of the number, and tags: [[text, v, colour]]
+    //   tone: (v, known) => 'danger' | 'success' | '', note: (v, known) => text instead of the number, and tags: [[text, v, colour]]
     //   when the row is not a low / high search, legend: other colours for the key than `words` }
     function row(s, r) {
       const list = r.values, w = AW / list.length, wide = w >= 24, X = v => AX + (v - list[0]) * w, C = v => X(v) + w / 2, y = ROW_Y;
@@ -145,7 +147,7 @@ window.Observe = (() => {
         const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && [].concat(s.hit === undefined ? s.res : s.hit).includes(v), ink = c ? `var(--text-${c})` : '';
         g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + (wide ? 1.5 : 0.5)}" y="${y}" width="${w - (wide ? 3 : 1)}" height="${ROW_H}" rx="${wide ? 6 : 3}" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
           + (wide || v % 5 === 0 || now ? text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', wide ? 15 : 10, 1) : '')
-          + (known || r.note?.(v) ? text(C(v), y + 35, r.note?.(v) || r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
+          + (known || r.note?.(v, known) ? text(C(v), y + 35, r.note?.(v, known) || r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
       }
       if (s.ans !== undefined && s.ans !== -1) g += text(C(s.ans), y - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${y - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
       const under = y + ROW_H + 17, placed = [];
@@ -166,11 +168,11 @@ window.Observe = (() => {
     }
 
     // The actor lives in a data-own layer, which shared/motion.js leaves alone.
-    function act({ at: rest, faces, stops = [], grow = [] }) {
-      const own = svg.querySelector('[data-own]'), from = spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
+    function act({ at: rest, faces, stops = [], grow = [], slide = [], from: home, size: font = 22, mirror = [] }) {
+      const own = svg.querySelector('[data-own]'), from = home || spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
       spot = rest;
-      const face = (t, opacity) => `<text text-anchor="middle" y="8" style="font-size:22px;opacity:${opacity}">${t}</text>`;
-      own.innerHTML = `<g style="transform:${put(rest).transform}"><g>${face(faces[0], 0)}${face(faces[1], 0)}${face(faces[2], 1)}</g></g>`;
+      const face = (i, opacity) => `<text text-anchor="middle" y="${Math.round(font * 0.36)}" style="font-size:${font}px;opacity:${opacity}${mirror[i] ? ';transform:scaleX(-1)' : ''}">${faces[i]}</text>`;
+      own.innerHTML = `<g style="transform:${put(rest).transform}"><g>${face(0, 0)}${face(1, 0)}${face(2, 1)}</g></g>`;
       if (still || calm.matches || !own.animate) return;
       // Shared motion reacts to the redraw in a microtask of its own; start after it.
       queueMicrotask(() => {
@@ -180,6 +182,7 @@ window.Observe = (() => {
           // Only animate here. Changing a style would look like a new step to shared/motion.js.
           svg.querySelector(`[data-b="${id}"]`).animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 340, delay: i * 25, fill: 'backwards', easing: 'ease-out' });
         });
+        for (const { id, by } of slide) svg.querySelector(`[data-b="${id}"]`).animate([{ transform: `translate(${by[0]}px, ${by[1]}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 650, easing: 'ease-in-out' });
         if (!stops.length) { if (from.some((v, i) => v !== rest[i])) body.animate([put(from), put(rest)], { duration: 350, easing: 'ease-in-out' }); return; }
         const wait = 300, per = Math.min(430, (free() ? 2600 : 1000) / stops.length), last = wait + per * stops.length, total = last + 250;
         // Frames are [time, style, easing until the next frame].

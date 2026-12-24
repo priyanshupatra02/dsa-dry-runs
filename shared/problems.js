@@ -46,6 +46,23 @@ window.DRY_RUNS = [
         ],
       },
       {
+        id: 'find-the-repeating-and-missing-number',
+        name: 'Find the repeating and missing number',
+        input: 'nums = [1, 2, 3, 6, 7, 5, 7]; [3, 5, 4, 1, 1]',
+        approaches: [
+          { href: 'find-the-repeating-and-missing-number.html', label: 'Optimal Approach (Math)', tab: 'Optimal (Math)', time: 'O(n)' },
+        ],
+      },
+      {
+        id: 'reverse-pairs',
+        name: 'Reverse Pairs',
+        input: 'nums = [6, 4, 1, 2, 7]; [5, 4, 4, 3, 3]',
+        approaches: [
+          { href: 'reverse-pairs-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n²)' },
+          { href: 'reverse-pairs.html', label: 'Optimal Approach (Merge Sort)', tab: 'Optimal (Merge Sort)', time: 'O(n log n)' },
+        ],
+      },
+      {
         id: 'maximum-product-subarray',
         name: 'Maximum Product Subarray',
         input: 'nums = [-1, 3, -2, -4]; [4, 5, 3, 7, 1, 2]; [-5, 0, -2]; [0, 3, 4, 0]',

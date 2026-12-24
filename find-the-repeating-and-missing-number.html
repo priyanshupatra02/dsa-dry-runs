@@ -1,0 +1,140 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the repeating and missing number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-the-repeating-and-missing-number" data-prefix="mr">
+<h2 class="sr-only">Find the repeating and missing number, nums = 1, 2, 3, 6, 7, 5, 7, answer 7 and 4. First an observation view with packs of cookies: compare sums and sums of squares, and find why they give x minus y and x plus y. Then a line-by-line dry run of the code, and Example 1 with 3, 5, 4, 1, 1, answer 1 and 2.</h2>
+</div>
+<script>
+const MAIN_CASE=[1,2,3,6,7,5,7],EX1=[3,5,4,1,1];
+const code=`//OPTIMAL APPROACH
+class Solution {
+public:
+    vector<int> findMissingRepeatingNumbers(vector<int> nums) {
+        long long n = nums.size();
+        long long s = 0, sN = 0, s2 = 0, s2N = 0;
+        for(int i = 0; i < n; i++){
+            s += nums[i];
+            s2 += (long long) nums[i] * (long long) nums[i];
+        }
+        sN = n * (n + 1) / 2;
+        s2N = n * (n + 1) * ((2 * n) + 1) / 6;
+        long long val1 = s - sN; //x - y
+        long long val2 = s2 - s2N; //x + y
+        val2 = val2 / val1;
+        long long x = (val1 + val2) / 2;
+        long long y = val2 - x;
+
+        return {(int)x, (int)y};
+    }
+};`;
+const total=l=>l.reduce((a,b)=>a+b,0),sq=v=>v*v,upTo=c=>Array.from({length:c},(_,i)=>i);
+// S1, S2: sums of nums and of its squares. N1, N2: the same for 1 to n. D = x - y, Q = x² - y².
+let nums,n,S1,S2,N1,N2,D,Q,X,Y,U,GAP;
+function use(a){nums=a;n=a.length;S1=total(a);S2=total(a.map(sq));N1=n*(n+1)/2;N2=n*(n+1)*(2*n+1)/6;D=S1-N1;Q=S2-N2;X=(D+Q/D)/2;Y=Q/D-X;U=Math.floor(Math.min(19,98/n));GAP=Math.min(34,(612-S1*U)/(n-1))}
+const mate=v=>v-D,real=v=>v>=1&&v<=n,packsOf=v=>nums.filter(q=>q===v).length,area=v=>sq(v)-sq(mate(v));
+const OBS=[
+ {t:'The total is off by x - y',d:'Sizes that came once cancel out. x is in there once too often, y not at all.'},
+ {t:'One clue leaves several pairs',d:'Many pairs have the same difference. Two unknowns need a second equation.'},
+ {t:'Squares tell the pairs apart',d:'Add up v * v instead of v. Now the total is off by x² - y², which is different for every pair.'},
+ {t:'Dividing gives x + y',d:'x² - y² = (x - y) * (x + y). From the difference and the sum we get x, then y.'},
+];
+function observe(){use(MAIN_CASE);const S=[],p=V.pill;
+ const O=(top,lines,msg,c,x)=>S.push(Object.assign({top,lines,msg,c,known:S.length?S[S.length-1].known:0},x||{}));
+ O('packs',[MAIN],`A shop ordered ${n} packs of cookies 🍪, one of each size from 1 to ${n}. But one size, x, came twice, so another size, y, is missing. With ${n} packs you can see it. How does a program find both in one walk, without a list of what it saw? Click a size in the bottom row to let the hamster count its packs, or press Next for a guided tour.`,'<i>two unknowns: x came twice, y is missing</i>',{});
+ O('packs',[L('s += nums[i];'),L('sN = n *'),L('long long val1 =')],`The hamster counts cookies instead of packs: ${nums.join(' + ')} = ${S1}. The order was 1 + 2 + ... + ${n} = ${N1}. Every size that came once is in both totals and cancels out. x is in the first total once more, y only in the second. Observation 1: ${S1} - ${N1} = ${D} = x - y.`,p(`x - y = ${S1} - ${N1} = ${D}`,'a'),{known:1,now:0,eat:true});
+ O('pairs',[L('long long val1 =')],`x is ${D} bigger than y. So x can't be 1, 2 or 3, because there is no size below 1. But ${fits().map(v=>`${v} and ${mate(v)}`).join(', ').replace(/, ([^,]*)$/,' or $1')} would all give the same total. Observation 2: one equation is not enough for two unknowns. We need a second clue from the same packs.`,p(`x - y = ${D}`,'a')+`<i>→ ${fits().length} pairs fit</i>`,{known:2,now:1,all:true});
+ O('trays',[L('s2 += '),L('s2N = n *'),L('long long val2 =')],`Now turn each pack into a square tray: a pack of 3 becomes 3 rows of 3 cookies. Again everything that came once cancels out, so the trays are off by x² - y²: ${S2} - ${N2} = ${Q}. The pairs would give ${fits().map(area).join(', ').replace(/, ([^,]*)$/,' and $1')}. Observation 3: this time only one pair fits, ${X} and ${Y}.`,p(`x - y = ${D}`,'a')+p(`x² - y² = ${S2} - ${N2} = ${Q}`,'a'),{known:3,now:2,all:true,every:true});
+ O('cut',[L('val2 = val2 / val1;')],`We don't have to try the pairs. Take the ${X} x ${X} tray and cut ${Y} x ${Y} out of it: ${Q} cookies are left. Cut off the piece above, turn it and put it next to the other one. That is a strip, x - y = ${D} high and x + y = ${X+Y} wide. Observation 4: ${Q} / ${D} = ${X+Y} = x + y.`,p(`x + y = ${Q} / ${D} = ${X+Y}`,'a'),{known:4,now:3,all:true,k:X,strip:true});
+ O('sum',[L('long long x ='),L('long long y =')],`Put the ${X+Y} and the ${D} together: y plus the difference is another x. So ${X+Y} + ${D} = ${X+Y+D} is two times x. That gives x = ${X+Y+D} / 2 = ${X} and y = ${X+Y} - ${X} = ${Y}. One walk over the packs, a few sums, no list. Press Next to watch the code do it.`,p(`x = (${D} + ${X+Y}) / 2 = ${X}`,'t')+p(`y = ${X+Y} - ${X} = ${Y}`,'t'),{all:true,k:X,solved:true});
+ return S}
+const fits=()=>upTo(n).map(i=>i+1).filter(v=>real(mate(v)));
+function dry(a){use(a);const S=[],st={known:4,top:'trays',sum:0,i:-1},p=V.pill;
+ const P=(lines,msg,c,x)=>S.push(Object.assign({},st,{msg,lines,c},x||{}));
+ P([MAIN],`nums = [${nums.join(', ')}]: ${n} values from 1 to ${n}. One of them came twice, that is x. One is missing, that is y. The picture shows every value as a pack of cookies.`,'<i>return {x, y}</i>',{sum:undefined});
+ st.n=n;P([L('long long n = nums.size();')],`n = ${n}. The sums below can get big, so the code uses long long instead of int.`,p(`n = ${n}`,'a'),{sum:undefined});
+ st.s=st.s2=st.sN=st.s2N=0;P([L('long long s = 0, sN = 0')],'s and s2 will add up what is in nums. sN and s2N will hold what 1 to n should add up to. All four start at 0.',p('s = sN = s2 = s2N = 0','a'));
+ nums.forEach((v,i)=>{const a=st.s,b=st.s2;st.i=i;st.k=v;st.s=st.sum=a+v;st.s2=b+v*v;
+  P([L('for(int i = 0;'),L('s += nums[i];'),L('s2 += ')],`i = ${i}: nums[${i}] = ${v}. s = ${a} + ${v} = ${st.s}: one front row more. s2 = ${b} + ${v} * ${v} = ${st.s2}: the whole tray.${i?'':' The casts to long long keep nums[i] * nums[i] from overflowing.'}`,p(`i &lt; n → ${i} &lt; ${n}`,'t')+p(`s += ${v}`)+p(`s2 += ${v} * ${v}`),{add:true,ix:i})});
+ st.k=undefined;P([L('for(int i = 0;')],`i = ${n} is not < ${n}, so the loop ends. nums adds up to s = ${S1}, its squares add up to s2 = ${S2}.`,p(`i &lt; n → ${n} &lt; ${n}`,'w')+'<i>→ false, exit loop</i>',{ix:n});
+ st.sN=N1;P([L('sN = n *')],`sN = ${n} * ${n+1} / 2 = ${N1}: what 1 + 2 + ... + ${n} adds up to, without a loop. In the picture these are the front rows of the order, one pack of each size.`,p(`${n} * ${n+1} / 2 = ${N1}`,'a'),{top:'order',front:true});
+ st.s2N=N2;P([L('s2N = n *')],`s2N = ${n} * ${n+1} * ${2*n+1} / 6 = ${N2}: the same for the squares, 1 + 4 + 9 + ... + ${n*n}. These are all trays of the order.`,p(`${n} * ${n+1} * ${2*n+1} / 6 = ${N2}`,'a'),{top:'order'});
+ st.val1=D;P([L('long long val1 =')],`val1 = s - sN = ${S1} - ${N1} = ${D}. Values that came once are in both sums and cancel out. x is in s once more, y only in sN. So val1 = x - y${D<0?', and it is negative because y is bigger than x':''}.`,p(`s - sN = ${S1} - ${N1} = ${D}`,'a')+'<i>= x - y</i>',{now:0});
+ st.val2=Q;P([L('long long val2 =')],`val2 = s2 - s2N = ${S2} - ${N2} = ${Q}. The same with squares, so this is x² - y²: ${D>0?'the x tray without the y tray':'the y tray without the x tray, with a minus'}. The comment in the code says x + y, but that is only true after the next line.`,p(`s2 - s2N = ${S2} - ${N2} = ${Q}`,'a')+'<i>= x² - y²</i>',{now:2,top:'cut'});
+ st.val2=X+Y;P([L('val2 = val2 / val1;')],`x² - y² = (x - y) * (x + y). So dividing by val1 leaves x + y: val2 = ${Q} / ${D} = ${X+Y}. val1 is never 0, because x and y are different numbers.`,p(`val2 / val1 = ${Q} / ${D} = ${X+Y}`,'a')+'<i>= x + y</i>',{now:3,top:'cut',strip:true});
+ st.top='sum';st.x=X;st.k=X;P([L('long long x =')],`x = (${D} + ${X+Y}) / 2 = ${X}. In (x - y) + (x + y) the y cancels out and x is there twice, so half of it is x.`,p(`(val1 + val2) / 2 = ${D+X+Y} / 2 = ${X}`,'a'),{now:3});
+ st.y=Y;st.k=Y;P([L('long long y =')],`y = val2 - x = ${X+Y} - ${X} = ${Y}. That is what is left of x + y.`,p(`val2 - x = ${X+Y} - ${X} = ${Y}`,'a'),{solved:true});
+ P([L('return {(int)x, (int)y};')],`return {${X}, ${Y}}: ${X} came twice and ${Y} is missing. One walk over nums and a few sums, so the time is O(n), with O(1) extra space. The casts turn the two values back into int.`,'',{top:'packs',mark:true,done:true,res:`{${X}, ${Y}}`,hit:[X,Y]});
+ return S}
+const BASE=124;
+// A block of w x h cookies seen from above. With an id it can pop up.
+const block=(x,y,w,h,u,c,id,o)=>`<g${id?` data-b="${id}"`:''} x="${x+w*u/2}" y="${y+h*u/2}" style="transform-box:fill-box;transform-origin:50% 100%;opacity:${o===undefined?1:o}"><path d="${upTo(w*h).map(i=>`M${x+(i%w)*u+1} ${y+Math.floor(i/w)*u+1}h${u-2}v${u-2}h${2-u}z`).join('')}" style="fill:var(--bg-${c});stroke:var(--border-${c})"/></g>`;
+const hollow=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" style="fill:none;stroke:${c||'var(--border-strong)'};stroke-dasharray:3 3"/>`;
+const places=l=>{let x=V.AX;return l.map(v=>{const at=x;x+=v*U+GAP;return at})},ids=i=>upTo(nums[i]).map(q=>`c${i}-${q}`),range=i=>upTo(nums[i]).map(q=>total(nums.slice(0,i))+q);
+const row=(i,x,o)=>upTo(nums[i]).map(q=>V.emoji(x+(q+.5)*U,BASE-U*.18,'🍪',U*.9,`c${i}-${q}`,o)).join('');
+const TOP={
+ // The order as empty boxes, and under it the packs that came.
+ packs(s){const T=V.text,O=places(upTo(n).map(i=>i+1)),P=places(nums),at=i=>[P[i]+nums[i]*U/2,BASE-U-18];
+  let g=T(10,43,'order','',12,0,'start')+T(10,BASE-3,'packs','',12,0,'start');
+  O.forEach((x,i)=>{const v=i+1,no=s.mark&&v===Y;g+=hollow(x,28,v*U,22,no?'var(--text-danger)':'')+T(x+v*U/2,43,v,no?'var(--text-danger)':'',12,no)+(no?T(x+v*U/2,66,'missing','var(--text-danger)',12,1):'')});
+  nums.forEach((v,i)=>{const on=s.mark&&v===X||s.count&&v===s.k;
+   if(on)g+=`<rect${s.count?` data-b="m${i}"`:''} x="${P[i]-5}" y="${BASE-U-6}" width="${v*U+10}" height="${U+25}" rx="8" style="transform-box:fill-box;transform-origin:center;fill:none;stroke:var(--text-success);stroke-width:1.5"/>`;
+   g+=row(i,P[i],s.eat||V.free&&!s.count&&s.known?.25:1)+T(P[i]+v*U/2,BASE+14,v,on?'var(--text-success)':'var(--text-primary)',12,1)});
+  return {svg:g,at:at(s.count||s.eat||s.known?n-1:0),stops:s.count?nums.map((v,i)=>({at:at(i),show:v===s.k?[`m${i}`]:[],slot:i})):s.eat?nums.map((_,i)=>({at:at(i),take:ids(i),slot:range(i)})):[]}},
+ // Every pack as a square tray. s adds the front rows, s2 adds whole trays.
+ trays(s){const T=V.text,P=places(nums),end=V.free?n-1:s.i,h=i=>i<=end?nums[i]:1,at=i=>[P[i]+nums[i]*U/2,BASE-h(i)*U-11],side=P[n-1]+nums[n-1]*U<500,cx=side?P[n-1]+nums[n-1]*U+30:V.AX;
+  let g=T(10,BASE-3,'packs','',12,0,'start')+T(cx,20,'front row: nums[i]','',12,0,'start')+T(cx,38,'whole tray: nums[i]²','',12,0,'start');
+  nums.forEach((v,i)=>{if(i<=end)g+=block(P[i],BASE-v*U,v,v,U,'warning',`t${i}`);g+=row(i,P[i],1)+T(P[i]+v*U/2,BASE+15,v,i===s.ix?V.AMB:'var(--text-primary)',12,1)});
+  return {svg:g,at:at(Math.max(end,0)),stops:s.every?nums.map((_,i)=>({at:at(i),show:[`t${i}`]})):s.add?[{at:at(end),show:[`t${end}`],take:ids(end),slot:range(end)}]:[]}},
+ order(s){const T=V.text,l=upTo(n).map(i=>i+1),P=places(l);
+  let g=T(10,BASE-3,'order','',12,0,'start')+T(V.AX,20,`front rows: sN = ${N1}`,s.front?V.AMB:'',12,s.front,'start')+T(V.AX,38,`whole trays: s2N${s.front?'':` = ${N2}`}`,s.front?'':V.AMB,12,!s.front,'start');
+  l.forEach((v,i)=>{g+=(s.front?hollow(P[i],BASE-v*U,v*U,v*U):block(P[i],BASE-v*U,v,v,U,'accent',`t${i}`))+(s.front?block(P[i],BASE-U,v,1,U,'accent',`t${i}`):'')+T(P[i]+v*U/2,BASE+15,v,'var(--text-primary)',12,1)});
+  return {svg:g,at:[P[n-1]+n*U/2,BASE-n*U-11],stops:[],grow:l.map((_,i)=>`t${i}`)}},
+ // All pairs with the right difference: x above y.
+ pairs(s){const T=V.text,l=fits(),u=14,w=(V.AW-total(l)*u)/(l.length-1);let g='',x=V.AX;const mid=[];
+  l.forEach((v,j)=>{const on=s.k===v,y=mate(v);mid.push(x+v*u/2);
+   g+=`<g data-b="p${j}" style="transform-box:fill-box;transform-origin:center;opacity:${real(s.k)&&!on?.45:1}">`+T(x,62,`${v} and ${y}`,on?V.AMB:'var(--text-primary)',13,1,'start')+block(x,72,v,1,u,'success')+block(x,90,y,1,u,'accent')+hollow(x+y*u+1,91,D*u-2,u-2,V.AMB)+T(x+(y+D/2)*u,120,D,V.AMB,12,1)+'</g>';x+=v*u+w});
+  const j=l.indexOf(s.k);return {svg:T(10,83,'x','',12,0,'start')+T(10,101,'y','',12,0,'start')+g,at:[mid[j<0?(s.k?0:l.length-1):j],34],stops:s.now===undefined?[]:mid.map((m,j)=>({at:[m,34],show:[`p${j}`]}))}},
+ // The bigger tray without the smaller one, and the same cookies again as one strip.
+ cut(s){const T=V.text,x=V.free?s.k:X,y=V.free?mate(x):Y;if(!real(y))return {svg:T(V.AX+V.AW/2,80,`x = ${x} needs y = ${y}: there is no such size`,'var(--text-danger)',13,1),at:[V.AX+V.AW/2,48],stops:[]};
+  const A=Math.max(x,y),B=Math.min(x,y),d=A-B,u=Math.floor(Math.min(24,105/A)),x0=130,y0=124-A*u,x1=390,y1=Math.round(74-d*u/2),say=(t,v)=>V.free?`${t} = ${v}`:t,big=x>y?say('x',x):say('y',y),small=x>y?say('y',y):say('x',x);
+  let g=block(x0,y0+B*u,A,d,u,'warning')+block(x0,y0,d,B,u,'accent','a',s.strip?.35:1)+hollow(x0+d*u+1,y0+1,B*u-2,B*u-2)+T(x0+A*u/2,141,big,'var(--text-primary)',12,1)+(small.length*7.4<B*u-10?T(x0+(d+B/2)*u,y0+B*u/2+4,small,'',12):T(x0+A*u+8,y0+B*u/2+4,small,'',12,0,'start'));
+  if(!s.strip)return {svg:g+T(x1-90,72,`${V.free?`${sq(x)} - ${sq(y)} = ${sq(x)-sq(y)}`:`x² - y² = ${Q}`}`,'var(--text-primary)',14,1,'start')+T(x1-90,92,V.free?sq(x)-sq(y)===Q?'exactly what the trays are off by':`but the trays are off by ${Q}`:D>0?`${Q} cookies too many`:`${-Q} cookies too few`,V.free?sq(x)-sq(y)===Q?'var(--text-success)':'var(--text-danger)':'',12,0,'start'),at:[x0-24,y0+A*u/2],stops:[]};
+  g+=block(x1,y1,A,d,u,'warning')+block(x1+A*u,y1,B,d,u,'accent','b')+T(x1+(A+B)*u/2,y1-10,`x + y = ${A+B}`,V.AMB,13,1)+T(x1-10,y1+d*u/2+4,`x - y = ${x-y}`,'',12,0,'end')+T(x1+(A+B)*u/2,y1+d*u+18,`${x>y?'':'-'}${d*(A+B)} cookies`,'',12);
+  return {svg:g,at:[x1+(A+B)*u+24,y1+d*u/2],stops:[{at:[x0-24,y0+B*u/2],take:['a']},{at:[x1+(A+B)*u+24,y1+d*u/2],show:['b']}]}},
+ // x + y plus x - y: two rows that are both as long as x.
+ sum(s){const T=V.text,u=24,x0=150,d=Math.abs(D),tx=x0+Math.max(X,Y)*u+40;
+  return {svg:T(x0-12,64,'x',s.k===X?V.AMB:'',13,1,'end')+block(x0,48,X,1,u,'success')+T(x0-12,100,'y',s.solved?V.AMB:'',13,1,'end')+block(x0,84,Math.min(X,Y),1,u,'accent')+(D>0?block(x0+Y*u,84,D,1,u,'warning','d'):block(x0+X*u,84,d,1,u,'danger','d',.6))
+   +T(x0+(Math.min(X,Y)+d/2)*u,126,D>0?`+ ${D}`:`- ${d}`,V.AMB,12,1)+T(tx,64,`x + y = ${X+Y}, x - y = ${D}`,'',12,0,'start')+T(tx,84,`${X+Y} ${D>0?'+':'-'} ${d} = ${X+Y+D}: two rows of ${X}`,'var(--text-primary)',12,1,'start')+(s.solved?T(tx,104,`y = ${X+Y} - ${X} = ${Y}`,'var(--text-primary)',12,1,'start'):''),
+   at:[x0+(Math.min(X,Y)+d/2)*u,30],stops:s.y===undefined?[{at:[x0+(Math.min(X,Y)+d/2)*u,30],show:['d']}]:[]}},
+};
+function draw(s){const {text:T,AMB}=V,lvl=s.lvl===undefined?s.known:s.lvl,p=TOP[s.top](s),looks=V.free&&!lvl;
+ const came=V.free?S1:s.sum,off=came-N1,ruled=v=>looks?packsOf(v)!==2:!real(mate(v))||lvl>2&&area(v)!==Q;
+ let g=p.svg;
+ if(looks)g+=V.slots({label:'looks',items:s.count?nums:[],limit:n,name:`n = ${n}`,w:44,kind:i=>nums[i]===s.k?'success':'warning',sum:s.count?`size ${s.k} ${['never came','came once','came twice'][packsOf(s.k)]}: ${n} looks for one size`:'',sumColor:AMB});
+ else if(came!==undefined)g+=V.slots({label:'cookies',items:Array(came).fill(''),limit:N1,w:Math.min(34,612/Math.max(S1,N1)),name:V.free||s.sN?`${V.free?'order':'sN'} = ${N1}`:`1 to ${n}`,kind:i=>i<N1?'warning':'danger',
+  sum:V.free||s.sN?`${came} - ${N1} = ${off}: ${Math.abs(off)} too ${off>0?'many':'few'}`:came?`s = ${came}`:'',sumColor:V.free||s.sN?'var(--text-danger)':AMB});
+ g+=V.row(s,V.free?{label:'size',sub:looks?'packs':lvl>2?'x² - y²':'y',values:upTo(n).map(i=>i+1),val:()=>'',unit:'',good:()=>true,words:['can\'t be x','x: came twice'],hint:looks?'click a size to count its packs':'click a size to try it as x',aria:v=>`Try size ${v} as x`,
+   note:(v,known)=>!known?undefined:looks?['never','once','twice'][packsOf(v)]:!real(mate(v))?'no y':lvl>2?String(area(v)):`y = ${mate(v)}`,
+   tone:(v,known)=>!known?'':ruled(v)?'danger':looks||lvl>2?'success':''}
+  :{label:'size',sub:'1 to n',values:upTo(n).map(i=>i+1),val:()=>'',unit:'',good:()=>true,words:['can\'t be x','x and y'],hint:'',aria:()=>'',
+   note:v=>v===s.x?'x':v===s.y?'y':s.val1!==undefined&&s.x===undefined?real(mate(v))?`y = ${mate(v)}`:'no y':' ',
+   tone:v=>v===s.x||v===s.y?'success':s.val1!==undefined&&s.x===undefined&&!real(mate(v))?'danger':'',tags:s.add?[['nums[i]',s.k,AMB]]:s.done?[['twice',X,'var(--text-success)'],['missing',Y,'var(--text-success)']]:[]});
+ return {svg:g,actor:{at:p.at,faces:['🐹','😋',s.done||s.eat?'😋':'🐹'],stops:p.stops,grow:p.grow}}}
+const V=Observe.create({prefix:'mr',code,observations:OBS,draw,cond:s=>s.c,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1800},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1800}],
+ probe:(v,found)=>{const y=mate(v),p=V.pill,none=`If x = ${v}, then y = ${v} - ${D} = ${y}. There is no such size, so x can't be ${v}.`;
+  if(!found){const c=packsOf(v);return {lvl:0,top:'packs',count:true,lines:[MAIN],c:p(`size ${v}: ${c} ${c===1?'pack':'packs'}`,c===2?'t':'d'),msg:`The hamster looks at all ${n} packs. Size ${v} ${c===2?'came twice, so this is x. But which size is missing?':c?'came once, so it is neither x nor y.':'never came, so this is y. But which size came twice?'} That was ${n} looks for one size. Can one walk be enough for all sizes?`}}
+  if(found<3)return {lvl:found,top:'pairs',eat:false,lines:[L('long long val1 =')],c:p(`y = ${v} - ${D} = ${y}`,real(y)?'a':'d'),msg:real(y)?`If x = ${v}, then y = ${v} - ${D} = ${y}. That fits the clue, but it is not the only pair that does. What else can we find out about the packs?`:none};
+  return {lvl:found,top:'cut',strip:false,every:false,solved:false,lines:[L('long long val2 =')],c:real(y)?p(`${v} * ${v} - ${y} * ${y} = ${area(v)}`,area(v)===Q?'t':'d')+`<i>${area(v)===Q?'=':'is not'} ${Q}</i>`:p(`y = ${v} - ${D} = ${y}`,'d'),msg:!real(y)?none:`If x = ${v}, then y = ${y}, and the trays would be off by ${sq(v)} - ${sq(y)} = ${area(v)}. They are off by ${Q}. ${area(v)===Q?`So ${X} is the size that came twice, and ${Y} is missing.`:'So it is another pair.'}`}},
+ vars:s=>V.free?[['x - y',s.known>0?D:undefined],['x² - y²',s.known>2?Q:undefined],['x + y',s.known>3?X+Y:undefined],['x',s.solved?X:undefined],['y',s.solved?Y:undefined]]
+  :[['n',s.n],['i',s.ix],['nums[i]',s.ix<n?nums[s.ix]:undefined],['s',s.s],['sN',s.sN],['val1',s.val1],['s2',s.s2],['s2N',s.s2N],['val2',s.val2],['x',s.x],['y',s.y]]});
+const L=V.line,MAIN=L('vector<int> findMissingRepeatingNumbers(');
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

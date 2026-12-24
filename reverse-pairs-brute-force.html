@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs: brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="reverse-pairs" data-prefix="rb">
+<h2 class="sr-only">Reverse pairs, brute force, nums = 6, 4, 1, 2, 7, answer 3. First an observation view with a school of fish: a fish can eat a fish behind it that is less than half its size, so find out what makes a pair and how many looks it takes. Then a line-by-line dry run of the code, and Example 2 with 5, 4, 4, 3, 3, answer 0.</h2>
+</div>
+<script>
+const EX1=[6,4,1,2,7],EX2=[5,4,4,3,3];
+const code=`//BRUTE FORCE
+class Solution {
+public:
+    int reversePairs(vector<int>& nums) {
+        int n = nums.size();
+        long long count = 0;
+        for(int i = 0; i < n - 1; i++){
+            for(int j = i + 1; j < n; j++){
+                if(i < j && nums[i] > (2 * (long long) nums[j])){
+                    count++;
+                }
+            }
+        }
+        return (int)count; 
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,upTo=c=>Array.from({length:c},(_,i)=>i),and=l=>l.length<2?l.join():`${l.slice(0,-1).join(', ')} and ${l[l.length-1]}`;
+let nums,n,MAX,LOOKS;
+function use(a){nums=a;n=a.length;MAX=Math.max(...a);LOOKS=n*(n-1)/2}
+const prey=i=>upTo(n).filter(j=>j>i&&F.eats(nums[i],nums[j])),look=(i,j)=>i*n-i*(i+1)/2+j-i-1;
+const ALL=()=>upTo(n).flatMap(i=>prey(i).map(j=>[i,j]));
+const OBS=[
+ {t:'A pair needs two things',d:'Fish j swims behind fish i (i < j), and fish i is more than twice as big.'},
+ {t:'Exactly twice is not enough',d:'The test is >, not >=. A fish of exactly half the size gets away.'},
+ {t:'Only look behind',d:'j starts at i + 1. So every pair gets one look, and never the wrong way round.'},
+ {t:'Every pair costs a look',d:'n * (n - 1) / 2 looks, so O(n²): fine for a few numbers, too slow for many.'},
+];
+function observe(){use(EX1);const S=[];
+ const O=(i,lines,msg,x)=>S.push(Object.assign({k:i,lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,[L('int reversePairs(')],`A school of fish 🐟 swims to the left, nums[0] in front. The number is the size of the fish. A fish can turn around and eat a fish behind it, but only if it is more than twice as big. How many such pairs are there? Click a fish in the bottom row to send it hunting, or press Next for a guided tour.`);
+ O(0,[L('if(i < j && nums[i] >')],`Fish 6 turns around. Two fish of size 4 make 8, that is too big. But 2 * 1 = 2 and 2 * 2 = 4 are smaller than 6, so it can eat fish 1 and fish 2. 2 * 7 = 14 is too big again. Observation 1: a pair needs i < j, so j swims behind i, and nums[i] > 2 * nums[j]. That makes 2 pairs.`,{known:1,now:0});
+ O(1,[L('if(i < j && nums[i] >')],`Fish 4 can eat fish 1. Fish 2 is exactly half as big: 4 > 2 * 2 is false, so it gets away. Observation 2: more than twice as big means >, not >=. 1 pair.`,{known:2,now:1});
+ O(4,[L('for(int j = i + 1;')],`Fish 7 is the biggest of all, but nobody swims behind it: no pairs. Observation 3: a fish only has to look at the fish behind it. So j starts at i + 1, and no pair is looked at twice.`,{known:3,now:2});
+ O(undefined,[L('for(int i = 0;'),L('for(int j = i + 1;'),L('count++;')],`Let every fish look: ${upTo(n).map(i=>prey(i).length).join(' + ')} = ${ALL().length} pairs. That took ${upTo(n-1).map(i=>n-1-i).join(' + ')} = ${LOOKS} looks, which is n * (n - 1) / 2. Observation 4: the looks grow like n². With 50000 numbers it is more than a billion. The optimal page sorts to skip most of them. Press Next to watch this code first.`,{known:4,now:3,all:true});
+ return S}
+function dry(a){use(a);const S=[],st={known:4,count:0};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ P([L('int reversePairs(')],`nums = [${nums.join(', ')}]. Count the pairs with i < j and nums[i] > 2 * nums[j].`,{count:undefined});
+ st.n=n;P([L('int n = nums.size();')],`n = ${n} fish.`,{count:undefined});
+ P([L('long long count = 0;')],'count = 0: no pair found yet.');
+ for(let i=0;i<n-1;i++){st.i=st.k=i;st.j=undefined;
+  P([L('for(int i = 0;')],`i = ${i}: ${i} < ${n-1} is true. Fish nums[${i}] = ${nums[i]} turns around and looks at every fish behind it, from j = ${i+1} on.`,{c:V.pill(`i &lt; n - 1 → ${i} &lt; ${n-1}`,'t'),now:2,start:true});
+  for(let j=i+1;j<n;j++){st.j=j;const hit=F.eats(nums[i],nums[j]);if(hit)st.count++;
+   P([L('for(int j = i + 1;'),L('if(i < j && nums[i] >'),...(hit?[L('count++;')]:[])],`j = ${j}: nums[${j}] = ${nums[j]}. ${nums[i]} > 2 * ${nums[j]} = ${2*nums[j]} is ${hit?`true: fish ${nums[i]} can eat fish ${nums[j]}, a reverse pair. count = ${st.count}.`:`false: ${nums[i]===2*nums[j]?'exactly twice as big is not enough':'too big to eat'}.`}${!i&&j===1?' i < j is always true here, because j starts at i + 1. The cast to long long keeps 2 * nums[j] from overflowing.':''}${j===n-1?' That was the last fish.':''}`,
+    {c:V.both([[`i &lt; j → ${i} &lt; ${j}`,true],[`nums[i] &gt; 2 * nums[j] → ${nums[i]} &gt; ${2*nums[j]}`,hit]],'true: count it','false'),now:nums[i]===2*nums[j]?1:0,hit})}}
+ st.k=st.j=undefined;st.i=n-1;P([L('for(int i = 0;')],`i = ${n-1}: ${n-1} < ${n-1} is false, so the loop ends. The last fish has nobody behind it, so there is nothing to look at.`,{c:V.pill(`i &lt; n - 1 → ${n-1} &lt; ${n-1}`,'w')+'<i>→ false, exit loop</i>'});
+ const all=ALL();P([L('return (int)count;')],`return ${st.count}: ${all.length?`the pairs (i, j) are ${and(all.map(q=>`(${q.join(', ')})`))}`:'no fish is more than twice as big as one behind it'}. That took ${LOOKS} looks for ${n} numbers, n * (n - 1) / 2. The time is O(n²), with O(1) extra space.`,{done:true,res:st.count});
+ return S}
+const LANE=34,ROW=92;
+function draw(s){const {text:T,AX,AMB}=V,i=s.k,on=i!==undefined,end=V.free?n-1:s.j===undefined?i:s.j,seen=j=>on&&j>i&&j<=end,hit=j=>seen(j)&&F.eats(nums[i],nums[j]);
+ const known=q=>V.free?s.all||V.tried.has(q)||V.steps.slice(0,V.cur+1).some(x=>x.k===q):s.done||s.i>q;
+ // Everybody but the hunter waits in its place. In the observe view the hunter comes back to it.
+ let g=T(10,ROW+4,'nums','',12,0,'start')+F.row({fish:nums.map((v,id)=>({id,v})),y:ROW,max:MAX,fade:q=>q===i?V.free?0:.2:on&&q<i?.35:1,mark:q=>q===i?AMB:hit(q)?'var(--text-success)':!V.free&&q===s.j?'var(--border-strong)':'',
+  note:q=>seen(q)?[`2 * ${nums[q]} = ${2*nums[q]}`,hit(q)?'var(--text-success)':'var(--text-muted)']:''});
+ // One cell per pair, in the order the code looks at them.
+ g+=T(10,162,'looks','',12,0,'start');
+ upTo(n-1).forEach(a=>{const x=AX+look(a,a+1)*40+a*14,w=(n-1-a)*40;
+  upTo(n).filter(b=>b>a).forEach(b=>{const cx=x+(b-a-1)*40,open=known(a)||a===i&&b<=end,ok=F.eats(nums[a],nums[b]);
+   g+=`<rect x="${cx+1}" y="172" width="38" height="24" rx="4" style="fill:none;stroke:var(--border-strong);stroke-dasharray:3 3"/>`+(open?`<g data-h="${look(a,b)}"><rect x="${cx+1}" y="172" width="38" height="24" rx="4" style="fill:var(--bg-${ok?'success':'warning'});stroke:var(--border-${ok?'success':'warning'})"/>${T(cx+20,188,nums[b],`var(--text-${ok?'success':'warning'})`,11)}</g>`:'')});
+  g+=T(x+w/2,212,`i = ${a}`,a===i?AMB:'var(--text-muted)',11,a===i)});
+ const count=V.free?upTo(n).filter(known).reduce((c,q)=>c+prey(q).length,0):s.count;
+ if(count!==undefined)g+=F.total(count,170,s.done);
+ const got=q=>V.free||s.done||q<s.i?prey(q).length:q===s.i?prey(q).filter(j=>j<=s.j).length:undefined;
+ g+=V.row({...s,done:false},{label:'fish',sub:'pairs',values:upTo(n),name:q=>nums[q],val:()=>'',note:(q,k)=>V.free?k?s_(got(q),'pair'):undefined:known(q)||q===s.i&&s.j!==undefined?s_(got(q),'pair'):' ',unit:'',good:()=>true,words:['eats nobody','eats somebody'],hint:'click a fish to send it hunting',aria:q=>`Send fish ${nums[q]} hunting`,
+  tone:(q,k)=>(V.free?k:known(q))?prey(q).length?'success':'danger':!V.free&&got(q)?'success':'',tags:[['i',s.done?undefined:s.i,AMB],['j',s.j,'var(--text-accent)']]});
+ if(!on)return {svg:g,actor:{at:[AX,LANE],faces:['','','']}};
+ const h=F.hunter(nums[i],MAX,44,!V.free),home=[F.x(i,n),ROW],up=[F.x(i,n),LANE];
+ const stop=j=>({...F.above(j,n,LANE,h.size),take:hit(j)?[`f${j}`]:[],slot:look(i,j)}),later=upTo(n).filter(j=>j>i);
+ return {svg:g,actor:V.free?{...h,from:home,at:home,stops:later.length?later.map(stop):[{at:up}]}
+  :s.start?{...h,from:home,at:up}:{...h,at:stop(s.j).at,stops:[stop(s.j)]}}}
+const V=Observe.create({prefix:'rb',code,observations:OBS,draw,
+ cond:s=>{if(!V.free)return s.c||'<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>';if(s.k===undefined)return '<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>';
+  return upTo(n).filter(j=>j>s.k).map(j=>V.pill(`${nums[s.k]} &gt; 2 * ${nums[j]}`,F.eats(nums[s.k],nums[j])?'t':'w')).join('')||'<i>nobody behind this fish</i>'},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700}],
+ probe:i=>{const v=nums[i],l=nums.slice(i+1),e=prey(i).map(j=>nums[j]);return {lines:[L('for(int j = i + 1;'),L('if(i < j && nums[i] >')],
+  msg:!l.length?`Fish ${v} turns around, but nobody swims behind it: 0 looks and 0 pairs.`:`Fish ${v} turns around and looks at ${l.length} fish: ${and(l.map(q=>`2 * ${q} = ${2*q}`))}. ${e.length?`${e.length===1?'One of them is':`${e.length} of them are`} smaller than ${v}, so it can eat ${and(e.map(q=>`fish ${q}`))}`:`None of them is smaller than ${v}, so it can't eat anybody`}: ${s_(e.length,'pair')}.`}},
+ vars:s=>V.free?[['fish',s.k===undefined?undefined:nums[s.k]],['looks',s.k===undefined?undefined:n-1-s.k],['pairs',s.k===undefined?undefined:prey(s.k).length]]
+  :[['n',s.n],['i',s.done?undefined:s.i],['j',s.j],['nums[i]',s.k===undefined?undefined:nums[s.k]],['nums[j]',s.j===undefined?undefined:nums[s.j]],['count',s.count]]});
+const L=V.line,F=fishSchool(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

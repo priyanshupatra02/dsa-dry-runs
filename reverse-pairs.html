@@ -1,0 +1,222 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="reverse-pairs" data-prefix="rv">
+<h2 class="sr-only">Reverse pairs with merge sort. First an observation view with a school of eight fish, 8, 2, 13, 7, 4, 1, 6, 3: cut it in half and find out why sorted halves make counting fast. Then a line-by-line dry run of the code on 6, 4, 1, 2, 7, answer 3, with its recursion tree, and Example 2 with 5, 4, 4, 3, 3, answer 0.</h2>
+</div>
+<script>
+const SCHOOL=[8,2,13,7,4,1,6,3],EX1=[6,4,1,2,7],EX2=[5,4,4,3,3];
+const code=`//OPTIMAL APPROACH
+class Solution {
+public:
+    long long count = 0;
+    void mergeTwoSortedArrays(vector<int>& nums, int low, int mid, int high) {
+        // Storing the merged array into this
+        vector<int> temp_array;
+        int left = low;
+        int right = mid + 1;
+
+        // Run the loop until any one of the arrays is exhausted
+        while (left <= mid && right <= high) {
+            // If the left pointer value is less than or equal to the right pointer value
+            if (nums[left] <= nums[right]) {
+                temp_array.push_back(nums[left]);
+                left++;
+            } else {
+                temp_array.push_back(nums[right]);
+                right++;
+            }
+        }
+
+        // If the right array is exhausted, put in all the remaining
+        // elements from the left array into temp_array
+        while (left <= mid) {
+            temp_array.push_back(nums[left]);
+            left++;
+        }
+
+        // If the left array is exhausted, put in all the remaining
+        // elements from the right array into temp_array
+        while (right <= high) {
+            temp_array.push_back(nums[right]);
+            right++;
+        }
+
+        // Transferring the sorted elements to the original array
+        for (int i = low; i <= high; i++) {
+            nums[i] = temp_array[i - low];
+        }
+    }
+
+    void countReversePairs(vector<int>& nums, int low, int mid, int high){
+        int right = mid + 1;
+        for(int i = low; i <= mid; i++){
+            while(right <= high && nums[i] > (long long) 2 * (nums[right])) right++;
+            count += right - (mid + 1);
+        }
+    }
+
+    void sortArray(vector<int>& nums, int low, int high) {
+        // Base case: if the array has only one element
+        if (low >= high) return;
+
+        // DIVIDE the array - setting the low, mid, high
+        int mid = (low + high) / 2;
+
+        // Recursively sort the left half
+        sortArray(nums, low, mid);
+
+        // Recursively sort the right half
+        sortArray(nums, mid + 1, high);
+
+        // Count the reverse pairs
+        countReversePairs(nums, low, mid, high);
+        // Merge the sorted halves
+        mergeTwoSortedArrays(nums, low, mid, high);
+    }
+
+    vector<int> mergeSort(vector<int>& nums) {
+        if (nums.size() < 2) return nums;
+        int n = nums.size();
+        int low = 0;
+        int high = n - 1;
+        sortArray(nums, low, high);
+        return nums;
+    }
+    int reversePairs(vector<int>& nums) {
+        mergeSort(nums);
+        return (int)count; 
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,upTo=c=>Array.from({length:c},(_,i)=>i),and=l=>l.length<2?l.join():`${l.slice(0,-1).join(', ')} and ${l[l.length-1]}`,add=l=>l.reduce((a,b)=>a+b,0),fishes=l=>and(l.map(v=>`fish ${v}`));
+// Observe view. A fish is known by its place in SCHOOL. SF and SB are the front and the back half, sorted;
+// the bottom row picks a front fish by its rank in SF.
+const HALF=SCHOOL.length/2,FRONT=upTo(HALF),BACK=FRONT.map(i=>i+HALF),size=id=>SCHOOL[id],sorted=l=>[...l].sort((a,b)=>size(a)-size(b)),SF=sorted(FRONT),SB=sorted(BACK);
+const prey=r=>SB.filter(b=>size(SF[r])>2*size(b)),pairs=r=>prey(r).length;
+// Which back fish a front fish looks at: all, then only up to the first that is too big, then only from where right is.
+const looks=(r,found)=>found<2?BACK:SB.slice(found>2&&r?pairs(r-1):0,pairs(r)+1);
+const WALK=FRONT.flatMap(r=>looks(r,3).map(b=>({r,b,ok:prey(r).includes(b)})));
+// The whole merge sort of SCHOOL, one entry per level, with the number of tests the while loop makes.
+const LEVELS=(()=>{const out=[];let list=SCHOOL;
+ for(let c=1;c<list.length;c*=2){const level={c,list,pairs:0,looks:0},next=[];
+  for(let l=0;l<list.length;l+=2*c){const a=list.slice(l,l+c),b=list.slice(l+c,l+2*c);let r=0;
+   a.forEach(v=>{while(r<b.length){level.looks++;if(v>2*b[r])r++;else break}level.pairs+=r});next.push(...[...a,...b].sort((x,y)=>x-y))}
+  out.push(level);list=next}
+ return out})();
+const ALL=SCHOOL.length*(SCHOOL.length-1)/2;
+const OBS=[
+ {t:'Only pairs across are new work',d:'Pairs inside one half are the same question for a smaller array. The function calls itself for those.'},
+ {t:'Order inside a half does not matter',d:'Every front fish swims before every back fish anyway. So both halves may be sorted first.'},
+ {t:'The pointer never goes back',d:'What a small front fish can eat, a bigger one can eat too. So right only moves to the right.'},
+ {t:'Merge sort sorts the halves anyway',d:'Count, then merge: about n steps each per level, and about log2(n) levels. That is O(n log n).'},
+];
+function observe(){const S=[],p=V.pill,cnt=FRONT.map(pairs);
+ const O=(r,lines,msg,c,x)=>S.push(Object.assign({k:r,lines,msg,c,known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,[A('void sortArray(')],`Eight fish this time. Fish by fish that is 8 * 7 / 2 = ${ALL} looks. The octopus 🐙 wants fewer, so it cuts the school in the middle. Now every back fish swims behind every front fish. Click a front fish in the bottom row to let it hunt in the back half, or press Next for a guided tour.`,'<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>');
+ O(2,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);'),A('countReversePairs(')],`A pair is inside the front half, inside the back half, or across. Inside a half it is the same question for a smaller school, so the function can call itself. Observation 1: only the pairs across are new work. Fish ${size(SF[2])}, for example, can eat ${fishes(prey(2).map(size))} across.`,'',{known:1,now:0,looks:BACK});
+ O(2,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);')],`Does it matter where a fish swims inside its half? Not for the pairs across: fish ${size(SF[2])} is still in front of ${fishes(prey(2).map(size))}, and can still eat both. Observation 2: once the pairs inside a half are counted, the octopus may sort that half.`,'<i>same fish in each half, so the same pairs across</i>',{known:2,now:1,sorted:true,sort:true});
+ O(undefined,[C('int right = mid + 1;'),C('for(int i = low;'),C('while('),C('count += right')],`Now the front fish hunt from small to big. The octopus plays the pointer right: it waits at the first back fish that is still too big. ${FRONT.map(r=>`Fish ${size(SF[r])} ${pairs(r)?r&&pairs(r)===pairs(r-1)?'can eat the same, without looking at them again':`can eat ${and(prey(r).map(size))}`:'eats nobody'}.`).join(' ')} Observation 3: the counts ${cnt.join(', ')} never go down, so right never goes back. ${WALK.length} looks instead of ${HALF} * ${HALF} = ${HALF*HALF}.`,p(`count += ${cnt.join(' + ')} = ${add(cnt)}`,'a'),{known:3,now:2,sorted:true,walk:true,all:true});
+ O(undefined,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);'),A('countReversePairs('),A('mergeTwoSortedArrays(')],`And who sorts the halves? Merge sort: it cuts down to single fish, then merges sorted halves into bigger ones. Observation 4: count the pairs across just before each merge. That gives ${LEVELS.map(l=>l.pairs).join(' + ')} = ${add(LEVELS.map(l=>l.pairs))} pairs with ${add(LEVELS.map(l=>l.looks))} looks instead of ${ALL}, and the gap grows with n. Press Next to watch the code do it on Example 1.`,'<i>about n steps on each of about log2(n) levels → O(n log n)</i>',{known:4,now:3,sorted:true,levels:true,all:true});
+ return S}
+function dry(a){
+ const nums=a.map((v,id)=>({v,id})),n=a.length,found=[],nodes=[],S=[],st={known:4,phase:'start',count:0},p=V.pill;
+ (function plan(l,h,d){nodes.push({l,h,d,is:'wait'});if(l<h){const m=l+h>>1;plan(l,m,d+1);plan(m+1,h,d+1)}})(0,n-1,0);
+ const node=(l,h)=>nodes.find(q=>q.l===l&&q.h===h),part=(l,h)=>l===h?`${l}`:`${l} to ${h}`;
+ const P=(lines,msg,c,x)=>S.push(Object.assign({},st,{msg,lines,c,nums:[...nums],found:[...found],nodes:nodes.map(q=>({...q}))},x||{}));
+ const clear=()=>Object.assign(st,{i:undefined,left:undefined,right:undefined,temp:undefined});
+ P([R('int reversePairs('),R('mergeSort(nums);')],`nums = [${a.join(', ')}]. The plan: merge sort the array, and before each merge count the pairs with one fish in each half. The boxes below are the calls of sortArray that will happen.`,'<i>count is a member of the class, so all functions share it</i>');
+ Object.assign(st,{n});P([M('if (nums.size() < 2)'),M('int n ='),M('int low = 0;'),M('int high = n - 1;'),M('sortArray(')],`${n} < 2 is false, so there is something to sort: low = 0, high = ${n-1}, the whole array.`,p(`nums.size() &lt; 2 → ${n} &lt; 2`,'w')+'<i>→ false</i>',{low:0,high:n-1});
+ function sort(l,h,call){const q=node(l,h),m=l+h>>1;clear();Object.assign(st,{phase:'sort',low:l,high:h,mid:undefined});
+  if(l>=h){q.is='done';q.vals=[nums[l].v];P([call,A('if (low >= high) return;')],`sortArray(nums, ${l}, ${h}): ${l} >= ${h} is true. One fish alone is sorted and has no pairs, so return.`,p(`low &gt;= high → ${l} &gt;= ${h}`,'t')+'<i>→ true: return</i>');return}
+  q.is='open';st.mid=m;
+  P([call,A('if (low >= high) return;'),A('int mid =')],`sortArray(nums, ${l}, ${h}): ${l} >= ${h} is false. mid = (${l} + ${h}) / 2 = ${m}. So the halves are ${part(l,m)} and ${part(m+1,h)}. The left one comes first.`,p(`mid = (${l} + ${h}) / 2 = ${m}`,'a'),{now:0});
+  sort(l,m,A('sortArray(nums, low, mid);'));sort(m+1,h,A('sortArray(nums, mid + 1, high);'));
+  Object.assign(st,{low:l,high:h,mid:m});count(l,m,h,q);merge(l,m,h,q)}
+ function count(l,m,h,q){let right=m+1;q.got=0;clear();st.phase='count';
+  for(let i=l;i<=m;i++){const v=nums[i].v,from=right,said=[];
+   while(right<=h&&v>2*nums[right].v){said.push(`${v} > 2 * ${nums[right].v} = ${2*nums[right].v} is true, so right moves to ${right+1}.`);right++}
+   const over=right>h,got=right-m-1,had=found.length,w=over?undefined:nums[right].v;
+   for(let j=m+1;j<right;j++)found.push([v,nums[j].v]);
+   st.count+=got;q.got+=got;Object.assign(st,{i,right});
+   P([...(i===l?[A('countReversePairs('),C('int right = mid + 1;')]:[]),C('for(int i = low;'),C('while('),C('count += right')],
+    `${i===l?`Both halves are sorted. Before they are merged, count the pairs across: right = mid + 1 = ${m+1}. `:''}i = ${i}, fish ${v}. ${from>h?`right = ${from} is past high already, so there is nothing to look at.`:said.join(' ')+(over?` ${right} is past high, so the while loop ends.`:`${said.length?' ':''}${v} > 2 * ${w} = ${2*w} is false, so right stays at ${right}.`)} count += ${right} - ${m+1} = ${got}${got?`: fish ${v} can eat ${fishes(nums.slice(m+1,right).map(f=>f.v))}`:''}. count = ${st.count}.`,
+    V.both([[`right &lt;= high → ${right} &lt;= ${h}`,!over],[`${v} &gt; 2 * ${w} → ${v} &gt; ${2*w}`,false]],'','right stops')+p(`count += ${right} - ${m+1} = ${got}`,'a'),{had,now:i>l&&from>m+1?2:i===l?0:undefined})}}
+ function merge(l,m,h,q){let left=l,right=m+1;const temp=[],from=[];clear();Object.assign(st,{phase:'merge',left,right});
+  const move=(k,c=1)=>{while(c--){temp.push(nums[k]);from.push(k++)}},show=()=>({temp:[...temp],from:[...from]});
+  for(let first=true;left<=m&&right<=h;first=false){const x=nums[left].v,y=nums[right].v,ok=x<=y,had=temp.length;
+   move(ok?left:right);ok?left++:right++;Object.assign(st,{left,right});
+   P([...(first?[A('mergeTwoSortedArrays('),G('vector<int> temp_array;'),G('int left = low;'),G('int right = mid + 1;')]:[]),G('while (left <= mid && right <= high)'),...(ok?[G('if (nums[left] <= nums[right])'),G('temp_array.push_back(nums[left]);'),G('left++;')]:[G('if (nums[left] <= nums[right])'),G('} else {'),G('temp_array.push_back(nums[right]);'),G('right++;')])],
+    `${first?`Now merge the two sorted halves: left = ${l}, right = ${m+1}. `:''}${x} <= ${y} is ${ok}, so fish ${ok?x:y} from the ${ok?'left':'right'} half goes into temp_array. ${ok?`left = ${left}`:`right = ${right}`}.`,p(`nums[left] &lt;= nums[right] → ${x} &lt;= ${y}`,ok?'t':'w')+`<i>→ ${ok}: take the ${ok?'left':'right'} one</i>`,{...show(),had,first,now:first?3:undefined})}
+  const isLeft=left<=m,k=isLeft?left:right,c=isLeft?m-left+1:h-right+1,had=temp.length,W=isLeft?L('while (left <= mid) {'):L('while (right <= high) {'),side=isLeft?'left':'right';
+  move(k,c);if(isLeft)left=m+1;else right=h+1;
+  P([G('while (left <= mid && right <= high)'),W,L(`temp_array.push_back(nums[${side}]);`,W),L(`${side}++;`,W)],`${isLeft?`right = ${right} is past high`:`left = ${left} is past mid`}, so the first loop ends. What is left of the ${side} half is sorted already and just follows: ${and(temp.slice(had).map(f=>f.v))}. ${side} = ${isLeft?left:right}.`,p(isLeft?`right &lt;= high → ${right} &lt;= ${h}`:`left &lt;= mid → ${left} &lt;= ${m}`,'w')+'<i>→ false, exit loop</i>',{...show(),had,left,right});
+  temp.forEach((f,t)=>nums[l+t]=f);clear();q.is='done';q.vals=temp.map(f=>f.v);
+  P([G('for (int i = low; i <= high; i++)'),G('nums[i] = temp_array[i - low];')],`Copy temp_array back: nums[${l}] to nums[${h}] are ${and(q.vals)} now. This part is sorted, so sortArray(nums, ${l}, ${h}) is done.`,p(`nums[${l}..${h}] = ${q.vals.join(', ')}`,'t'),{phase:'copy'})}
+ sort(0,n-1,M('sortArray('));
+ Object.assign(st,{phase:'end',low:undefined,mid:undefined,high:undefined});
+ P([L('return nums;',M('sortArray(')),R('return (int)count;')],`return ${st.count}, the same answer as the brute force. nums itself is sorted now: [${nums.map(f=>f.v).join(', ')}]. There are about log2(n) levels, and each one takes about n steps to count and n to merge. So the time is O(n log n), with O(n) extra space for temp_array.`,'',{done:true,res:st.count});
+ return S}
+const LANE=34,ROW=86;
+function drawSchool(s){const {text:T,AX,AW,AMB}=V,list=s.sorted?[...SF,...SB]:[...FRONT,...BACK],n=list.length,top=Math.max(...SCHOOL),w=AW/n,r=s.k,me=r===undefined?undefined:SF[r],mine=me===undefined?[]:prey(r),seen=s.looks||[],home=me===undefined?undefined:[F.x(list.indexOf(me),n),ROW],away=me!==undefined&&!s.sort,octopus=['🐙','🐙','🐙'];
+ let g='',actor={at:[AX+AW/2,LANE],faces:octopus};
+ if(s.levels){// one row per level: the halves of each merge, sorted already, before they are merged
+  const c=64;g+=T(AX,16,'front half and back half of every merge','',12,0,'start')+T(AX+8*c+12,16,'across','',12,0,'start');
+  LEVELS.forEach((q,d)=>{const y=30+d*40;g+=T(10,y+19,`${q.c} + ${q.c}`,'',12,0,'start')+`<g data-b="l${d}" style="transform-box:fill-box;transform-origin:center;opacity:1">${T(AX+8*c+12,y+19,s_(q.pairs,'pair'),'var(--text-pro)',12,1,'start')}</g>`;
+   q.list.forEach((v,i)=>{const front=i%(2*q.c)<q.c,a=i%q.c===0,z=(i+1)%q.c===0;g+=`<rect x="${AX+i*c+(a?3:0)}" y="${y}" width="${c-(a?3:0)-(z?3:0)}" height="28" rx="4" style="fill:var(--bg-${front?'accent':'warning'});stroke:var(--border-${front?'accent':'warning'})"/>`+T(AX+(i+.5)*c,y+19,v,`var(--text-${front?'accent':'warning'})`,13,1)})});
+  const side=d=>[652,44+d*40];actor={at:side(LEVELS.length-1),from:side(0),faces:octopus,stops:LEVELS.map((_,d)=>({at:side(d),show:[`l${d}`]}))}}
+ else{
+  g+=T(AX+AW/4,12,'front half','',12)+T(AX+AW*3/4,12,'back half','',12)+`<line x1="${AX+AW/2}" y1="18" x2="${AX+AW/2}" y2="144" style="stroke:var(--border-strong);stroke-width:1.5;stroke-dasharray:4 4"/>`+T(10,ROW+4,'nums','',12,0,'start')
+   +F.row({fish:list.map(id=>({id,v:size(id)})),y:ROW,max:top,fade:i=>list[i]===me&&away?0:me!==undefined&&i<HALF&&list[i]!==me?.35:1,mark:i=>list[i]===me?AMB:mine.includes(list[i])?'var(--text-success)':'',
+    note:i=>seen.includes(list[i])?[`x 2 = ${2*size(list[i])}`,mine.includes(list[i])?'var(--text-success)':'var(--text-muted)']:''});
+  if(s.walk)FRONT.forEach(r=>g+=`<g data-b="c${r}" style="transform-box:fill-box;transform-origin:center;opacity:1">${T(F.x(r,n),ROW+52,`eats ${pairs(r)}`,pairs(r)?'var(--text-success)':'var(--text-danger)',12,1)}</g>`)}
+ const items=s.levels?Array(add(LEVELS.map(l=>l.looks))).fill(''):(s.walk?WALK.map(q=>q.b):seen).map(size),good=i=>s.walk?WALK[i].ok:mine.includes(seen[i]);
+ g+=V.slots(s.levels?{label:'looks',items,limit:ALL,name:`fish by fish ${ALL}`,w:20,kind:()=>'warning',sum:`${items.length} looks for all levels together`,sumColor:AMB}
+  :{label:'looks',items,limit:HALF*HALF,name:`${HALF} * ${HALF} = ${HALF*HALF}`,w:36,kind:i=>good(i)?'success':'warning',sum:s.walk?`${items.length} looks for all front fish`:seen.length||away?`fish ${size(me)}: ${s_(pairs(r),'pair')}, ${s_(items.length,'look')}`:'',sumColor:AMB});
+ g+=V.row({...s,done:false},{label:'front',sub:'pairs',values:FRONT,name:r=>size(SF[r]),val:()=>'',note:(r,k)=>k?s_(pairs(r),'pair'):undefined,unit:'',good:()=>true,words:['eats nobody','eats somebody'],hint:'the front fish by size: click one to let it hunt in the back half',aria:r=>`Let front fish ${size(SF[r])} hunt`,tone:(r,k)=>!k?'':pairs(r)?'success':'danger'});
+ const over=(id,z)=>F.above(list.indexOf(id),n,LANE,z);
+ if(s.sort)actor.slide=list.flatMap((id,i)=>[`f${id}`,`n${id}`].map(e=>({id:e,by:[F.x(id,n)-F.x(i,n),0]})));
+ else if(s.walk)Object.assign(actor,{at:[AX+AW-14,LANE],stops:WALK.map((q,i)=>({at:[F.x(list.indexOf(q.b),n),LANE],show:!WALK[i+1]||WALK[i+1].r>q.r?[`c${q.r}`]:[],slot:i}))});
+ else if(away){const h=F.hunter(size(me),top,44,false);actor={...h,from:home,at:home,stops:seen.length?seen.map((id,i)=>({...over(id,h.size),take:mine.includes(id)?[`f${id}`]:[],slot:i})):[{at:[AX+AW-20,LANE]}]}}
+ return {svg:g,actor}}
+// Dry run: the fish on top, temp_array under them, the pairs so far, and the calls as a tree. All of it shares the columns of nums.
+function drawSort(s){const {text:T,emoji:E,AX,AW,AMB}=V,n=s.nums.length,w=AW/n,X=i=>F.x(i,n),top=Math.max(...s.nums.map(f=>f.v)),big=36,row=64,lane=20,TY=139,hunt=s.phase==='count',merging=s.phase==='merge',moved=new Set((s.temp||[]).map(f=>f.id));
+ const inside=i=>s.low===undefined||i>=s.low&&i<=s.high,names=i=>[['i',s.i],['left',merging&&s.left>s.mid?undefined:s.left],['right',merging&&s.right>s.high?undefined:s.right]].filter(q=>q[1]===i).map(q=>q[0]).join(', ');
+ let g=T(10,row+4,'nums','',12,0,'start')+(s.mid===undefined?'':`<line x1="${AX+(s.mid+1)*w}" y1="${row-24}" x2="${AX+(s.mid+1)*w}" y2="${row+54}" style="stroke:var(--border-strong);stroke-width:1.5;stroke-dasharray:4 4"/>`)
+  +F.row({fish:s.nums,y:row,max:top,big,fade:i=>!inside(i)?.35:hunt&&i===s.i||moved.has(s.nums[i].id)?.2:1,mark:i=>!hunt?'':i===s.i?AMB:i>s.mid&&i<s.right&&inside(i)?'var(--text-success)':'',note:i=>[names(i),i===s.i?AMB:'var(--text-accent)']})
+  +(hunt&&s.right===n?T(676,row+66,`right = ${n}`,'var(--text-accent)',11,0,'end'):'');
+ if(hunt)g+=T(AX,TY+4,`count += right - (mid + 1) = ${s.right} - ${s.mid+1} = ${s.right-s.mid-1}`,AMB,12,1,'start');
+ if(s.temp)g+=T(10,TY+4,'temp','',12,0,'start')+upTo(s.high-s.low+1).map(k=>{const f=s.temp[k],x=X(s.low+k),z=f?F.size(f.v,top,26):0;return `<rect x="${x-w/2+6}" y="${TY-15}" width="${w-12}" height="30" rx="6" style="${f?'fill:var(--bg-accent);stroke:var(--border-accent)':'fill:none;stroke:var(--border-strong);stroke-dasharray:3 3'}"/>`+(f?E(x-12,TY+z*.36,'🐟',z,`t${f.id}`)+T(x+18,TY+5,f.v,'var(--text-accent)',13,1):'')}).join('');
+ g+=T(10,195,'pairs','',12,0,'start')+(s.found.length?s.found.map(([a,b],k)=>`<g data-h="${k}"><rect x="${AX+k*88}" y="178" width="82" height="26" rx="6" style="fill:var(--bg-success);stroke:var(--border-success)"/>${T(AX+k*88+41,195,`${a} > 2 * ${b}`,'var(--text-success)',12)}</g>`).join(''):T(AX,195,s.done?'none':'none yet','var(--text-muted)',12,0,'start'))+F.total(s.count,178,s.done);
+ const YT=d=>226+d*30,run=q=>q.l===s.low&&q.h===s.high&&q.is!=='wait'&&s.phase!=='start'&&s.phase!=='copy'&&q.l<q.h;
+ g+=T(10,YT(0)+16,'calls','',12,0,'start')+s.nodes.map(q=>{const c=run(q)?'warning':q.is==='done'?'success':q.is==='open'?'accent':'',x=AX+q.l*w+3,W=(q.h-q.l+1)*w-6;
+  return `<g><rect x="${x}" y="${YT(q.d)}" width="${W}" height="24" rx="6" style="${c?`fill:var(--bg-${c});stroke:${c==='warning'?AMB:`var(--border-${c})`}`:'fill:none;stroke:var(--border-strong);stroke-dasharray:3 3'}"/>`
+   +upTo(q.h-q.l+1).map(k=>T(X(q.l+k),YT(q.d)+16,q.vals?q.vals[k]:s.nums[q.l+k].v,c?`var(--text-${c})`:'var(--text-muted)',12,!!c)).join('')+(q.got===undefined?'':T(x+W-8,YT(q.d)+16,`+${q.got}`,'var(--text-pro)',12,1,'end'))+'</g>'}).join('')
+  +V.legend([['fill:none;stroke:var(--border-strong);stroke-dasharray:3 3','not called yet'],['accent','waits for halves'],['warning','counts or merges'],['success','sorted']]);
+ const me=s.nodes.find(q=>q.l===s.low&&q.h===s.high)||s.nodes[0],desk=[AX+me.l*w+20,YT(me.d)+12],octopus={faces:['🐙','🐙','🐙'],at:desk},cell=k=>[X(s.low+k)-w/2+22,TY];
+ if(hunt){const h=F.hunter(s.nums[s.i].v,top,big,true),stop=j=>F.above(j,n,lane,h.size),l=upTo(s.right-s.mid-1).map(k=>s.mid+1+k),end=stop(Math.min(s.right,s.high));
+  return {svg:g,actor:{...h,from:[X(s.i),row],at:end.at,stops:[...l.map((j,k)=>({...stop(j),take:[`f${s.nums[j].id}`],slot:s.had+k})),...(s.right>s.high?[]:[end])]}}}
+ if(merging)return {svg:g,actor:{...octopus,at:cell(s.temp.length-1),...(s.first?{from:desk}:{}),slide:s.temp.slice(s.had).map((f,k)=>({id:`t${f.id}`,by:[X(s.from[s.had+k])-X(s.low+s.had+k)+12,row-TY]}))}};
+ if(s.phase==='copy')octopus.slide=s.nums.slice(s.low,s.high+1).flatMap(f=>[{id:`f${f.id}`,by:[-12,TY-row]},{id:`n${f.id}`,by:[18,TY-row-28]}]);
+ return {svg:g,actor:s.done?{...octopus,at:[568,192]}:octopus}}
+const V=Observe.create({prefix:'rv',code,observations:OBS,draw:s=>V.free?drawSchool(s):drawSort(s),
+ cond:s=>s.c||(s.looks||[]).map(b=>V.pill(`${size(SF[s.k])} &gt; 2 * ${size(b)}`,prey(s.k).includes(b)?'t':'w')).join('')||'<i>right is at the end already: no looks</i>',
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:7000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1900},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1900}],
+ probe:(r,found)=>{const v=size(SF[r]),l=looks(r,found),e=prey(r).map(size),q=s_(e.length,'pair'),x=s_(l.length,'look'),stop=l.find(b=>!prey(r).includes(b)),big=stop===undefined?'':`2 * ${size(stop)} = ${2*size(stop)} is not smaller than ${v}`;
+  return {sorted:found>1,looks:l,c:'',sort:false,walk:false,levels:false,lines:[C('while('),C('count += right')],
+  msg:found<2?`Fish ${v} is in the front half, so all ${HALF} back fish are behind it. ${e.length?`It can eat ${fishes(e)}`:'It can\'t eat any of them'}: ${q} across, with ${x}. For all ${HALF} front fish that would be ${HALF*HALF} looks. Can we skip some?`
+   :found<3?`The back half is sorted, so fish ${v} goes from small to big${stop===undefined?' and can eat everybody':` and stops at the first one that is too big: ${big}`}. ${q}, ${x}. Does the next bigger fish have to start at fish ${size(SB[0])} again?`
+   :!r?`Fish ${v} is the smallest, so it starts at the first back fish: ${big}. ${q}, ${x}.`
+   :`Fish ${v} can eat everything that fish ${size(SF[r-1])} could${pairs(r-1)?`: ${and(prey(r-1).map(size))}`:', which is nothing'}. So it starts where right is${stop===undefined?` and can eat everybody up to the end`:l.length>1?`, and stops at the first one that is too big: ${big}`:`: ${big}`}. ${q}, only ${x}.`}},
+ vars:s=>V.free?[['front fish',s.k===undefined?undefined:size(SF[s.k])],['looks',s.walk?WALK.length:s.looks?s.looks.length:undefined],['pairs across',s.walk?add(FRONT.map(pairs)):s.k===undefined?undefined:pairs(s.k)]]
+  :[['low',s.low],['mid',s.mid],['high',s.high],['i',s.i],['left',s.left],['right',s.right],['count',s.count]]});
+// Lines by function: merge (G), count (C), sort (A), mergeSort (M), reversePairs (R).
+const L=V.line,F=fishSchool(V),[G,C,A,M,R]=['void mergeTwoSortedArrays(','void countReversePairs(','void sortArray(','vector<int> mergeSort(','int reversePairs('].map(f=>t=>L(t,L(f)));
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
