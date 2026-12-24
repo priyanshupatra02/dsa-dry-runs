@@ -68,7 +68,7 @@ while(true){const a=st.row<st.n,b=st.col>=0,go=a&&b;
  P(['}else if(matrix[row][column] < target)'],`${v} < ${T} is ${lt}.`,{cmp:{r,c,v,stage:'lt'}});
  if(lt){st.gone.push({kind:'row',i:r,why:`${v} < ${T}, and ${v} is the row's largest value left`});st.row++;st.hist.push({it,r,c,v,rel:'<',move:'row++'});
   P(['row++;'],`row++ → row = ${st.row}. ${v} is the biggest value still in play in row ${r} (the columns to its right are already ruled out), and it is still smaller than ${T}. So row ${r} cannot contain ${T}: drop it and move down.`,{cmp:{r,c,v,stage:'lt'}})}
- else{st.gone.push({kind:'col',i:c,why:`${v} > ${T}, and ${v} is the column's smallest value left`});st.col--;st.hist.push({it,r,c,v,rel:'>',move:'column--'});
+ else{st.gone.push({kind:'col',i:c,why:`${v} > ${T}, ${v} is the column's smallest left`});st.col--;st.hist.push({it,r,c,v,rel:'>',move:'column--'});
   P([LN('}else{'),'column--;'],`Neither, so ${v} > ${T}: the else branch runs. column-- → column = ${st.col}. ${v} is the smallest value still in play in column ${c} (the rows above are already ruled out), and it is already bigger than ${T}. So column ${c} cannot contain ${T}: drop it and move left.`,{cmp:{r,c,v,stage:'gt'}})}}
 if(!st.found)P(['return false;'],`The loop ended without finding ${T}. return false.`,{res:false,done:true});
 

@@ -135,10 +135,10 @@ function draw(s){const live=s.row!==undefined&&!s.inCall&&!s.done,gL=live&&s.mid
   if(s.i!==undefined&&s.i<N)h+=note(y,`checking row ${s.i}: ${mat[s.i][s.col]}`,'var(--text-accent)')}
  else if(s.row!==undefined&&!s.check){const v=mat[s.row][s.mid];
   h+=note(y,`column ${s.mid} max: ${v} at row ${s.row}`,'var(--text-success)',1);y+=22;
-  h+=note(y,'beats top and bottom: biggest in column');y+=20;
+  h+=note(y,'biggest in its column');y+=20;
   if(s.left!==undefined){h+=note(y,`left = ${fv(s.left)} ${s.left<v?'<':'>'} ${v}`,s.left<v?'var(--text-success)':'var(--text-danger)');y+=20}
   if(s.right!==undefined){h+=note(y,`right = ${fv(s.right)} ${s.right<v?'<':'>'} ${v}`,s.right<v?'var(--text-success)':'var(--text-danger)');y+=24}
-  if(s.left!==undefined&&s.right!==undefined){const go=s.left>v?'left':s.right>v?'right':null;h+=note(y,go?`bigger neighbour on the ${go}: go ${go}`:'bigger than both: peak',go?AMB:'var(--text-success)',1)}}
+  if(s.left!==undefined&&s.right!==undefined){const go=s.left>v?'left':s.right>v?'right':null;h+=note(y,go?`${go} is bigger: go ${go}`:'bigger than both: peak',go?AMB:'var(--text-success)',1)}}
  else if(s.check){const [r,c]=s.res;h+=note(y,`peak ${mat[r][c]} at [${r}, ${c}]`,'var(--text-success)',1);y+=24;
   nbrs(r,c).forEach(o=>{h+=note(y,`${o.n}: ${o.v}${o.r<0||o.r>=N||o.c<0||o.c>=M?' (outside)':''} < ${mat[r][c]}`);y+=19})}
  h+=`<rect x="${GX}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="${GX+15}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">column max / peak</text><rect x="${GX+130}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:none;stroke:var(--text-accent);stroke-width:2"/><text x="${GX+145}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">being compared</text><rect x="${GX+250}" y="${GY+N*CS+62}" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong);opacity:.4"/><text x="${GX+265}" y="${GY+N*CS+71}" style="fill:var(--text-secondary);font-size:11px">faded: column ruled out</text>`;

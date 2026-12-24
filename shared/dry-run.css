@@ -1,3 +1,4 @@
+@import url(font.css);
 /* Shared chrome for every dry-run page. Colours come from each page's own CSS variables. */
 
 /* Brand: the logo's orange (shared/logo.svg) for the page chrome only: nav, approach tabs, case

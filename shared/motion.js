@@ -3,7 +3,8 @@
 // Pages redraw a step by replacing innerHTML, so the old elements are gone and CSS transitions
 // have nothing to run on. Instead, this file keeps a snapshot of the last step, compares it with
 // the new one after each redraw (before the browser paints), and animates only what changed:
-//   diagram   pointers and labels slide, bars resize, colours fade, new shapes fade in
+//   diagram   pointers and labels spring to their new place, bars resize, colours fade, new shapes
+//             fade in, a cell that lights up pops, discarded cells recede one after another
 //   values    variable cards with a new value pulse
 //   code      the highlight glides from the old line to the new one
 //   the rest  changed text and new rows fade
@@ -11,7 +12,16 @@
 // Pages need no animation code. They only put data-answer on the answer's box, on the step that
 // returns it, and leave it out when nothing was found. Skipped for prefers-reduced-motion and while dragging the slider.
 (() => {
-  const MOVE = { duration: 320, easing: 'cubic-bezier(.3, .7, .3, 1)' };
+  // A damped spring (stiffness 400, damping 28) sampled into a CSS easing: about 5% overshoot, then rest.
+  const spring = (() => {
+    const w = 20, z = 0.7, wd = w * Math.sqrt(1 - z * z), secs = 0.45, n = 30;
+    const at = t => 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t));
+    const css = `linear(${Array.from({ length: n + 1 }, (_, i) => (i === n ? 1 : at(secs * i / n)).toFixed(3)).join(', ')})`;
+    return CSS.supports('transition-timing-function', css) ? css : 'cubic-bezier(.3, .7, .3, 1)';
+  })();
+  const MOVE = { duration: 450, easing: spring };
+  const POP = { duration: 320, easing: 'ease-out' };
+  const STAGGER = 35; // ms between discarded cells
   const FADE = { duration: 240, easing: 'ease-out' };
   const PULSE = { duration: 650, easing: 'ease-out' };
   const FOUND = { duration: 560, delay: 180, easing: 'ease-in-out' };
@@ -60,6 +70,10 @@
     return a.every((v, i) => Math.abs(v - b[i] - (i % 2 ? dy : dx)) < 0.5) ? [dx, dy] : null;
   }
 
+  // Highlight fills are tinted; resting cells are plain grey.
+  const tinted = c => { const [r, g, b] = (c.match(/[\d.]+/g) || []).map(Number); return /^rgb/.test(c) && Math.max(r, g, b) - Math.min(r, g, b) > 6; };
+  const isCell = ([, , w, h]) => w >= 20 && w <= 90 && h >= 20 && h <= 90;
+
   function animateSvg(before, after) {
     let olds = before.slice(), news = after.slice();
     const pairs = [];
@@ -86,7 +100,17 @@
     match((a, b) => same(a.geo, b.geo)); // same place, new colour or text
     match((a, b) => b.tag !== 'text' && b.tag !== 'g' && look(a, b)); // same look, moved or resized
 
+    const lit = [];
+    let dropped = 0;
     for (const [a, b] of pairs) {
+      // A cell group that dims has left the search range.
+      if (b.tag === 'g' && b.style.opacity < 0.5 && a.style.opacity > 0.9) {
+        const wait = { delay: STAGGER * Math.min(dropped++, 12), fill: 'backwards' };
+        b.n.animate([{ opacity: a.style.opacity }, { opacity: b.style.opacity }], { ...FADE, ...wait });
+        b.n.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(5px)' }, { transform: 'translateY(0px)' }], { ...MOVE, easing: 'ease-out', ...wait });
+        continue;
+      }
+      if (b.tag === 'rect' && a.style.fill !== b.style.fill && tinted(b.style.fill) && same(a.geo, b.geo) && isCell(b.geo) && !b.n.hasAttribute('data-answer')) lit.push(b.n);
       const from = {}, to = {};
       for (const k of SVG_STYLE) if (a.style[k] !== b.style[k]) { from[k] = a.style[k]; to[k] = b.style[k]; }
       if (Object.keys(from).length) b.n.animate([from, to], FADE);
@@ -102,6 +126,7 @@
         }
       } else if (a.text !== b.text) b.n.animate([{ opacity: 0.2 }, { opacity: b.style.opacity }], FADE);
     }
+    if (lit.length <= 8) for (const n of lit) grow(n, 0.07, POP);
     for (const b of news) if (b.tag !== 'g') b.n.animate([{ opacity: 0 }, { opacity: b.style.opacity }], FADE);
   }
 
@@ -173,11 +198,11 @@
 
   const answers = root => [...root.querySelectorAll('[data-answer]')];
 
-  // One small pulse on the answer. In a diagram, the shapes sitting on the cell (its text, a ring
-  // around it) grow with it about the same centre. Wide cards grow by fewer percent than cells.
-  function pulse(cell) {
-    const size = (w, h) => 1 + Math.min(0.16, 12 / Math.max(w, h));
-    const beat = (n, frame, s) => n.animate([1, s, 1].map(k => ({ transform: frame(k) })), { ...FOUND, composite: 'add' });
+  // Scale a cell up and back once. In a diagram, the shapes sitting on it (its text, a ring around
+  // it) grow with it about the same centre.
+  function grow(cell, most, timing) {
+    const size = (w, h) => 1 + Math.min(most, 12 / Math.max(w, h)); // wide cards grow by fewer percent
+    const beat = (n, frame, s) => n.animate([1, s, 1].map(k => ({ transform: frame(k) })), { ...timing, composite: 'add' });
     const svg = cell.ownerSVGElement;
     if (!svg) { beat(cell, k => `scale(${k})`, size(cell.offsetWidth, cell.offsetHeight)); return; }
     const box = cell.getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
@@ -188,6 +213,9 @@
       beat(n, k => `translate(${cx}px, ${cy}px) scale(${k}) translate(${-cx}px, ${-cy}px)`, size(box.width, box.height));
     }
   }
+
+  // The answer gets a bigger, slower beat than a cell that merely lights up.
+  const pulse = cell => grow(cell, 0.16, FOUND);
 
   function watch(root) {
     const vars = document.getElementById(`${root.dataset.prefix}-vars`), code = document.getElementById(`${root.dataset.prefix}-code`);

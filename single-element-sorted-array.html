@@ -151,7 +151,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   h+=`<g style="opacity:${dim?.35:1}"><rect${s.done&&hit?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
  const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
  const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BM(n):BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
- h+=T(AX,AY+150,'(even, odd) pair: single is to the right','var(--text-accent)',12,0,'start')+T(AX+264,AY+150,'(odd, even) pair: single is to the left','var(--text-pro)',12,0,'start');
+ h+=T(AX,AY+150,'(even, odd): single is right','var(--text-accent)',12,0,'start')+T(AX+264,AY+150,'(odd, even): single is left','var(--text-pro)',12,0,'start');
  document.getElementById('se-svg').innerHTML=h;
  const cond=document.getElementById('se-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,and='<i>&amp;&amp;</i>',c=s.yes?'t':'w';
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;

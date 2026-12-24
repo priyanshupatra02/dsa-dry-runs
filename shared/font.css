@@ -1,0 +1,11 @@
+/* JetBrains Mono for the whole site, self-hosted (SIL Open Font License, see fonts/OFL.txt).
+   index.html links this file; dry-run pages get it through dry-run.css. */
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url(fonts/JetBrainsMono-Regular.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url(fonts/JetBrainsMono-Medium.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-display: swap; src: url(fonts/JetBrainsMono-Bold.woff2) format('woff2'); }
+body {
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: var(--font-mono);
+  font-family: var(--font-mono);
+  font-variant-ligatures: none; /* show <= and != as typed, not as joined symbols */
+}
