@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Merge two sorted arrays without extra space, copy and sort</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/two-arrays.js"></script><script src="shared/drink-shelf.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="merge-two-sorted-arrays-without-extra-space" data-prefix="ms">
+<h2 class="sr-only">Merge two sorted arrays without extra space, copy and sort: write nums2 into the free places of nums1, then sort nums1. nums1 = [-5, -2, 4, 5, 0, 0, 0] with m = 4, nums2 = [-3, 1, 8], result [-5, -3, -2, 1, 4, 5, 8], and example 2 from the problem.</h2>
+</div>
+<script>
+const code=`//OPTIMAL 1
+class Solution {
+public:
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        //entry of nums2 to nums1
+        for(int k = 0; k < n; k++){
+            nums1[m+k] = nums2[k];
+        }
+        //sort the nums1
+        sort(nums1.begin(), nums1.end());
+    }
+};`;
+const {list,value}=DrinkShelf,sorted=a=>a.every((v,q)=>!q||a[q-1]<=v);
+function build(x){const {a,m,b}=x,n=b.length,S=[],st={x,shelf:a.map((v,q)=>q<m?q:undefined),basket:b.map((v,q)=>m+q),past:[]},now=()=>st.shelf.map(id=>value(x,id));
+ const P=(lines,msg,y)=>S.push({...st,shelf:[...st.shelf],past:[...st.past],lines,msg,...y}),keep=name=>st.past.push({name,ids:[...st.shelf]}),FN=L('void merge(');
+ keep('start');
+ P([FN],`nums1 = ${list(a)} with m = ${m}, and nums2 = ${list(b)} with n = ${n}. The last ${n} places of nums1 are free: the zeros there only keep the places for nums2.${DrinkShelf.zero(x)} Both rows are sorted. Merge them into one sorted row inside nums1.`);
+ DrinkShelf.copyLoop({x,st,P,L,first:`Place ${m} was free, so nothing is lost.`,last:()=>{keep('copied');return `nums1 now has two pieces, and each one is sorted: ${list(now().slice(0,m))} and ${list(now().slice(m))}.${sorted(now())?'':' The whole row is not.'}`}});
+ st.shelf.sort((p,q)=>value(x,p)-value(x,q)||p-q);keep('sorted');
+ P([L('sort(nums1.begin()')],`sort() puts all ${m+n} numbers in order. It does not know that there are two sorted pieces, so it does more work than needed: O((m + n) log(m + n)).`);
+ P([FN],`nums1 = ${list(now())}. merge returns nothing, because it changed nums1 itself. Copying takes O(n) time and sorting O((m + n) log(m + n)). There is no second vector: sort() needs only O(log(m + n)) space for its own calls. Optimal 2 uses the fact that both rows are sorted already, and takes only O(m + n) time.`,{done:true,res:list(now())});
+ return S}
+function draw(s){const paint=id=>({tone:id<s.x.m?'accent':'pro'}),R=DrinkShelf.byId(V,s,paint);
+ return {svg:R.svg+DrinkShelf.strips(V,s.x,s.past,paint,200,46)+V.legend([['accent','from nums1'],['pro','from nums2'],[DrinkShelf.DASHED,'free']]),
+  actor:{at:[s.k<s.x.b.length?R.cell(1,s.k)[0]:V.AX+V.AW/2,98],faces:['🐧','🐧','🐧'],stops:DrinkShelf.carry(R,s)}}}
+const V=Observe.create({prefix:'ms',code,draw,result:'nums1',
+ views:[{key:'code',tab:'Dry run',x:{a:[-5,-2,4,5,0,0,0],m:4,b:[-3,1,8]}},{key:'ex2',tab:'Example 2',x:{a:[0,2,7,8,0,0,0],m:4,b:[-7,-3,-1]}}].map(v=>({...v,build:()=>build(v.x),pace:1900})),
+ cond:()=>'<i>copy nums2 into the free places, then sort everything</i>',
+ vars:s=>[['m',s.x.m],['n',s.x.b.length],['k',s.k],['m + k',s.k===undefined?undefined:s.x.m+s.k],['nums2[k]',s.x.b[s.k]]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

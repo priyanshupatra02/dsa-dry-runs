@@ -11,7 +11,7 @@
 //   answer    the cell or card marked data-answer gives one small pulse when it appears
 // Pages need no animation code. They only put data-answer on the answer's box, on the step that
 // returns it, and leave it out when nothing was found. A layer marked data-own is animated by the
-// page itself (the monkey in Koko eating bananas), so everything here ignores it. Skipped for prefers-reduced-motion and while dragging the slider.
+// page itself (the monkey in Koko eating bananas), so everything here ignores it. Shapes in data-under are covered by others, and nothing starts from them in the next step. Skipped for prefers-reduced-motion and while dragging the slider.
 (() => {
   // A damped spring (stiffness 400, damping 28) sampled into a CSS easing: about 5% overshoot, then rest.
   const spring = (() => {
@@ -76,7 +76,7 @@
   const isCell = ([, , w, h]) => w >= 20 && w <= 90 && h >= 20 && h <= 90;
 
   function animateSvg(before, after) {
-    let olds = before.slice(), news = after.slice();
+    let olds = before.filter(a => !a.n.closest('[data-under]')), news = after.slice();
     const pairs = [];
     // Pair leftovers that `test` accepts, nearest first choice, and take them off both lists.
     const match = test => {

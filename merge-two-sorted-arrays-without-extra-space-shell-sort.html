@@ -1,0 +1,145 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Merge two sorted arrays without extra space, shell sort</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/two-arrays.js"></script><script src="shared/drink-shelf.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="merge-two-sorted-arrays-without-extra-space" data-prefix="mh">
+<h2 class="sr-only">Merge two sorted arrays without extra space, shell sort with a gap. nums1 = [0, 2, 7, 8, 0, 0, 0] with m = 4, nums2 = [-7, -3, -1], result [-7, -3, -1, 0, 2, 7, 8]. First an observation view: a penguin may only swap two drinks that are a fixed gap apart, find out which gap brings all drinks close to their places. Then a line-by-line dry run, example 1 from the problem, and a case with equal numbers and an odd gap.</h2>
+</div>
+<script>
+const MAIN={a:[0,2,7,8,0,0,0],m:4,b:[-7,-3,-1]};
+const code=`//OPTIMAL 3 - shell sort method (gap)
+class Solution {
+public:
+    void swapIfGreater(vector<int>& a, vector<int>& b, int i, int j) {
+        if (a[i] > b[j]) swap(a[i], b[j]);
+    }
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        int len = m + n;
+        int gap = (len / 2) + (len % 2); //half of len, rounded up
+        while (gap > 0) {
+            int left = 0, right = left + gap;
+            while (right < len) {
+                //left in nums1, right in nums2
+                if (left < m && right >= m)
+                    swapIfGreater(nums1, nums2, left, right - m);
+                //both in nums2
+                else if (left >= m)
+                    swapIfGreater(nums2, nums2, left - m, right - m);
+                //both in nums1
+                else
+                    swapIfGreater(nums1, nums1, left, right);
+                left++, right++;
+            }
+            if (gap == 1) break; //half of 1, rounded up, is 1 again
+            gap = (gap / 2) + (gap % 2);
+        }
+        //entry of nums2 to nums1
+        for(int k = 0; k < n; k++){
+            nums1[m+k] = nums2[k];
+        }
+    }
+};`;
+const {list,count}=DrinkShelf,half=g=>(g>>1)+g%2;
+// Both rows as one long row: ids[q] is the number in place q, and the first M places are nums1.
+let X,M,LEN,GOAL;
+const start=()=>[...Array(LEN).keys()],at=id=>DrinkShelf.value(X,id);
+function use(x){X=x;M=x.m;LEN=M+x.b.length;GOAL=start().map(at).sort((p,q)=>p-q)}
+const split=ids=>({x:X,ids,shelf:X.a.map((v,q)=>q<M?ids[q]:undefined),basket:ids.slice(M)});
+// How far a number in place q is from its own place. Equal numbers may stand in any order.
+const off=(id,q)=>Math.max(0,GOAL.indexOf(at(id))-q,q-GOAL.lastIndexOf(at(id)));
+const all=ids=>ids.reduce((sum,id,q)=>sum+off(id,q),0);
+// One walk. pairs: [left, right, swapped]. to: stop after this many pairs.
+const swapped=(ids,l,r)=>ids.map((id,q)=>q===l?ids[r]:q===r?ids[l]:id);
+function walk(ids,gap,to=LEN-gap){let row=ids;const pairs=[];
+ for(let l=0;l<to;l++){const r=l+gap,swap=at(row[l])>at(row[r]);if(swap)row=swapped(row,l,r);pairs.push([l,r,swap])}
+ return {...split(row),before:ids,gap,pairs,swaps:pairs.filter(p=>p[2]).length}}
+const OBS=[
+ {t:'One long row',d:'Think of nums2 as the end of nums1. From place m on, place q of the long row is nums2[q - m].'},
+ {t:'A small gap is slow',d:'One swap moves a number exactly gap places. Swaps of neighbours move it only one place.'},
+ {t:'Start with half of the row',d:'That moves numbers far, and almost every place has a partner. With a bigger gap many are never looked at.'},
+ {t:'Then halve the gap after every walk',d:'In this order, after each walk every number is less than gap places from its own place. After gap 1 it is there.'},
+];
+function observe(){use(MAIN);const S=[],GAP=[L('int gap = (len / 2)')],NEXT=[L('gap = (gap / 2)')],was=all(start());let s=split(start());
+ const O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,...s,lines,msg,...x}),now=(ids,gap,to)=>s=walk(ids,gap,to);
+ O([L('void merge(')],'nums1 is a fridge shelf ❄️ and nums2 is a basket 🧺, both sorted from cold to warm. Together they should become one sorted row. This time the penguin 🐧 only swaps: it looks at two drinks, always the same gap apart, swaps them if the left one is warmer, and goes one place to the right until the row ends. That is one walk. "3 off" means 3 places away from its place in the sorted row. Which gap should the first walk have? Click one at the bottom, or press Next for a guided tour.');
+ O([L('int len = m + n;')],`After the last drink on the shelf, the row goes on in the basket, and the free places do not count: places 0 to ${M-1} are nums1, and places m = ${M} to ${LEN-1} are nums2. Observation 1: it is one long row. -7 is nums2[0], so it stands in place ${M}. It belongs in place 0, so it is ${off(M,M)} places off. All drinks together are ${was} places off.`,{known:1,now:0});
+ now(start(),1);
+ O([L('if (a[i] > b[j]) swap')],`Try gap 1, only neighbours. Each line is a pair, orange means swapped. ${count(s.swaps,'swap')}: the 8 got far, because it was the left one again and again. The three from the basket moved one place each. All together still ${all(s.ids)} places off. Observation 2: a small gap is slow.`,{k:1,known:2,now:1});
+ const g=half(LEN);s=split(start());
+ O(GAP,`Back to the start, now with half of the row: half of ${LEN} is 3.5, and rounded up that is ${g}.`,{gap:g,now:1});
+ now(start(),g,1);
+ O(GAP,`The first pair is place 0 and place ${g}. 0 is warmer than -7, so they swap, and both move ${g} places at once.`,{now:1,pills:V.pill('0 &gt; -7 → true, swap','t')});
+ now(start(),g);
+ O(GAP,`The pairs 1, 5 and 2, 6 swap too, and the walk is over. -7, -3 and -1 are in their places already. All together only ${all(s.ids)} places off, instead of ${was}. Observation 3: start with half of the row.`,{k:g,known:3,now:2});
+ now(s.ids,half(g));
+ O(NEXT,`The next walk has half the gap: ${s.gap}. Only places 3 and 5 swap, 8 and 2. Now every drink is less than ${s.gap} places off. Here gap 1 would have done the whole job already, but not always: in one walk a drink goes left only once, and after gap ${g} it can still be up to ${g-1} places too far right. Observation 4: halve the gap after every walk.`,{known:4,now:3});
+ now(s.ids,half(s.gap));
+ O(NEXT,`The last walk has gap 1. Two pairs of neighbours swap, and every drink is in its place. ${LEN} drinks took only 3 walks, with gap 4, 2 and 1. One walk for each gap is enough only because both rows were sorted at the start. And the free places were never used.`,{now:3});
+ s={...split(s.ids),copied:LEN-M};s.shelf=[...s.ids];
+ O([L('nums1[m+k] = nums2[k];')],`The problem wants all of them on the shelf. So at the very end the ${LEN-M} drinks from the basket go up into the free places. Press Next to watch the code do it.`);
+ return S}
+function dry(x){use(x);const {a,m,b}=x,n=b.length,S=[],st={...split(start()),known:4,past:[]};
+ const P=(lines,msg,y)=>S.push({...st,shelf:[...st.shelf],past:[...st.past],lines,msg,...y}),keep=(name,on)=>st.past.push({name,ids:st.ids,on});
+ const FN=L('void merge('),WH=L('while (right < len)'),SWAP=L('if (a[i] > b[j]) swap'),BR=L('if (gap == 1) break;'),NEXT=L('gap = (gap / 2)'),elif=L('else if (left >= m)'),NEW=[L('while (gap > 0)'),L('int left = 0, right')],INC=L('left++, right++;');
+ // What the three cases light up and say: left in nums1 and right in nums2, both in nums2, both in nums1.
+ const CASE=[[[L('if (left < m && right >= m)'),L('swapIfGreater(nums1, nums2')],r=>`left is in nums1 and right is in nums2, where its index is right - m = ${r} - ${m} = ${r-m}.`],
+  [[elif,L('swapIfGreater(nums2, nums2')],r=>`Both are in nums2 now, so m is taken off both: ${r-st.gap} - ${m} = ${r-st.gap-m} and ${r} - ${m} = ${r-m}.`],
+  [[L('else',elif+1),L('swapIfGreater(nums1, nums1')],()=>'Both are in nums1.']];
+ const name=q=>q<m?`nums1[${q}]`:`nums2[${q-m}]`,halved=g=>`${g} / 2 + ${g} % 2 = ${g>>1} + ${g%2} = ${half(g)}`;
+ keep('start');
+ P([FN],`nums1 = ${list(a)} with m = ${m}, and nums2 = ${list(b)} with n = ${n}. The last ${count(n,'place')} of nums1 ${n===1?'is':'are'} free, but this code does not need ${n===1?'it':'them'} until the very end.${DrinkShelf.zero(x)} Both rows are sorted. Merge them into one sorted row inside nums1.`);
+ st.len=LEN;st.gap=half(LEN);
+ P([L('int len = m + n;'),L('int gap = (len / 2)')],`len = ${m} + ${n} = ${LEN}: one long row, with places 0 to ${m-1} in nums1 and ${m} to ${LEN-1} in nums2. The first gap is half of it, rounded up: ${halved(LEN)}.${LEN%2?` int division drops the rest, and ${LEN} % 2 = 1 adds one for it. Rounded down, some rows would stay unsorted: [2, 3] and [1] would only get gap 1 and end as 2, 1, 3.`:''}`,{now:2});
+ let looks=0,swaps=0,walks=0;
+ while(st.gap>0){const gap=st.gap,moved=[];let last;walks++;
+  for(let l=0,r=gap;r<LEN;l++,r++){const c=l<m&&r>=m?0:l>=m?1:2,[lines,where]=CASE[c],u=at(st.ids[l]),v=at(st.ids[r]),swap=u>v,first=c!==last;last=c;st.left=l;st.right=r;looks++;
+   P([...(l?[INC]:NEW),WH,...lines,SWAP],`left = ${l}, right = ${l?r:`0 + ${gap} = ${r}`}.${first?` ${where(r)}`:''} ${u===v?`Both numbers are ${u}. > is false for equal numbers, so nothing happens.`:`${name(l)} = ${u} is ${swap?'bigger':'smaller'} than ${name(r)} = ${v}${swap?', so they have to swap':': nothing to do'}.`}`,
+    {now:first&&c<2?0:undefined,pairs:[[l,r,swap]],say:`${u} ${swap?'&gt;':u===v?'=':'&lt;'} ${v}`,pills:V.both([[`${name(l)} &gt; ${name(r)} → ${u} &gt; ${v}`,swap]],'true, swap','false')});
+   if(!swap)continue;
+   swaps++;moved.push(l,r);Object.assign(st,split(swapped(st.ids,l,r)));
+   P([SWAP],`${v} goes to ${name(l)} and ${u} to ${name(r)}. Both moved ${count(gap,'place')}.`,{now:1,pairs:[[l,r,true]]})}
+  st.left=LEN-gap;st.right=LEN;keep(`gap ${gap}`,moved);
+  const far=Math.max(...st.ids.map(off)),end=`right = ${LEN} is outside the row, so this walk is over: ${moved.length?count(moved.length/2,'swap'):'no swaps'}.`;
+  if(gap===1){P([INC,WH,BR],`${end} gap is 1, so break. Every number is in its place. Without this line the loop would never end, because 1 / 2 + 1 % 2 is 1 again.`,{now:3,pills:V.both([['gap == 1 → 1 == 1',true]],'true, break','')});break}
+  st.gap=half(gap);
+  P([INC,WH,BR,NEXT],`${end} ${far?`No number is more than ${count(far,'place')} off now: after a walk with gap ${gap} it is always less than ${gap}.`:'Every number is in its place already, but the code does not check that.'} The next gap is ${halved(gap)}.`,{now:3,pills:V.both([[`gap == 1 → ${gap} == 1`,false]],'','false, go on')})}
+ st.left=st.right=undefined;
+ DrinkShelf.copyLoop({x,st,P,L,first:`nums1[${m}] was free the whole time.`,last:()=>'nums1 has all the numbers now.'});
+ st.gap=st.len=undefined;
+ P([FN],`nums1 = ${list(GOAL)}. merge returns nothing: the & means that it works on the caller's own arrays. So nums2 is changed too, it holds ${list(st.basket.map(at))} now. ${count(looks,'comparison')} and ${count(swaps,'swap')} in ${count(walks,'walk')}. Halving the gap gives about log(m + n) walks, each with fewer than m + n pairs: O((m + n) log(m + n)) time and O(1) space. Optimal 2 is faster, but it needs the free places. This one sorts without them, only the last loop writes there.`,{done:true,res:list(GOAL)});
+ return S}
+function draw(s){const {AX,AW,AMB,text:T}=V,W=DrinkShelf.width(V,X),{left,right,pairs=[]}=s,strips=(past,y,pitch)=>DrinkShelf.strips(V,X,past,paint,y,pitch)+line(y-2,y+past.length*pitch-4);
+ const paint=(id,q,row)=>{const d=off(id,row?M+q:q);return d?{note:`${d} off`}:{tone:'success',note:'in place'}};
+ const line=(y1,y2)=>`<line x1="${AX+M*W-2}" y1="${y1}" x2="${AX+M*W-2}" y2="${y2}" style="stroke:var(--text-pro);stroke-width:2"/>`;
+ // left and right on the row they are in. In nums2 the index is m smaller.
+ const ptr=row=>({more:[['left',left,AMB],['right',right,'var(--text-accent)']].filter(p=>p[1]<LEN&&p[1]>=M===row).map(([name,q,c])=>row?[`${name} - m`,q-M,c]:[name,q,c])});
+ // In the Observe view k is the gap that is tried, not the variable of the copy loop.
+ const R=DrinkShelf.byId(V,V.free?{...s,k:undefined}:s,paint,ptr(false),ptr(true)),end=q=>q<M?[R.cell(0,q)[0],76]:[R.cell(1,q-M)[0],120];
+ // Every pair is a line between its two places. Its middle is always at the same height, and the penguin stands there.
+ const middle=([l,r])=>(end(l)[0]+end(r)[0])/2,bow=p=>{const [[x1,y1],[x2,y2]]=[end(p[0]),end(p[1])];return `<path d="M${x1} ${y1}Q${middle(p)} ${196-(y1+y2)/2} ${x2} ${y2}" style="fill:none;stroke:${p[2]?AMB:'var(--border-strong)'};stroke-width:${p[2]?2.5:1.5}"/>`};
+ const last=pairs[pairs.length-1],say=s.say?T(middle(last)+17,last[1]<M?114:91,s.say,AMB,15,1,'start'):'';
+ let low;
+ if(V.free){const rest=g=>all(walk(start(),g).ids),best=Math.min(...start().slice(1).map(rest));
+  low=(s.before?strips([{name:'before',ids:s.before}],200,34):'')+V.row(s,{label:'gap',sub:'walk 1',values:start().slice(1),val:rest,unit:' off',good:g=>rest(g)===best,words:['still far off','closest'],hint:'click a gap to make the first walk with it',aria:g=>`Make the first walk with gap ${g}`})}
+ else low=strips(s.past,192,Math.min(38,158/s.past.length))+V.legend([['success','in its place'],['','not there yet'],[DrinkShelf.DASHED,'free'],[`fill:none;stroke:${AMB}`,'swapped in this walk']]);
+ return {svg:pairs.map(bow).join('')+R.svg+say+low,actor:{at:[last?middle(last):AX+AW/2,98],faces:['🐧','🐧','🐧'],stops:DrinkShelf.carry(R,s)}}}
+const V=Observe.create({prefix:'mh',code,observations:OBS,draw,result:'nums1',
+ cond:s=>s.pills||(s.pairs?V.pill(`gap ${s.gap} → all together ${all(s.ids)} places off`,!V.free?'':2*all(s.ids)<all(start())?'t':'d'):'<i>left one bigger? swap, then go one place to the right</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry({a:[-5,-2,4,5,0,0,0],m:4,b:[-3,1,8]}),pace:1700},{key:'equal',tab:'Equal numbers',build:()=>dry({a:[2,2,5,0,0],m:3,b:[1,2]}),pace:1700}],
+ probe:g=>{const w=walk(start(),g),rest=`All together still ${all(w.ids)} places off, instead of ${all(start())}.`,looks=`${count(w.pairs.length,'pair')}, ${count(w.swaps,'swap')}`;
+  return {...w,copied:0,pills:undefined,lines:[L('int gap = (len / 2)')],msg:g===half(LEN)?`Gap ${g}: ${looks}, and only ${all(w.ids)} places off instead of ${all(start())}. The three coldest drinks are in their places after one walk. ${g} is half of the row, rounded up. The guided tour shows the walk after this one. A click always starts again from the beginning.`
+   :g===LEN>>1?`Gap ${g}: ${looks}, and only ${all(w.ids)} places off instead of ${all(start())}. Here that is as good as gap ${half(LEN)}. Half of ${LEN} is between the two, and the code rounds up, because rounding down can leave a row unsorted.`
+   :g===1?`Gap 1, only neighbours: ${looks}. A swap moves a drink one place, so most of them stay far away. ${rest}`
+   :g<LEN/2?`Gap ${g}: ${looks}. Each one moves two drinks ${g} places. That is better than neighbours, but the coldest drinks have to go farther. ${rest}`
+   :`Gap ${g} moves a drink far, but only ${count(w.pairs.length,'pair')} ${w.pairs.length===1?'fits':'fit'} into the row. The drinks in places ${LEN-g} to ${g-1} are never looked at. ${rest}`}},
+ vars:s=>V.free?[['gap',s.gap],['pairs',s.pairs?.length],['swaps',s.swaps],['places off',all(s.ids)]]
+  :[['len',s.len],['gap',s.gap],['left',s.left],['right',s.right],['k',s.k],['m, n',`${M}, ${LEN-M}`]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

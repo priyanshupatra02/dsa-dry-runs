@@ -1,0 +1,116 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Merge two sorted arrays without extra space</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/two-arrays.js"></script><script src="shared/drink-shelf.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="merge-two-sorted-arrays-without-extra-space" data-prefix="mg">
+<h2 class="sr-only">Merge two sorted arrays without extra space, nums1 = [-5, -2, 4, 5, 0, 0, 0] with m = 4, nums2 = [-3, 1, 8], result [-5, -3, -2, 1, 4, 5, 8]. First an observation view: a penguin puts drinks on a fridge shelf that has free places at the end, find out why filling it from the back never loses a drink. Then a line-by-line dry run with three pointers, example 2 from the problem, and a case with equal numbers.</h2>
+</div>
+<script>
+const MAIN={a:[-5,-2,4,5,0,0,0],m:4,b:[-3,1,8]};
+const code=`//OPTIMAL 2 - shell sort method
+class Solution {
+public:
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        int i = m - 1, j = n - 1, k = m + n - 1;
+        while (j >= 0) {
+            if (i >= 0 && nums1[i] > nums2[j])
+                nums1[k--] = nums1[i--]; //means first assign nums1[k] = nums1[i], then do k--, i--
+            else
+                nums1[k--] = nums2[j--]; //means first assign nums1[k] = nums2[j], then do k--, j--
+        }
+    }
+};`;
+const {cup,list,count}=DrinkShelf;
+let X,A,B,M,N,GOAL,ORG;
+// a: what nums1 holds now. src[q]: the row (0 or 1) that the final number of place q came from.
+// left: how many numbers of each row still have to go. back: the first place that is filled for good.
+const fresh=()=>({a:[...A],src:[],left:[M,N],back:M+N}),copy=s=>({...s,a:[...s.a],src:[...s.src],left:[...s.left]});
+// One turn of the loop: the bigger one of the two last numbers goes into the last free place.
+function put(st){const [x,y]=st.left,side=x&&st.a[x-1]>B[y-1]?0:1,at=st.left[side]-1,q=--st.back,old=st.a[q],v=side?B[at]:st.a[at];st.a[q]=v;st.src[q]=side;st.left[side]--;return {side,at,q,v,old}}
+// GOAL is the merged row, and ORG[q] = [row, index] is where its number q comes from.
+function use(x){X=x;A=x.a;B=x.b;M=x.m;N=B.length;ORG=A.map((v,q)=>[0,q]);const st=fresh();while(st.left[1]){const t=put(st);ORG[t.q]=[t.side,t.at]}GOAL=st.a}
+const moves=q=>ORG[q][0]===1||ORG[q][1]!==q;
+// The number that is lost when place q is filled now: one that still has to go somewhere else.
+const loses=(s,q)=>q<s.left[0]&&moves(q)?A[q]:undefined;
+// Fill place q before all others.
+function first(q){const st=fresh();st.a[q]=GOAL[q];return {...st,mark:q,org:moves(q)?ORG[q]:undefined,lost:loses(st,q),moved:undefined,say:undefined,ends:false,all:false}}
+const OBS=[
+ {t:'The front is taken',d:'A number written there replaces one that has no other place yet, and that one is lost.'},
+ {t:'The biggest is last in its row',d:'Both rows are sorted. So one look at the two last numbers finds the biggest one left.'},
+ {t:'Fill the last free place',d:'That is where the biggest one belongs, and nothing is lost there. Then repeat with the rest.'},
+ {t:'As many free places as numbers left in nums2',d:'So there is always room. When nums2 is empty, the front of nums1 is in place already.'},
+];
+function observe(){use(MAIN);const S=[],st=fresh(),PUT=[L('nums1[k--] = nums1[i--];'),L('nums1[k--] = nums2[j--];')];
+ const O=(lines,msg,x)=>S.push({known:S.length?S[S.length-1].known:0,...copy(st),lines,msg,...x});
+ O([L('void merge(')],`nums1 is a fridge shelf ❄️ with ${M} drinks, sorted from cold to warm, and ${N} free places at the end. nums2 is a basket 🧺 with ${N} more, sorted too. The penguin 🐧 wants all ${M+N} on the shelf, in order, without a second shelf. Which place should it fill first? Click one at the bottom, or press Next for a guided tour.`);
+ O([L('void merge(')],'Start at the front? Place 0 needs -5, and -5 is there already. Place 1 needs -3, but -2 stands there and has no new place yet. Put -3 down, and -2 is lost. Observation 1: the front is taken.',{...first(1),known:1,now:0,k:1});
+ O([L('int i = m - 1')],'At the end, 3 places are free. The last one needs the biggest number of all. Both rows are sorted, so it can only be one of the two last numbers: 5 or 8. One look is enough. Observation 2: the biggest is last in its row.',{known:2,now:1,k:6,ends:true,say:'5 &lt; 8'});
+ O([PUT[1]],'8 is bigger, so it goes into place 6. That place was free, and nothing is lost. Observation 3: fill the last free place with the biggest number, then do the same with the rest.',{moved:[put(st)],...copy(st),known:3,now:2,k:6,ends:true});
+ O([PUT[0]],'Place 5 is next: 5 or 1? 5 is bigger, so it moves there from place 3. Now place 3 is free.',{moved:[put(st)],...copy(st),now:2,k:5,ends:true});
+ O([PUT[0]],'Place 4: 4 or 1? 4 moves there from place 2. Now count: 2 free places, and 2 drinks left in the basket. At the start it was 3 and 3. A drink from the basket uses up one of each, and a drink from the shelf leaves a free place behind. Observation 4: there are always as many free places as numbers left in nums2.',{moved:[put(st)],...copy(st),known:4,now:3,k:4,ends:true});
+ O(PUT,'Place 3: -2 or 1? 1 comes out of the basket. Place 2: -2 or -3? -2 moves there. One place is free, and one drink is left in the basket.',{moved:[put(st),put(st)],...copy(st),now:2,k:2,ends:true});
+ O([L('while (j >= 0)')],`Place 1: -5 or -3? -3 is bigger and goes there. The basket is empty, so we are done: -5 never moved, and it stands in the right place already. ${M+N} drinks, 6 moves, nothing lost. Press Next to watch the code do it.`,{moved:[put(st)],...copy(st),now:3,k:1,all:true});
+ return S}
+function dry(x){use(x);const S=[],st={known:4,...fresh(),past:[]};
+ const P=(lines,msg,y)=>S.push({...copy(st),past:[...st.past],lines,msg,...y}),keep=(name,at)=>st.past.push({name,at,a:[...st.a],left:st.left[0],back:st.back});
+ const FN=L('void merge('),WH=L('while (j >= 0)'),IF=L('if (i >= 0 && nums1[i] > nums2[j])'),EL=L('else',IF),PUT=[L('nums1[k--] = nums1[i--];'),L('nums1[k--] = nums2[j--];')];
+ keep('start');
+ P([FN],`nums1 = ${list(A)} with m = ${M}, and nums2 = ${list(B)} with n = ${N}. Only the first ${count(M,'number')} of nums1 count, the ${count(N,'zero')} behind them ${N===1?'is a free place':'are free places'}.${DrinkShelf.zero(x)} Merge the two sorted rows into one, inside nums1. The comment on top says shell sort, but that is Optimal 3: this code fills nums1 from the back with three pointers.`);
+ st.i=M-1;st.j=N-1;st.k=M+N-1;
+ P([L('int i = m - 1')],`i = ${M} - 1 = ${M-1} and j = ${N} - 1 = ${N-1} stand on the last number of each row, the biggest ones. The front is taken, so k = ${M} + ${N} - 1 = ${M+N-1} starts at the last free place.`,{now:0});
+ let turns=0;
+ while(true){const {i,j,k}=st,go=j>=0,rest=A.slice(0,st.left[0]);
+  P([WH],go?`j = ${j}: nums2 still has ${count(j+1,'number')}.`:`j = -1: nums2 is empty, so the loop ends. ${rest.length?`What is left at the front, ${list(rest)}, never had to move: it is in place already.`:'Every place of nums1 was written once.'}`,{loop:[[`j &gt;= 0 → ${j} &gt;= 0`,go]],...(go?{}:{over:true,now:3})});
+  if(!go)break;
+  const u=i<0?undefined:st.a[i],v=B[j],up=u>v;
+  P(up?[IF]:[IF,EL],i<0?`i = -1: nums1 has no number left. && stops right there, so nums1[-1] is never read. The else branch takes nums2[${j}] = ${v}.`
+   :up?`nums1[${i}] = ${u} is bigger than nums2[${j}] = ${v}, so ${u} is the biggest number left.`
+   :u===v?`nums1[${i}] and nums2[${j}] are both ${v}. > is false for equal numbers, so the one from nums2 is taken. Either one would be right.`
+   :`nums1[${i}] = ${u} is smaller than nums2[${j}] = ${v}. The test is false, and ${v} is the biggest number left.`,
+   {now:1,say:i<0?undefined:`${u} ${up?'&gt;':u===v?'=':'&lt;'} ${v}`,pills:V.both([[`i &gt;= 0 → ${i} &gt;= 0`,i>=0],[`nums1[i] &gt; nums2[j] → ${u} &gt; ${v}`,up]],'true','false, so else')});
+  const t=put(st),[from,p,at]=up?['nums1','i',i]:['nums2','j',j],line=[PUT[t.side]],write=`nums1[${k}] = ${from}[${at}] = ${t.v}.`;keep(`k = ${k}`,k);
+  const step=()=>{st.k--;st[p]--;return `k becomes ${st.k} and ${p} becomes ${st[p]}.`};
+  if(!turns++){ // The first turn shows the order inside nums1[k--] = ..., the others do it in one step.
+   P(line,`First the assignment, with k and ${p} as they are: ${write} Place ${k} was free, so nothing is lost.`,{moved:[t],now:2});
+   P(line,`Then both pointers go one step to the left: ${step()}`,{now:2});
+  }else P(line,`${write} Then ${step()} ${up?`nums1[${i}] still holds a copy of ${u}, but its place is free now.`:k<M?`The ${t.old} that stood there has moved already, so nothing is lost.`:''}`.trim(),{moved:[t],now:!up&&k<M?3:2})}
+ st.i=st.j=st.k=undefined;
+ P([FN],`nums1 = ${list(st.a)}. merge returns nothing: the & in vector<int>& nums1 means that it works on the caller's own array. ${count(turns,'write')} for ${M+N} numbers, never more than one for each place, so the time is O(m + n). The extra space is O(1): only i, j and k.`,{done:true,res:list(st.a)});
+ return S}
+function draw(s){const {AX,AW}=V,W=DrinkShelf.width(V,X),probing=s.mark!==undefined,ended=s.all||s.over||s.done;
+ const [i,j,k]=V.free?s.ends?[s.left[0]-1,s.left[1]-1,s.back-1]:[]:[s.i,s.j,s.k],gone=(row,q)=>probing?s.org?.[0]===row&&s.org[1]===q:q>=s.left[row];
+ const free=(v,q)=>({v,free:true,pre:q<M?cup(v):''});
+ const place=q=>{const v=s.a[q],pre=cup(v),marked=q===s.mark,row=marked?s.org?.[0]:s.src[q],came=marked?s.org&&{old:A[q]}:s.moved?.find(t=>t.q===q);
+  if(row!==undefined)return {tone:marked&&s.lost!==undefined?'danger':'success',note:`from nums${row+1}`,pre,answer:s.done,...(came?{id:`p${q}`,below:marked&&q<M?{v:came.old,pre:cup(came.old)}:free(came.old,q)}:{})};
+  if(q<M&&!gone(0,q))return ended||marked?{tone:'success',note:'stays',pre,answer:s.done}:{pre};
+  return free(v,q)};
+ const R=DrinkShelf.rows(V,X,{a:s.a,ptr:'i',at:i,more:[['k',k,'var(--text-accent)']],look:place},{ptr:'j',at:j,look:q=>({pre:cup(B[q]),faded:gone(1,q)})},s.say);
+ let low;
+ if(V.free){const now=V.steps[V.cur],known=(q,seen)=>seen||now.all||now.src[q]!==undefined; // Places that the tour has filled stay known after a click.
+  low=TwoArrays.shelf(V,{name:'lost',items:s.lost===undefined?[]:[{v:cup(s.lost)+s.lost,tone:'danger',id:'lost'}]}).svg
+   +V.row(s,{label:'goal',sub:'loses',values:GOAL.map((v,q)=>q),name:q=>cup(GOAL[q])+GOAL[q],val:()=>'',unit:'',words:['loses a number','nothing lost'],hint:'click a number to put it in its place first',aria:q=>`Fill place ${q} with ${GOAL[q]} first`,good:q=>loses(s,q)===undefined,
+    note:(q,seen)=>known(q,seen)?`${loses(s,q)??'nothing'}`:undefined,tone:(q,seen)=>known(q,seen)?loses(s,q)===undefined?'success':'danger':''})}
+ else{const pitch=Math.min(25,158/(GOAL.filter((v,q)=>moves(q)).length+1)); // One strip for the start and one for every write.
+  low=s.past.map((h,t)=>TwoArrays.strip(V,{id:s.moved&&t===s.past.length-1?'past':undefined,name:h.name,y:190+t*pitch,h:pitch-3.5,w:W,cells:h.a.map((v,q)=>({v,gap:q>=h.left&&q<h.back,tone:q>=h.back?'success':'',on:q===h.at}))})).join('')
+   +V.legend([['success','in its place'],['','not moved'],[DrinkShelf.DASHED,'free']])}
+ const lane=q=>[R.cell(0,q)[0],98],carry=(row,at,q,more=[])=>({at:lane(at),take:[`${row}-${at}`],into:R.cell(0,q),slot:[`p${q}`,...more]});
+ const stops=probing?[s.org?carry(...s.org,s.mark,s.lost===undefined?[]:['lost']):{at:lane(s.mark)}]:(s.moved||[]).map(t=>carry(t.side,t.at,t.q,V.free?[]:['past']));
+ return {svg:R.svg+low,actor:{at:probing?lane(s.mark):k===undefined?[AX+AW/2,98]:R.meet(i<0?undefined:i,j<0?undefined:j),faces:['🐧','🐧','🐧'],stops}}}
+const V=Observe.create({prefix:'mg',code,observations:OBS,draw,result:'nums1',
+ cond:s=>s.pills||(s.mark!==undefined?V.pill(`place ${s.mark} first → ${s.lost===undefined?'nothing lost':`${s.lost} is lost`}`,s.lost===undefined?'t':'d'):'<i>bigger of the two last numbers → last free place</i>'),
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry({a:[0,2,7,8,0,0,0],m:4,b:[-7,-3,-1]}),pace:1700},{key:'equal',tab:'Equal numbers',build:()=>dry({a:[1,4,4,0,0],m:3,b:[4,6]}),pace:1700}],
+ probe:q=>{const s=first(q),r=M+N-q;return {...s,lines:[L('int i = m - 1')],msg:s.lost!==undefined?`Place ${q} needs ${GOAL[q]}, but ${s.lost} stands there and has no new place yet. Put ${GOAL[q]} down, and ${s.lost} is lost. Moving ${s.lost} and everything behind it one place to the right first would take up to ${M} moves for every drink from the basket. Is there a place where nothing gets lost?`
+  :!s.org?`Place ${q} needs ${GOAL[q]}, and ${GOAL[q]} is there already. Nothing is lost, but nothing is won either. Which place helps?`
+  :r===1?`Place ${q} is free, so nothing is lost. It needs the biggest number, ${GOAL[q]}. Both rows are sorted, so the biggest is the last one in its row, and one look at the two last numbers finds it.`
+  :`Place ${q} is free, so nothing is lost. It needs ${GOAL[q]}, the ${r===2?'2nd':r===3?'3rd':`${r}th`} biggest number. But how do you find that one before the biggest?`}},
+ vars:s=>V.free?s.mark!==undefined?[['place',s.mark],['needs',GOAL[s.mark]],['lost',s.lost??'nothing']]:[['free places',s.back-s.left[0]],['left in nums2',s.left[1]],['moves',M+N-s.back]]
+  :[['i',s.i],['j',s.j],['k',s.k],['nums1[i]',s.i>=0?s.a[s.i]:undefined],['nums2[j]',s.j>=0?B[s.j]:undefined],['m, n',`${M}, ${N}`]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

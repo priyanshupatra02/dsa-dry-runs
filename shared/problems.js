@@ -73,6 +73,17 @@ window.DRY_RUNS = [
         ],
       },
       {
+        id: 'merge-two-sorted-arrays-without-extra-space',
+        name: 'Merge two sorted arrays without extra space',
+        input: 'nums1 = [-5, -2, 4, 5, 0, 0, 0], nums2 = [-3, 1, 8]; [0, 2, 7, 8, 0, 0, 0], [-7, -3, -1]; [1, 4, 4, 0, 0], [4, 6]',
+        // Numbered as in the solution notes, so not slowest first.
+        approaches: [
+          { href: 'merge-two-sorted-arrays-without-extra-space-copy-and-sort.html', label: 'Optimal Approach 1 (Copy and Sort)', tab: 'Optimal 1 (Copy and Sort)', time: 'O((m + n) log(m + n))' },
+          { href: 'merge-two-sorted-arrays-without-extra-space.html', label: 'Optimal Approach 2 (Three Pointers)', tab: 'Optimal 2 (Three Pointers)', time: 'O(m + n)' },
+          { href: 'merge-two-sorted-arrays-without-extra-space-shell-sort.html', label: 'Optimal Approach 3 (Shell Sort)', tab: 'Optimal 3 (Shell Sort)', time: 'O((m + n) log(m + n))', input: 'nums1 = [0, 2, 7, 8, 0, 0, 0], nums2 = [-7, -3, -1]; [-5, -2, 4, 5, 0, 0, 0], [-3, 1, 8]; [2, 2, 5, 0, 0], [1, 2]' },
+        ],
+      },
+      {
         id: 'number-of-jumps',
         name: 'Number of Jumps',
         input: 'nums = [3, 1, 10, 6, 5], k = 2; [1, 4, 5, 1, 7], k = 3; [1, 2, 3, 4, 5], k = 0',
