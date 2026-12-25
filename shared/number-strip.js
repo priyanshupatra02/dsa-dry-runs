@@ -12,7 +12,7 @@
 //     fade          true to dim every other cell, for the last step
 //   numberStrip.x(v, n)   middle of the cell of v, to point at it
 window.numberStrip = (() => {
-  const X = 54, W = 612, H = 30;
+  const X = 54, W = 612, H = 30, AMB = '#BA7517';
   const text = (x, y, t, color, bold, anchor, size) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${color};font-size:${size || 12}px;font-weight:${bold ? 500 : 400}">${t}</text>`;
   const middle = (v, n) => X + (v - 0.5) * W / n;
 
@@ -21,13 +21,13 @@ window.numberStrip = (() => {
     let cells = text(X - 10, y + 19, label, 'var(--text-secondary)', 0, 'end'), ruler = '';
     for (let v = 1; v <= n; v++) {
       const now = v === mid, found = v === hit, tone = found ? 'success' : now ? 'warning' : v < low ? below : v > high ? above : '';
-      cells += `<g style="opacity:${fade && !found ? 0.35 : 1}"><rect${found ? ' data-answer' : ''} x="${X + (v - 1) * w + gap / 2}" y="${y}" width="${w - gap}" height="${H}" rx="${w > 12 ? 4 : 2}" style="fill:${tone ? `var(--bg-${tone})` : 'var(--surface-2)'};stroke:${found ? 'var(--text-success)' : tone ? `var(--border-${tone})` : 'var(--border-strong)'}"/>`
+      cells += `<g style="opacity:${fade && !found ? 0.35 : 1}"><rect${found ? ' data-answer' : ''} x="${X + (v - 1) * w + gap / 2}" y="${y}" width="${w - gap}" height="${H}" rx="${w > 12 ? 4 : 2}" style="fill:${tone ? `var(--bg-${tone})` : 'var(--surface-2)'};stroke:${found ? 'var(--text-success)' : now ? AMB : tone ? `var(--border-${tone})` : 'var(--border-strong)'}"/>`
         + ((now || found) && w > 16 ? text(middle(v, n), y + 19, v, `var(--text-${tone})`, 1, 'middle', w < 20 ? 11 : 12) : '') + '</g>';
       if (v === 1 || v === n || v % every === 0 && (n - v) * w > 30) ruler += text(middle(v, n), y + H + 15, v, 'var(--text-secondary)');
     }
     // Pointers under the ruler. Those closer than their own width stack instead of touching.
     const placed = [];
-    const pointers = [['low', low, 'var(--text-accent)'], ['high', high, 'var(--text-accent)'], ['mid', mid, '#BA7517']].map(([name, v, color]) => {
+    const pointers = [['low', low, 'var(--text-accent)'], ['high', high, 'var(--text-accent)'], ['mid', mid, AMB]].map(([name, v, color]) => {
       if (v === undefined) return '';
       const x = Math.min(Math.max(middle(v, n), X + 14), X + W - 22);
       let row = 0;

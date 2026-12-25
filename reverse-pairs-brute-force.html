@@ -1,11 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs: brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
-    <defs>
-      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-      </marker>
-    </defs>
-  </svg><div id="vis-container">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs: brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><div id="vis-container">
 <div class="ob" data-dry-run="reverse-pairs" data-prefix="rb">
 <h2 class="sr-only">Reverse pairs, brute force, nums = 6, 4, 1, 2, 7, answer 3. First an observation view with a school of fish: a fish can eat a fish behind it that is less than half its size, so find out what makes a pair and how many looks it takes. Then a line-by-line dry run of the code, and Example 2 with 5, 4, 4, 3, 3, answer 0.</h2>
 </div>
@@ -86,7 +80,7 @@ const V=Observe.create({prefix:'rb',code,observations:OBS,draw,
   return upTo(n).filter(j=>j>s.k).map(j=>V.pill(`${nums[s.k]} &gt; 2 * ${nums[j]}`,F.eats(nums[s.k],nums[j])?'t':'w')).join('')||'<i>nobody behind this fish</i>'},
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700}],
  probe:i=>{const v=nums[i],l=nums.slice(i+1),e=prey(i).map(j=>nums[j]);return {lines:[L('for(int j = i + 1;'),L('if(i < j && nums[i] >')],
-  msg:!l.length?`Fish ${v} turns around, but nobody swims behind it: 0 looks and 0 pairs.`:`Fish ${v} turns around and looks at ${l.length} fish: ${and(l.map(q=>`2 * ${q} = ${2*q}`))}. ${e.length?`${e.length===1?'One of them is':`${e.length} of them are`} smaller than ${v}, so it can eat ${and(e.map(q=>`fish ${q}`))}`:`None of them is smaller than ${v}, so it can't eat anybody`}: ${s_(e.length,'pair')}.`}},
+  msg:!l.length?`Fish ${v} turns around, but nobody swims behind it: 0 looks and 0 pairs.`:`Fish ${v} turns around and looks at ${l.length} fish: ${and(l.map(q=>`2 * ${q} = ${2*q}`))}. ${l.length===1?`That is${e.length?'':' not'}`:e.length>1?`${e.length} of them are`:`${e.length?'One':'None'} of them is`} smaller than ${v}, so it ${e.length?`can eat ${and(e.map(q=>`fish ${q}`))}`:'can\'t eat anybody'}: ${s_(e.length,'pair')}.`}},
  vars:s=>V.free?[['fish',s.k===undefined?undefined:nums[s.k]],['looks',s.k===undefined?undefined:n-1-s.k],['pairs',s.k===undefined?undefined:prey(s.k).length]]
   :[['n',s.n],['i',s.done?undefined:s.i],['j',s.j],['nums[i]',s.k===undefined?undefined:nums[s.k]],['nums[j]',s.j===undefined?undefined:nums[s.j]],['count',s.count]]});
 const L=V.line,F=fishSchool(V);

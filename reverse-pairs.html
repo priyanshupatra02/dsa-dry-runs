@@ -1,11 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
-    <defs>
-      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-      </marker>
-    </defs>
-  </svg><div id="vis-container">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Reverse pairs</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/fish-school.js"></script></head><body><div id="vis-container">
 <div class="ob" data-dry-run="reverse-pairs" data-prefix="rv">
 <h2 class="sr-only">Reverse pairs with merge sort. First an observation view with a school of eight fish, 8, 2, 13, 7, 4, 1, 6, 3: cut it in half and find out why sorted halves make counting fast. Then a line-by-line dry run of the code on 6, 4, 1, 2, 7, answer 3, with its recursion tree, and Example 2 with 5, 4, 4, 3, 3, answer 0.</h2>
 </div>
@@ -99,7 +93,7 @@ const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,upTo=c=>Array.from({length:c},(_,i)=>
 const HALF=SCHOOL.length/2,FRONT=upTo(HALF),BACK=FRONT.map(i=>i+HALF),size=id=>SCHOOL[id],sorted=l=>[...l].sort((a,b)=>size(a)-size(b)),SF=sorted(FRONT),SB=sorted(BACK);
 const prey=r=>SB.filter(b=>size(SF[r])>2*size(b)),pairs=r=>prey(r).length;
 // Which back fish a front fish looks at: all, then only up to the first that is too big, then only from where right is.
-const looks=(r,found)=>found<2?BACK:SB.slice(found>2&&r?pairs(r-1):0,pairs(r)+1);
+const looks=(r,known)=>known<2?BACK:SB.slice(known>2&&r?pairs(r-1):0,pairs(r)+1);
 const WALK=FRONT.flatMap(r=>looks(r,3).map(b=>({r,b,ok:prey(r).includes(b)})));
 // The whole merge sort of SCHOOL, one entry per level, with the number of tests the while loop makes.
 const LEVELS=(()=>{const out=[];let list=SCHOOL;
@@ -196,7 +190,7 @@ function drawSort(s){const {text:T,emoji:E,AX,AW,AMB}=V,n=s.nums.length,w=AW/n,X
  g+=T(10,YT(0)+16,'calls','',12,0,'start')+s.nodes.map(q=>{const c=run(q)?'warning':q.is==='done'?'success':q.is==='open'?'accent':'',x=AX+q.l*w+3,W=(q.h-q.l+1)*w-6;
   return `<g><rect x="${x}" y="${YT(q.d)}" width="${W}" height="24" rx="6" style="${c?`fill:var(--bg-${c});stroke:${c==='warning'?AMB:`var(--border-${c})`}`:'fill:none;stroke:var(--border-strong);stroke-dasharray:3 3'}"/>`
    +upTo(q.h-q.l+1).map(k=>T(X(q.l+k),YT(q.d)+16,q.vals?q.vals[k]:s.nums[q.l+k].v,c?`var(--text-${c})`:'var(--text-muted)',12,!!c)).join('')+(q.got===undefined?'':T(x+W-8,YT(q.d)+16,`+${q.got}`,'var(--text-pro)',12,1,'end'))+'</g>'}).join('')
-  +V.legend([['fill:none;stroke:var(--border-strong);stroke-dasharray:3 3','not called yet'],['accent','waits for halves'],['warning','counts or merges'],['success','sorted']]);
+  +V.legend([['fill:none;stroke:var(--border-strong);stroke-dasharray:3 3','not called yet'],['accent','waits for halves'],['warning','running now'],['success','sorted']]);
  const me=s.nodes.find(q=>q.l===s.low&&q.h===s.high)||s.nodes[0],desk=[AX+me.l*w+20,YT(me.d)+12],octopus={faces:['🐙','🐙','🐙'],at:desk},cell=k=>[X(s.low+k)-w/2+22,TY];
  if(hunt){const h=F.hunter(s.nums[s.i].v,top,big,true),stop=j=>F.above(j,n,lane,h.size),l=upTo(s.right-s.mid-1).map(k=>s.mid+1+k),end=stop(Math.min(s.right,s.high));
   return {svg:g,actor:{...h,from:[X(s.i),row],at:end.at,stops:[...l.map((j,k)=>({...stop(j),take:[`f${s.nums[j].id}`],slot:s.had+k})),...(s.right>s.high?[]:[end])]}}}
@@ -206,10 +200,10 @@ function drawSort(s){const {text:T,emoji:E,AX,AW,AMB}=V,n=s.nums.length,w=AW/n,X
 const V=Observe.create({prefix:'rv',code,observations:OBS,draw:s=>V.free?drawSchool(s):drawSort(s),
  cond:s=>s.c||(s.looks||[]).map(b=>V.pill(`${size(SF[s.k])} &gt; 2 * ${size(b)}`,prey(s.k).includes(b)?'t':'w')).join('')||'<i>right is at the end already: no looks</i>',
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:7000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1900},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1900}],
- probe:(r,found)=>{const v=size(SF[r]),l=looks(r,found),e=prey(r).map(size),q=s_(e.length,'pair'),x=s_(l.length,'look'),stop=l.find(b=>!prey(r).includes(b)),big=stop===undefined?'':`2 * ${size(stop)} = ${2*size(stop)} is not smaller than ${v}`;
-  return {sorted:found>1,looks:l,c:'',sort:false,walk:false,levels:false,lines:[C('while('),C('count += right')],
-  msg:found<2?`Fish ${v} is in the front half, so all ${HALF} back fish are behind it. ${e.length?`It can eat ${fishes(e)}`:'It can\'t eat any of them'}: ${q} across, with ${x}. For all ${HALF} front fish that would be ${HALF*HALF} looks. Can we skip some?`
-   :found<3?`The back half is sorted, so fish ${v} goes from small to big${stop===undefined?' and can eat everybody':` and stops at the first one that is too big: ${big}`}. ${q}, ${x}. Does the next bigger fish have to start at fish ${size(SB[0])} again?`
+ probe:(r,_,known)=>{const v=size(SF[r]),l=looks(r,known),e=prey(r).map(size),q=s_(e.length,'pair'),x=s_(l.length,'look'),stop=l.find(b=>!prey(r).includes(b)),big=stop===undefined?'':`2 * ${size(stop)} = ${2*size(stop)} is not smaller than ${v}`;
+  return {sorted:known>1,looks:l,c:'',sort:false,walk:false,levels:false,lines:[C('while('),C('count += right')],
+  msg:known<2?`Fish ${v} is in the front half, so all ${HALF} back fish are behind it. ${e.length?`It can eat ${fishes(e)}`:'It can\'t eat any of them'}: ${q} across, with ${x}. For all ${HALF} front fish that would be ${HALF*HALF} looks. Can we skip some?`
+   :known<3?`The back half is sorted, so fish ${v} goes from small to big${stop===undefined?' and can eat everybody':` and stops at the first one that is too big: ${big}`}. ${q}, ${x}. Does every front fish have to start at fish ${size(SB[0])} again?`
    :!r?`Fish ${v} is the smallest, so it starts at the first back fish: ${big}. ${q}, ${x}.`
    :`Fish ${v} can eat everything that fish ${size(SF[r-1])} could${pairs(r-1)?`: ${and(prey(r-1).map(size))}`:', which is nothing'}. So it starts where right is${stop===undefined?` and can eat everybody up to the end`:l.length>1?`, and stops at the first one that is too big: ${big}`:`: ${big}`}. ${q}, only ${x}.`}},
  vars:s=>V.free?[['front fish',s.k===undefined?undefined:size(SF[s.k])],['looks',s.walk?WALK.length:s.looks?s.looks.length:undefined],['pairs across',s.walk?add(FRONT.map(pairs)):s.k===undefined?undefined:pairs(s.k)]]

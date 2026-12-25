@@ -1,11 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the repeating and missing number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
-    <defs>
-      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
-      </marker>
-    </defs>
-  </svg><div id="vis-container">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the repeating and missing number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><div id="vis-container">
 <div class="ob" data-dry-run="find-the-repeating-and-missing-number" data-prefix="mr">
 <h2 class="sr-only">Find the repeating and missing number, nums = 1, 2, 3, 6, 7, 5, 7, answer 7 and 4. First an observation view with packs of cookies: compare sums and sums of squares, and find why they give x minus y and x plus y. Then a line-by-line dry run of the code, and Example 1 with 3, 5, 4, 1, 1, answer 1 and 2.</h2>
 </div>
@@ -112,25 +106,25 @@ const TOP={
    +T(x0+(Math.min(X,Y)+d/2)*u,126,D>0?`+ ${D}`:`- ${d}`,V.AMB,12,1)+T(tx,64,`x + y = ${X+Y}, x - y = ${D}`,'',12,0,'start')+T(tx,84,`${X+Y} ${D>0?'+':'-'} ${d} = ${X+Y+D}: two rows of ${X}`,'var(--text-primary)',12,1,'start')+(s.solved?T(tx,104,`y = ${X+Y} - ${X} = ${Y}`,'var(--text-primary)',12,1,'start'):''),
    at:[x0+(Math.min(X,Y)+d/2)*u,30],stops:s.y===undefined?[{at:[x0+(Math.min(X,Y)+d/2)*u,30],show:['d']}]:[]}},
 };
-function draw(s){const {text:T,AMB}=V,lvl=s.lvl===undefined?s.known:s.lvl,p=TOP[s.top](s),looks=V.free&&!lvl;
- const came=V.free?S1:s.sum,off=came-N1,ruled=v=>looks?packsOf(v)!==2:!real(mate(v))||lvl>2&&area(v)!==Q;
+function draw(s){const {text:T,AMB}=V,p=TOP[s.top](s),looks=V.free&&!s.known;
+ const came=V.free?S1:s.sum,off=came-N1,ruled=v=>looks?packsOf(v)!==2:!real(mate(v))||s.known>2&&area(v)!==Q;
  let g=p.svg;
  if(looks)g+=V.slots({label:'looks',items:s.count?nums:[],limit:n,name:`n = ${n}`,w:44,kind:i=>nums[i]===s.k?'success':'warning',sum:s.count?`size ${s.k} ${['never came','came once','came twice'][packsOf(s.k)]}: ${n} looks for one size`:'',sumColor:AMB});
  else if(came!==undefined)g+=V.slots({label:'cookies',items:Array(came).fill(''),limit:N1,w:Math.min(34,612/Math.max(S1,N1)),name:V.free||s.sN?`${V.free?'order':'sN'} = ${N1}`:`1 to ${n}`,kind:i=>i<N1?'warning':'danger',
   sum:V.free||s.sN?`${came} - ${N1} = ${off}: ${Math.abs(off)} too ${off>0?'many':'few'}`:came?`s = ${came}`:'',sumColor:V.free||s.sN?'var(--text-danger)':AMB});
- g+=V.row(s,V.free?{label:'size',sub:looks?'packs':lvl>2?'x² - y²':'y',values:upTo(n).map(i=>i+1),val:()=>'',unit:'',good:()=>true,words:['can\'t be x','x: came twice'],hint:looks?'click a size to count its packs':'click a size to try it as x',aria:v=>`Try size ${v} as x`,
-   note:(v,known)=>!known?undefined:looks?['never','once','twice'][packsOf(v)]:!real(mate(v))?'no y':lvl>2?String(area(v)):`y = ${mate(v)}`,
-   tone:(v,known)=>!known?'':ruled(v)?'danger':looks||lvl>2?'success':''}
+ g+=V.row(s,V.free?{label:'size',sub:looks?'packs':s.known>2?'x² - y²':'y',values:upTo(n).map(i=>i+1),val:()=>'',unit:'',good:()=>true,words:['can\'t be x','x: came twice'],hint:looks?'click a size to count its packs':'click a size to try it as x',aria:v=>looks?`Count the packs of size ${v}`:`Try size ${v} as x`,
+   note:(v,known)=>!known?undefined:looks?['never','once','twice'][packsOf(v)]:!real(mate(v))?'no y':s.known>2?String(area(v)):`y = ${mate(v)}`,
+   tone:(v,known)=>!known?'':ruled(v)?'danger':looks||s.known>2?'success':''}
   :{label:'size',sub:'1 to n',values:upTo(n).map(i=>i+1),val:()=>'',unit:'',good:()=>true,words:['can\'t be x','x and y'],hint:'',aria:()=>'',
    note:v=>v===s.x?'x':v===s.y?'y':s.val1!==undefined&&s.x===undefined?real(mate(v))?`y = ${mate(v)}`:'no y':' ',
-   tone:v=>v===s.x||v===s.y?'success':s.val1!==undefined&&s.x===undefined&&!real(mate(v))?'danger':'',tags:s.add?[['nums[i]',s.k,AMB]]:s.done?[['twice',X,'var(--text-success)'],['missing',Y,'var(--text-success)']]:[]});
+   tone:v=>v===s.x||v===s.y?'success':s.x!==undefined||s.val1!==undefined&&!real(mate(v))?'danger':'',tags:s.add?[['nums[i]',s.k,AMB]]:s.done?[['twice',X,'var(--text-success)'],['missing',Y,'var(--text-success)']]:[]});
  return {svg:g,actor:{at:p.at,faces:['🐹','😋',s.done||s.eat?'😋':'🐹'],stops:p.stops,grow:p.grow}}}
 const V=Observe.create({prefix:'mr',code,observations:OBS,draw,cond:s=>s.c,
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1800},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1800}],
- probe:(v,found)=>{const y=mate(v),p=V.pill,none=`If x = ${v}, then y = ${v} - ${D} = ${y}. There is no such size, so x can't be ${v}.`;
-  if(!found){const c=packsOf(v);return {lvl:0,top:'packs',count:true,lines:[MAIN],c:p(`size ${v}: ${c} ${c===1?'pack':'packs'}`,c===2?'t':'d'),msg:`The hamster looks at all ${n} packs. Size ${v} ${c===2?'came twice, so this is x. But which size is missing?':c?'came once, so it is neither x nor y.':'never came, so this is y. But which size came twice?'} That was ${n} looks for one size. Can one walk be enough for all sizes?`}}
-  if(found<3)return {lvl:found,top:'pairs',eat:false,lines:[L('long long val1 =')],c:p(`y = ${v} - ${D} = ${y}`,real(y)?'a':'d'),msg:real(y)?`If x = ${v}, then y = ${v} - ${D} = ${y}. That fits the clue, but it is not the only pair that does. What else can we find out about the packs?`:none};
-  return {lvl:found,top:'cut',strip:false,every:false,solved:false,lines:[L('long long val2 =')],c:real(y)?p(`${v} * ${v} - ${y} * ${y} = ${area(v)}`,area(v)===Q?'t':'d')+`<i>${area(v)===Q?'=':'is not'} ${Q}</i>`:p(`y = ${v} - ${D} = ${y}`,'d'),msg:!real(y)?none:`If x = ${v}, then y = ${y}, and the trays would be off by ${sq(v)} - ${sq(y)} = ${area(v)}. They are off by ${Q}. ${area(v)===Q?`So ${X} is the size that came twice, and ${Y} is missing.`:'So it is another pair.'}`}},
+ probe:(v,_,known)=>{const y=mate(v),p=V.pill,none=`If x = ${v}, then y = ${v} - ${D} = ${y}. There is no such size, so x can't be ${v}.`;
+  if(!known){const c=packsOf(v);return {top:'packs',count:true,lines:[MAIN],c:p(`size ${v}: ${c} ${c===1?'pack':'packs'}`,c===2?'t':'d'),msg:`The hamster looks at all ${n} packs. Size ${v} ${c===2?'came twice, so this is x. But which size is missing?':c?'came once, so it is neither x nor y.':'never came, so this is y. But which size came twice?'} That was ${n} looks for one size. Can one walk be enough for all sizes?`}}
+  if(known<3)return {top:'pairs',eat:false,lines:[L('long long val1 =')],c:p(`y = ${v} - ${D} = ${y}`,real(y)?'a':'d'),msg:real(y)?`If x = ${v}, then y = ${v} - ${D} = ${y}. That fits the clue, but it is not the only pair that does. What else can we find out about the packs?`:none};
+  return {top:'cut',strip:false,every:false,solved:false,lines:[L(`long long val${real(y)?2:1} =`)],c:real(y)?p(`${v} * ${v} - ${y} * ${y} = ${area(v)}`,area(v)===Q?'t':'d')+`<i>${area(v)===Q?'=':'is not'} ${Q}</i>`:p(`y = ${v} - ${D} = ${y}`,'d'),msg:!real(y)?none:`If x = ${v}, then y = ${y}, and the trays would be off by ${sq(v)} - ${sq(y)} = ${area(v)}. They are off by ${Q}. ${area(v)===Q?`So ${X} is the size that came twice, and ${Y} is missing.`:'So it is another pair.'}`}},
  vars:s=>V.free?[['x - y',s.known>0?D:undefined],['x² - y²',s.known>2?Q:undefined],['x + y',s.known>3?X+Y:undefined],['x',s.solved?X:undefined],['y',s.solved?Y:undefined]]
   :[['n',s.n],['i',s.ix],['nums[i]',s.ix<n?nums[s.ix]:undefined],['s',s.s],['sN',s.sN],['val1',s.val1],['s2',s.s2],['s2N',s.s2N],['val2',s.val2],['x',s.x],['y',s.y]]});
 const L=V.line,MAIN=L('vector<int> findMissingRepeatingNumbers(');

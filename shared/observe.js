@@ -6,7 +6,8 @@
 //     code: '...',               // C++ exactly as given; comment lines are never highlighted
 //     observations: [{ t, d }],  // leave out on a page without an Observe view. Four cards; a step with known: n has unlocked the first n, now: i marks card i
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
-//     probe: (v, found) => step fields for a candidate the reader clicked,
+//     probe: (v, found, known) => step fields for a candidate the reader clicked; found counts the cards
+//                                 unlocked so far, known those of the step on screen
 //     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots, V.legend and V.row
 //     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
@@ -234,7 +235,7 @@ window.Observe = (() => {
       let s = steps[cur];
       found = Math.max(found, s.known || 0);
       // A candidate the reader clicked replaces the guided one until the next step.
-      if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found) };
+      if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found, s.known || 0) };
       const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
       $('msg').textContent = s.msg;
       $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
