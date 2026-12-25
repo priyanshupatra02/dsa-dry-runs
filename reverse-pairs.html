@@ -95,32 +95,32 @@ const prey=r=>SB.filter(b=>size(SF[r])>2*size(b)),pairs=r=>prey(r).length;
 // Which back fish a front fish looks at: all, then only up to the first that is too big, then only from where right is.
 const looks=(r,known)=>known<2?BACK:SB.slice(known>2&&r?pairs(r-1):0,pairs(r)+1);
 const WALK=FRONT.flatMap(r=>looks(r,3).map(b=>({r,b,ok:prey(r).includes(b)})));
-// The whole merge sort of SCHOOL, one entry per level, with the number of tests the while loop makes.
+// The whole merge sort of SCHOOL, one entry per level. looks: for every test of the while loop, was it true?
 const LEVELS=(()=>{const out=[];let list=SCHOOL;
- for(let c=1;c<list.length;c*=2){const level={c,list,pairs:0,looks:0},next=[];
+ for(let c=1;c<list.length;c*=2){const level={c,list,pairs:0,looks:[]},next=[];
   for(let l=0;l<list.length;l+=2*c){const a=list.slice(l,l+c),b=list.slice(l+c,l+2*c);let r=0;
-   a.forEach(v=>{while(r<b.length){level.looks++;if(v>2*b[r])r++;else break}level.pairs+=r});next.push(...[...a,...b].sort((x,y)=>x-y))}
+   a.forEach(v=>{while(r<b.length){const ok=v>2*b[r];level.looks.push(ok);if(!ok)break;r++}level.pairs+=r});next.push(...[...a,...b].sort((x,y)=>x-y))}
   out.push(level);list=next}
  return out})();
-const ALL=SCHOOL.length*(SCHOOL.length-1)/2;
+const ALL=SCHOOL.length*(SCHOOL.length-1)/2,TESTS=LEVELS.flatMap(l=>l.looks);
 const OBS=[
  {t:'Only pairs across are new work',d:'Pairs inside one half are the same question for a smaller array. The function calls itself for those.'},
- {t:'Order inside a half does not matter',d:'Every front fish swims before every back fish anyway. So both halves may be sorted first.'},
+ {t:'Sorting a half keeps the pairs across',d:'Every front fish still swims before every back fish. So once the pairs inside a half are counted, it may be sorted.'},
  {t:'The pointer never goes back',d:'What a small front fish can eat, a bigger one can eat too. So right only moves to the right.'},
  {t:'Merge sort sorts the halves anyway',d:'Count, then merge: about n steps each per level, and about log2(n) levels. That is O(n log n).'},
 ];
 function observe(){const S=[],p=V.pill,cnt=FRONT.map(pairs);
  const O=(r,lines,msg,c,x)=>S.push(Object.assign({k:r,lines,msg,c,known:S.length?S[S.length-1].known:0},x||{}));
- O(undefined,[A('void sortArray(')],`Eight fish this time. Fish by fish that is 8 * 7 / 2 = ${ALL} looks. The octopus 🐙 wants fewer, so it cuts the school in the middle. Now every back fish swims behind every front fish. Click a front fish in the bottom row to let it hunt in the back half, or press Next for a guided tour.`,'<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>');
+ O(undefined,[A('void sortArray(')],`Eight fish this time. A fish can eat a fish behind it if it is more than twice as big. How many such pairs are there? Fish by fish that is 8 * 7 / 2 = ${ALL} looks. The octopus 🐙 wants fewer, so it cuts the school in the middle. Now every back fish swims behind every front fish. Click a front fish in the bottom row to let it hunt in the back half, or press Next for a guided tour.`,'<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>');
  O(2,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);'),A('countReversePairs(')],`A pair is inside the front half, inside the back half, or across. Inside a half it is the same question for a smaller school, so the function can call itself. Observation 1: only the pairs across are new work. Fish ${size(SF[2])}, for example, can eat ${fishes(prey(2).map(size))} across.`,'',{known:1,now:0,looks:BACK});
  O(2,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);')],`Does it matter where a fish swims inside its half? Not for the pairs across: fish ${size(SF[2])} is still in front of ${fishes(prey(2).map(size))}, and can still eat both. Observation 2: once the pairs inside a half are counted, the octopus may sort that half.`,'<i>same fish in each half, so the same pairs across</i>',{known:2,now:1,sorted:true,sort:true});
- O(undefined,[C('int right = mid + 1;'),C('for(int i = low;'),C('while('),C('count += right')],`Now the front fish hunt from small to big. The octopus plays the pointer right: it waits at the first back fish that is still too big. ${FRONT.map(r=>`Fish ${size(SF[r])} ${pairs(r)?r&&pairs(r)===pairs(r-1)?'can eat the same, without looking at them again':`can eat ${and(prey(r).map(size))}`:'eats nobody'}.`).join(' ')} Observation 3: the counts ${cnt.join(', ')} never go down, so right never goes back. ${WALK.length} looks instead of ${HALF} * ${HALF} = ${HALF*HALF}.`,p(`count += ${cnt.join(' + ')} = ${add(cnt)}`,'a'),{known:3,now:2,sorted:true,walk:true,all:true});
- O(undefined,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);'),A('countReversePairs('),A('mergeTwoSortedArrays(')],`And who sorts the halves? Merge sort: it cuts down to single fish, then merges sorted halves into bigger ones. Observation 4: count the pairs across just before each merge. That gives ${LEVELS.map(l=>l.pairs).join(' + ')} = ${add(LEVELS.map(l=>l.pairs))} pairs with ${add(LEVELS.map(l=>l.looks))} looks instead of ${ALL}, and the gap grows with n. Press Next to watch the code do it on Example 1.`,'<i>about n steps on each of about log2(n) levels → O(n log n)</i>',{known:4,now:3,sorted:true,levels:true,all:true});
+ O(undefined,[C('int right = mid + 1;'),C('for(int i = low;'),C('while('),C('count += right')],`Now the front fish hunt from small to big. The octopus plays the pointer right: it waits at the first back fish that is still too big, or past the end when there is none. ${FRONT.map(r=>`Fish ${size(SF[r])} ${pairs(r)?r&&pairs(r)===pairs(r-1)?'can eat the same, without looking at them again':`can eat ${and(prey(r).map(size))}`:'eats nobody'}.`).join(' ')} Observation 3: the counts ${cnt.join(', ')} never go down, so right never goes back. ${WALK.length} looks instead of ${HALF} * ${HALF} = ${HALF*HALF}.`,p(`count += ${cnt.join(' + ')} = ${add(cnt)}`,'a'),{known:3,now:2,sorted:true,walk:true,all:true});
+ O(undefined,[A('sortArray(nums, low, mid);'),A('sortArray(nums, mid + 1, high);'),A('countReversePairs('),A('mergeTwoSortedArrays(')],`And who sorts the halves? Merge sort: it cuts down to single fish, then merges sorted halves into bigger ones. Observation 4: count the pairs across just before each merge. That gives ${LEVELS.map(l=>l.pairs).join(' + ')} = ${add(LEVELS.map(l=>l.pairs))} pairs with ${TESTS.length} looks instead of ${ALL}. The merges compare fish about as often again, so the real gain comes with more fish. Press Next to watch the code do it on Example 1.`,'<i>about n steps on each of about log2(n) levels → O(n log n)</i>',{known:4,now:3,sorted:true,levels:true,all:true});
  return S}
 function dry(a){
  const nums=a.map((v,id)=>({v,id})),n=a.length,found=[],nodes=[],S=[],st={known:4,phase:'start',count:0},p=V.pill;
  (function plan(l,h,d){nodes.push({l,h,d,is:'wait'});if(l<h){const m=l+h>>1;plan(l,m,d+1);plan(m+1,h,d+1)}})(0,n-1,0);
- const node=(l,h)=>nodes.find(q=>q.l===l&&q.h===h),part=(l,h)=>l===h?`${l}`:`${l} to ${h}`;
+ const node=(l,h)=>nodes.find(q=>q.l===l&&q.h===h),part=(l,h)=>l===h?`nums[${l}]`:`nums[${l}] to nums[${h}]`;
  const P=(lines,msg,c,x)=>S.push(Object.assign({},st,{msg,lines,c,nums:[...nums],found:[...found],nodes:nodes.map(q=>({...q}))},x||{}));
  const clear=()=>Object.assign(st,{i:undefined,left:undefined,right:undefined,temp:undefined});
  P([R('int reversePairs('),R('mergeSort(nums);')],`nums = [${a.join(', ')}]. The plan: merge sort the array, and before each merge count the pairs with one fish in each half. The boxes below are the calls of sortArray that will happen.`,'<i>count is a member of the class, so all functions share it</i>');
@@ -168,8 +168,8 @@ function drawSchool(s){const {text:T,AX,AW,AMB}=V,list=s.sorted?[...SF,...SB]:[.
    +F.row({fish:list.map(id=>({id,v:size(id)})),y:ROW,max:top,fade:i=>list[i]===me&&away?0:me!==undefined&&i<HALF&&list[i]!==me?.35:1,mark:i=>list[i]===me?AMB:mine.includes(list[i])?'var(--text-success)':'',
     note:i=>seen.includes(list[i])?[`x 2 = ${2*size(list[i])}`,mine.includes(list[i])?'var(--text-success)':'var(--text-muted)']:''});
   if(s.walk)FRONT.forEach(r=>g+=`<g data-b="c${r}" style="transform-box:fill-box;transform-origin:center;opacity:1">${T(F.x(r,n),ROW+52,`eats ${pairs(r)}`,pairs(r)?'var(--text-success)':'var(--text-danger)',12,1)}</g>`)}
- const items=s.levels?Array(add(LEVELS.map(l=>l.looks))).fill(''):(s.walk?WALK.map(q=>q.b):seen).map(size),good=i=>s.walk?WALK[i].ok:mine.includes(seen[i]);
- g+=V.slots(s.levels?{label:'looks',items,limit:ALL,name:`fish by fish ${ALL}`,w:20,kind:()=>'warning',sum:`${items.length} looks for all levels together`,sumColor:AMB}
+ const items=s.levels?TESTS.map(()=>''):(s.walk?WALK.map(q=>q.b):seen).map(size),good=i=>s.levels?TESTS[i]:s.walk?WALK[i].ok:mine.includes(seen[i]);
+ g+=V.slots(s.levels?{label:'looks',items,limit:ALL,name:`fish by fish ${ALL}`,w:20,kind:i=>good(i)?'success':'warning',sum:`${items.length} looks for all levels together`,sumColor:AMB}
   :{label:'looks',items,limit:HALF*HALF,name:`${HALF} * ${HALF} = ${HALF*HALF}`,w:36,kind:i=>good(i)?'success':'warning',sum:s.walk?`${items.length} looks for all front fish`:seen.length||away?`fish ${size(me)}: ${s_(pairs(r),'pair')}, ${s_(items.length,'look')}`:'',sumColor:AMB});
  g+=V.row({...s,done:false},{label:'front',sub:'pairs',values:FRONT,name:r=>size(SF[r]),val:()=>'',note:(r,k)=>k?s_(pairs(r),'pair'):undefined,unit:'',good:()=>true,words:['eats nobody','eats somebody'],hint:'the front fish by size: click one to let it hunt in the back half',aria:r=>`Let front fish ${size(SF[r])} hunt`,tone:(r,k)=>!k?'':pairs(r)?'success':'danger'});
  const over=(id,z)=>F.above(list.indexOf(id),n,LANE,z);
@@ -190,7 +190,7 @@ function drawSort(s){const {text:T,emoji:E,AX,AW,AMB}=V,n=s.nums.length,w=AW/n,X
  g+=T(10,YT(0)+16,'calls','',12,0,'start')+s.nodes.map(q=>{const c=run(q)?'warning':q.is==='done'?'success':q.is==='open'?'accent':'',x=AX+q.l*w+3,W=(q.h-q.l+1)*w-6;
   return `<g><rect x="${x}" y="${YT(q.d)}" width="${W}" height="24" rx="6" style="${c?`fill:var(--bg-${c});stroke:${c==='warning'?AMB:`var(--border-${c})`}`:'fill:none;stroke:var(--border-strong);stroke-dasharray:3 3'}"/>`
    +upTo(q.h-q.l+1).map(k=>T(X(q.l+k),YT(q.d)+16,q.vals?q.vals[k]:s.nums[q.l+k].v,c?`var(--text-${c})`:'var(--text-muted)',12,!!c)).join('')+(q.got===undefined?'':T(x+W-8,YT(q.d)+16,`+${q.got}`,'var(--text-pro)',12,1,'end'))+'</g>'}).join('')
-  +V.legend([['fill:none;stroke:var(--border-strong);stroke-dasharray:3 3','not called yet'],['accent','waits for halves'],['warning','running now'],['success','sorted']]);
+  +V.legend([['fill:none;stroke:var(--border-strong);stroke-dasharray:3 3','not called yet'],['accent','waits for halves'],['warning','running now'],['success','sorted']])+T(574,367,'+n: pairs found','var(--text-pro)',11,0,'start');
  const me=s.nodes.find(q=>q.l===s.low&&q.h===s.high)||s.nodes[0],desk=[AX+me.l*w+20,YT(me.d)+12],octopus={faces:['🐙','🐙','🐙'],at:desk},cell=k=>[X(s.low+k)-w/2+22,TY];
  if(hunt){const h=F.hunter(s.nums[s.i].v,top,big,true),stop=j=>F.above(j,n,lane,h.size),l=upTo(s.right-s.mid-1).map(k=>s.mid+1+k),end=stop(Math.min(s.right,s.high));
   return {svg:g,actor:{...h,from:[X(s.i),row],at:end.at,stops:[...l.map((j,k)=>({...stop(j),take:[`f${s.nums[j].id}`],slot:s.had+k})),...(s.right>s.high?[]:[end])]}}}
@@ -204,7 +204,7 @@ const V=Observe.create({prefix:'rv',code,observations:OBS,draw:s=>V.free?drawSch
   return {sorted:known>1,looks:l,c:'',sort:false,walk:false,levels:false,lines:[C('while('),C('count += right')],
   msg:known<2?`Fish ${v} is in the front half, so all ${HALF} back fish are behind it. ${e.length?`It can eat ${fishes(e)}`:'It can\'t eat any of them'}: ${q} across, with ${x}. For all ${HALF} front fish that would be ${HALF*HALF} looks. Can we skip some?`
    :known<3?`The back half is sorted, so fish ${v} goes from small to big${stop===undefined?' and can eat everybody':` and stops at the first one that is too big: ${big}`}. ${q}, ${x}. Does every front fish have to start at fish ${size(SB[0])} again?`
-   :!r?`Fish ${v} is the smallest, so it starts at the first back fish: ${big}. ${q}, ${x}.`
+   :!r?`Fish ${v} is the smallest front fish, so it starts at the first back fish: ${big}. ${q}, ${x}.`
    :`Fish ${v} can eat everything that fish ${size(SF[r-1])} could${pairs(r-1)?`: ${and(prey(r-1).map(size))}`:', which is nothing'}. So it starts where right is${stop===undefined?` and can eat everybody up to the end`:l.length>1?`, and stops at the first one that is too big: ${big}`:`: ${big}`}. ${q}, only ${x}.`}},
  vars:s=>V.free?[['front fish',s.k===undefined?undefined:size(SF[s.k])],['looks',s.walk?WALK.length:s.looks?s.looks.length:undefined],['pairs across',s.walk?add(FRONT.map(pairs)):s.k===undefined?undefined:pairs(s.k)]]
   :[['low',s.low],['mid',s.mid],['high',s.high],['i',s.i],['left',s.left],['right',s.right],['count',s.count]]});

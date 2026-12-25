@@ -79,7 +79,7 @@ const V=Observe.create({prefix:'rb',code,observations:OBS,draw,
  cond:s=>{if(!V.free)return s.c||'<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>';if(s.k===undefined)return '<i>a pair: i &lt; j and nums[i] &gt; 2 * nums[j]</i>';
   return upTo(n).filter(j=>j>s.k).map(j=>V.pill(`${nums[s.k]} &gt; 2 * ${nums[j]}`,F.eats(nums[s.k],nums[j])?'t':'w')).join('')||'<i>nobody behind this fish</i>'},
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700}],
- probe:i=>{const v=nums[i],l=nums.slice(i+1),e=prey(i).map(j=>nums[j]);return {lines:[L('for(int j = i + 1;'),L('if(i < j && nums[i] >')],
+ probe:i=>{const v=nums[i],l=nums.slice(i+1),e=prey(i).map(j=>nums[j]);return {lines:[L('for(int j = i + 1;'),...(l.length?[L('if(i < j && nums[i] >')]:[])],
   msg:!l.length?`Fish ${v} turns around, but nobody swims behind it: 0 looks and 0 pairs.`:`Fish ${v} turns around and looks at ${l.length} fish: ${and(l.map(q=>`2 * ${q} = ${2*q}`))}. ${l.length===1?`That is${e.length?'':' not'}`:e.length>1?`${e.length} of them are`:`${e.length?'One':'None'} of them is`} smaller than ${v}, so it ${e.length?`can eat ${and(e.map(q=>`fish ${q}`))}`:'can\'t eat anybody'}: ${s_(e.length,'pair')}.`}},
  vars:s=>V.free?[['fish',s.k===undefined?undefined:nums[s.k]],['looks',s.k===undefined?undefined:n-1-s.k],['pairs',s.k===undefined?undefined:prey(s.k).length]]
   :[['n',s.n],['i',s.done?undefined:s.i],['j',s.j],['nums[i]',s.k===undefined?undefined:nums[s.k]],['nums[j]',s.j===undefined?undefined:nums[s.j]],['count',s.count]]});
