@@ -58,7 +58,7 @@ const OBS=[
 ];
 function observe(){const S=[];
  const O=(c,lines,msg,x)=>S.push(Object.assign({k:c,lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
- O(undefined,[MAIN],`${n} packages wait in line, with their weights below them (package 5 weighs 5). The ship sails once a day and must take them in this order. What is the smallest capacity that ships them all within ${days} days? Click any capacity in the bottom row to try it, or press Next for a guided tour.`);
+ O(undefined,[MAIN],`${n} packages wait in line, with their weights below them (package 5 weighs 5). The ship sails once a day and must take them in this order. What is the smallest capacity that ships them all within ${days} days? Click any capacity below to try it, or press Next for a guided tour.`);
  O(12,[D('if(load + weights[i] > capacity)'),D('day = day + 1;'),D('load += weights[i];')],`Try capacity 12. Each outline is one day. Day 1 takes ${list(trips(12)[0])} = ${trips(12)[0].sum}, because package 5 would make 15. Filling each day as far as possible is always best: leaving a package behind never helps later. That takes ${need(12)} days: ${verdict(12)}. Observation 1: for a fixed capacity, one walk along the line counts the days.`,{known:1,now:0});
  O(MAXW,[M('int low =')],`Try capacity ${MAXW}, the heaviest package: ${need(MAXW)} days. Anything smaller could never carry package ${MAXW} at all, so the answer is at least ${MAXW}.`);
  O(SUM,[M('int high = 0;'),M('high += weights[i];')],`Try capacity ${SUM}, the total weight: everything goes on day 1, and a bigger ship can't beat one day. Observation 2: the answer is somewhere in ${MAXW} to ${SUM}.`,{known:2,now:1});

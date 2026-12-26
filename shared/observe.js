@@ -27,7 +27,7 @@
 // `from` is where a new actor starts, `size` its font size, and mirror: [1, 1, 0] makes the first two faces look the other way.
 // slide: [{ id, by: [dx, dy] }] moves shapes with data-b to their place, from where they were a step ago.
 window.Observe = (() => {
-  const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42;
+  const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42, ROW_MAX = 25, SVG_H = 372;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const text = (x, y, t, color, size, bold, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${color || 'var(--text-secondary)'};font-size:${size || 12}px;font-weight:${bold ? 500 : 400}">${t}</text>`;
   const emoji = (x, y, t, size, id, opacity) => `<text${id === undefined ? '' : ` data-b="${id}"`} x="${x}" y="${y}" text-anchor="middle" style="transform-box:fill-box;transform-origin:50% 80%;font-size:${size}px;opacity:${opacity === undefined ? 1 : opacity}">${t}</text>`;
@@ -101,7 +101,7 @@ window.Observe = (() => {
 <span id="${p}-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
 <div id="${p}-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:92px;line-height:1.6">Loading</div>
-<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 372" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 ${SVG_H}" width="100%" style="display:block;margin-bottom:10px"></svg>
 <div class="ob-cond" id="${p}-cond"></div>
 <div class="ob-obs" id="${p}-obs" role="group" aria-label="Observations"></div>
 <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
@@ -131,7 +131,7 @@ window.Observe = (() => {
       return $('code').appendChild(d);
     });
 
-    let steps, view, cur = 0, timer = null, picked, found = 0, still = false, spot = null;
+    let steps, view, cur = 0, timer = null, picked, extra = 0, found = 0, still = false, spot = null;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
@@ -140,33 +140,45 @@ window.Observe = (() => {
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
     //   tone: (v, known) => 'danger' | 'success' | '', note: (v, known) => text instead of the number, and tags: [[text, v, colour]]
     //   when the row is not a low / high search, legend: other colours for the key than `words` }
+    // More than ROW_MAX values wrap onto several lines, so every cell stays readable and easy to click. The drawing grows by `extra`.
     function row(s, r) {
-      const list = r.values, w = AW / list.length, wide = w >= 24, X = v => AX + (v - list[0]) * w, C = v => X(v) + w / 2, y = ROW_Y;
+      const list = r.values, lines = Math.ceil(list.length / ROW_MAX), per = Math.ceil(list.length / lines), w = AW / per;
+      // Between the lines the dry run needs room for low, mid and high.
+      const pitch = ROW_H + (free() ? 8 : 50), C = v => X(v) + w / 2;
+      // low and high can step just outside the values: they stay on the nearest line.
+      const at = v => Math.max(0, Math.min(lines - 1, Math.floor((v - list[0]) / per))), X = v => AX + (v - list[0] - at(v) * per) * w, Y = v => ROW_Y + at(v) * pitch;
+      extra = (lines - 1) * pitch;
       const upto = steps.slice(0, cur + 1), seen = free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k));
-      let g = text(10, y + 18, r.label, '', 12, 0, 'start') + text(10, y + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
+      let g = '';
+      for (let i = 0; i < list.length; i += per) g += text(10, Y(list[i]) + 18, r.label, '', 12, 0, 'start') + text(10, Y(list[i]) + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
       for (const v of list) {
+        const y = Y(v);
         const known = s.all || seen.has(v), bad = free() ? known && !r.good(v) : s.low !== undefined && v < s.low, ok = free() ? known && r.good(v) : s.high !== undefined && v > s.high;
         const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && [].concat(s.hit === undefined ? s.res : s.hit).includes(v), ink = c ? `var(--text-${c})` : '';
-        g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + (wide ? 1.5 : 0.5)}" y="${y}" width="${w - (wide ? 3 : 1)}" height="${ROW_H}" rx="${wide ? 6 : 3}" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
-          + (wide || v % 5 === 0 || now ? text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', wide ? 15 : 10, 1) : '')
-          + (known || r.note?.(v, known) ? text(C(v), y + 35, r.note?.(v, known) || r.val(v) + (wide ? r.unit : ''), ink, 10) : wide ? text(C(v), y + 35, '?', 'var(--text-muted)', 10) : '') + '</g>';
+        g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + 1.5}" y="${y}" width="${w - 3}" height="${ROW_H}" rx="6" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
+          + text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', w < 30 ? 13 : 15, 1)
+          + (known || r.note?.(v, known) ? text(C(v), y + 35, r.note?.(v, known) || r.val(v) + r.unit, ink, 10) : text(C(v), y + 35, '?', 'var(--text-muted)', 10)) + '</g>';
       }
-      if (s.ans !== undefined && s.ans !== -1) g += text(C(s.ans), y - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${y - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
-      const under = y + ROW_H + 17, placed = [];
+      if (s.ans !== undefined && s.ans !== -1) g += text(C(s.ans), Y(s.ans) - 15, `ans ${s.ans}`, 'var(--text-pro)', 12, 1) + `<path d="M${C(s.ans) - 4} ${Y(s.ans) - 10}h8l-4 7z" style="fill:var(--text-pro)"/>`;
+      const below = v => Y(v) + ROW_H + 17, under = ROW_Y + extra + ROW_H + 17, placed = [];
       if (!free()) {
         for (const [t, v, c] of r.tags || [['low', s.low, 'var(--text-accent)'], ['high', s.high, 'var(--text-accent)'], ['mid', s.done ? undefined : s.k, AMB]]) {
           if (v === undefined) continue;
-          const half = t.length * 3.7 + 2, x = Math.max(AX - 6, Math.min(AX + AW, C(v)));
+          const half = t.length * 3.7 + 2, x = Math.max(AX - 6, Math.min(AX + AW, C(v))), top = below(v);
           let level = 0;
-          while (placed.some(q => q.level === level && Math.abs(q.x - x) < q.half + half)) level++;
-          placed.push({ x, half, level });
-          g += text(x, under + level * 14, t, c, 12, 1);
+          while (placed.some(q => q.top === top && q.level === level && Math.abs(q.x - x) < q.half + half)) level++;
+          placed.push({ x, half, level, top });
+          g += text(x, top + level * 14, t, c, 12, 1);
         }
+      } else if (s.all && !r.tone && lines > 1) {
+        // A bracket can't span wrapped lines, so say where the row flips.
+        const e = list.find(r.good);
+        g += text(AX + AW / 2, under + 4, `<tspan style="fill:var(--text-danger)">${list[0]} to ${e - 1}: ${r.words[0]}</tspan><tspan dx="24" style="fill:var(--text-success)">${e} to ${list[list.length - 1]}: ${r.words[1]}</tspan>`, '', 12, 1);
       } else if (s.all && !r.tone) {
         const e = X(list.find(r.good));
         g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, r.words[0], 'var(--text-danger)', 12, 1) + text((e + AX + AW) / 2, under + 14, r.words[1], 'var(--text-success)', 12, 1);
       } else g += text(AX + AW / 2, under + 2, r.hint, 'var(--text-muted)', 12);
-      return g + legend(r.legend || [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']]);
+      return g + legend(r.legend || [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']], AX, 358 + extra);
     }
 
     // The actor lives in a data-own layer, which shared/motion.js leaves alone.
@@ -248,7 +260,9 @@ window.Observe = (() => {
       const c = ok ? 'success' : 'warning';
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
         + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
+      extra = 0;
       const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor } = o.draw(s);
+      svg.setAttribute('viewBox', `0 0 680 ${SVG_H + extra}`);
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
       act(actor);
