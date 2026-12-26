@@ -16,6 +16,7 @@
 //   V.start();                   // opens the view named in the URL
 //
 // Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop }.
+// `lines` light up in the code panel, but never in the Observe view.
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
 //
@@ -239,7 +240,8 @@ window.Observe = (() => {
       const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
       $('msg').textContent = s.msg;
       $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
-      lineEls.forEach((d, i) => d.classList.toggle('on', s.lines.includes(i)));
+      // Observe is about the problem, not the code, so it lights up no lines.
+      lineEls.forEach((d, i) => d.classList.toggle('on', !free() && s.lines.includes(i)));
       // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
       cards.innerHTML = (o.observations || []).map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${b.t}</b>${b.d}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
