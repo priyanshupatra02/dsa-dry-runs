@@ -162,7 +162,7 @@ function draw(s){let g='';const {text:T,AX,AW,AMB}=V,d=s.k,CW=AW/n,X=i=>AX+i*CW,
  else if(s.tail){const r=runs.find(r=>r.end===n);if(r&&r.b)stops.push({at:[C(n-1),36],...goal(r)})}
  g+=V.slots({label:'made',items:Array(nob).fill('💐'),limit:m,name:`m = ${m}`,w:44,kind:()=>full&&!counting?'success':'warning',
   sum:d&&upto?counting?`${s_(nob,'bouquet')} so far, cnt = ${s.cnt}`:`${s_(nob,'bouquet')}: ${full?'enough':verdict(d)}`:'',sumColor:counting?AMB:full?'var(--text-success)':'var(--text-danger)'});
- g+=V.row(s,{label:'day',sub:'made',values:days,val:made,unit:'',good:v=>made(v)>=m,words:['too early','enough'],hint:'click a day to try it',aria:v=>`Try day ${v}`});
+ g+=V.row(s,{label:'day',sub:'made',values:V.view==='observe'?days:days.slice(mini-1),val:made,unit:'',good:v=>made(v)>=m,words:['too early','enough'],hint:'click a day to try it',aria:v=>`Try day ${v}`});
  const ok=!d||counting||full;
  return {svg:g,actor:{at:d&&upto?[C(upto-1),36]:[C(0),36],faces:['🧑‍🌾','🧑‍🌾',s.res===-1||!ok?'🤷':'🧑‍🌾'],stops,grow:V.free||s.bloom?nums.flatMap((v,i)=>d&&v<=d?[i]:[]):[]}}}
 function cond(s){const d=s.k;
