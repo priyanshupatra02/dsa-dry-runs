@@ -52,7 +52,7 @@ public:
         
         /* Calculate the minimum 
         number of flowers required*/
-        long long val = m * 1ll * k * 1ll; 
+        long long val = (long long) m * k;
         
         /* Impossible case: not enough 
         flowers to make m bouquets*/
@@ -109,7 +109,7 @@ function observe(){use(MAIN_CASE);const S=[];
  return S}
 function intro(S,A){
  A([MAIN],`n = ${n} roses, nums = [${nums.join(', ')}], k = ${k} roses per bouquet, m = ${m} bouquets. Find the earliest day that works.`);
- A([M('long long val =')],`val = m * k = ${m} * ${k} = ${m*k} roses needed. The 1ll makes the product a long long, so big inputs don't overflow.`,{val:m*k});}
+ A([M('long long val =')],`val = m * k = ${m} * ${k} = ${m*k} roses needed. Casting m to long long first makes the multiply run in 64 bits, so big inputs don't overflow.`,{val:m*k});}
 function dry(){use(MAIN_CASE);const S=[],st={known:4};
  const A=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
  const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
