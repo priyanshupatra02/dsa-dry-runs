@@ -16,7 +16,7 @@
 //   V.start();                   // opens the view named in the URL
 //
 // Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop }.
-// `lines` light up in the code panel, but never in the Observe view.
+// `lines` light up in the code panel. The Observe view has no code panel, so its steps don't need them.
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
 //
@@ -240,7 +240,6 @@ window.Observe = (() => {
       const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
       $('msg').textContent = s.msg;
       $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
-      // Observe is about the problem, not the code, so it lights up no lines.
       lineEls.forEach((d, i) => d.classList.toggle('on', !free() && s.lines.includes(i)));
       // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
@@ -263,6 +262,8 @@ window.Observe = (() => {
     function show(key, at) {
       stop();
       view = o.views.find(v => v.key === key) || first;
+      // Observe is about the problem, not the code: observe.css hides the code panel there.
+      root.classList.toggle('ob-observing', free());
       steps = view.build();
       slider.max = steps.length - 1;
       $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));

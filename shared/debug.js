@@ -71,7 +71,7 @@
     lastKey = key;
 
     const problems = [];
-    if (code && !on.length) problems.push('no code line is highlighted');
+    if (code && code.offsetParent && !on.length) problems.push('no code line is highlighted');
     for (const el of on) {
       if (!lineText(el).trim()) problems.push('highlighted line is blank');
       else if (isComment(el)) problems.push(`highlighted line is a comment: "${lineText(el).trim()}"`);

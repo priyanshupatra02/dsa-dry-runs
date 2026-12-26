@@ -25,3 +25,10 @@
 .ob-obs button.now{background:var(--bg-accent)!important;border-color:var(--border-accent)!important}
 .ob-obs button.now b{color:var(--text-accent)}
 .ob-obs button:disabled{opacity:.45}
+
+/* The Observe view shows no code. Its one column is centred, and wider than beside the code. */
+[data-dry-run].ob-observing > .dr-side,[data-dry-run].ob-observing > .dr-grip{display:none}
+@media (min-width:1100px){
+  [data-dry-run].ob-observing{grid-template-columns:minmax(0,1fr)}
+  .ob-observing > .dr-main{width:100%;max-width:800px;margin:0 auto}
+}
