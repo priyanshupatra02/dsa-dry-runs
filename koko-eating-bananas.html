@@ -100,7 +100,7 @@ function draw(s){let g='';const {text:T,AX,AW,AMB}=V,k=s.k,upto=s.upto===undefin
   if(split)g+=T(AX+AW,y+16,`ceil(${p} / ${k}) = ${b[i]} h`,on?AMB:'',13,on,'end')});
  g+=V.slots({label:'hours',items:b.slice(0,upto).flatMap((c,i)=>Array(c).fill(nums[i])),limit:h,name:`h = ${h}`,kind:i=>i>=h?'danger':fits&&!counting?'success':'warning',
   sum:k&&upto?counting?`${sum} hours so far`:`${sum} hours: ${fits?'in time':verdict(k)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
- g+=V.row(s,{label:'speed',sub:'hours',values:speeds,val:hours,unit:' h',good:v=>hours(v)<=h,words:['too slow','fast enough'],hint:'click a speed to try it',aria:v=>`Try speed ${v}`});
+ g+=V.row(s,{label:'🍌/hr',sub:'hours',values:speeds,val:hours,unit:' h',good:v=>hours(v)<=h,words:['too slow','fast enough'],hint:'k = bananas eaten per hour. Click one to try it',aria:v=>`Try ${v} bananas per hour`});
  return {svg:g,actor:{at:upto?ends[upto-1]:[26,PY+11],faces:['🐵','🙊',k&&upto&&!counting&&!fits?'🙈':'🐵'],stops}}}
 function cond(s){const k=s.k,upto=s.upto===undefined?(V.free&&k?n:0):s.upto;if(!k||!upto)return '<i>hours for speed k = ceil(pile / k), added over all piles</i>';
  const b=bites(k).slice(0,upto),sum=b.reduce((a,c)=>a+c,0),counting=!V.free&&upto<n,fits=sum<=h;
