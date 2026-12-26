@@ -84,7 +84,7 @@ public:
     }
 };`;
 let nums,m,k,n,mini,maxi,days,BEST;
-function use(c){({nums,m,k}=c);n=nums.length;mini=Math.min(...nums);maxi=Math.max(...nums);days=Array.from({length:maxi+1},(_,i)=>i+1);BEST=days.find(d=>made(d)>=m)}
+function use(c){({nums,m,k}=c);n=nums.length;mini=Math.min(...nums);maxi=Math.max(...nums);days=Array.from({length:maxi},(_,i)=>i+1);BEST=days.find(d=>made(d)>=m)}
 const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
 // Walk past the first `upto` roses like possible() does. A run ends at a closed rose, or after the loop (fin).
 function scan(day,upto=n,fin=true){const runs=[];let a=0,cnt=0;const close=i=>{if(cnt)runs.push({a,len:cnt,b:Math.floor(cnt/k),end:i});cnt=0};
