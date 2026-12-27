@@ -234,7 +234,7 @@ window.DRY_RUNS = [
           {
             id: 'painters-partition',
             name: "Painter's partition",
-            input: 'A = 2, B = 5, C = [4, 2, 7, 3, 5]; A = 2, B = 5, C = [1, 10]',
+            input: 'A = 2, B = 5, C = [10, 20, 30, 40]; A = 2, B = 5, C = [1, 10]',
             approaches: [
               { href: 'painters-partition.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum))' },
             ],

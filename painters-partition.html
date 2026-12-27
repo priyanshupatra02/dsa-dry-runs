@@ -7,10 +7,10 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="painters-partition" data-prefix="pp">
-<h2 class="sr-only">Painter's partition, boards 4, 2, 7, 3 and 5, A = 2 painters, B = 5 time units per unit of length, answer 65. First an observation view: try limits for the longest share, see how many painters each one needs, and find why binary search on the limit works. Then a line-by-line dry run of the code, and Example 1 from the problem, boards 1 and 10, answer 50.</h2>
+<h2 class="sr-only">Painter's partition, boards 10, 20, 30 and 40, A = 2 painters, B = 5 time units per unit of length, answer 300. First an observation view: try limits for the longest share, see how many painters each one needs, and find why binary search on the limit works. Then a line-by-line dry run of the code, and Example 1 from the problem, boards 1 and 10, answer 50.</h2>
 </div>
 <script>
-const MAIN_CASE={A:2,B:5,C:[4,2,7,3,5]},GIVEN={A:2,B:5,C:[1,10]};
+const MAIN_CASE={A:2,B:5,C:[10,20,30,40]},GIVEN={A:2,B:5,C:[1,10]};
 const code=`//binary search like the BOOK ALLOCATION PROBLEM
 class Solution {
 public:
@@ -47,8 +47,10 @@ public:
     }
 };`;
 const MOD=10000003,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
-let A,B,C,n,MAXC,SUM,limits,BEST;
-function use(c){({A,B,C}=c);n=C.length;MAXC=Math.max(...C);SUM=C.reduce((a,b)=>a+b);limits=Array.from({length:SUM-MAXC+1},(_,i)=>MAXC+i);BEST=limits.find(x=>need(x)<=A)}
+// UNIT: units of length per square in the drawing, so that long boards still have squares big enough to see.
+let A,B,C,n,MAXC,SUM,UNIT,limits,BEST;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function use(c){({A,B,C}=c);n=C.length;MAXC=Math.max(...C);SUM=C.reduce((a,b)=>a+b);UNIT=SUM>40?C.reduce(gcd):1;limits=Array.from({length:SUM-MAXC+1},(_,i)=>MAXC+i);BEST=limits.find(x=>need(x)<=A)}
 // Each painter takes boards in order until the next one would go over the limit.
 const shares=limit=>Observe.split(C,limit);
 const need=x=>shares(x).length,list=p=>C.slice(p.a,p.a+p.len).join(' + ');
@@ -60,13 +62,16 @@ const OBS=[
  {t:'So one test drops half',d:'High enough: save it, try lower. Too low: try higher.'},
 ];
 function observe(){use(MAIN_CASE);const S=[];
- const O=(x,lines,msg,y)=>S.push(Object.assign({k:x,lines,msg,known:S.length?S[S.length-1].known:0},y||{}));
- O(undefined,[MAIN],`${n} boards with lengths ${C.join(', ')}, and A = ${A} painters who start together. Each paints neighbouring boards, ${B} time units per unit of length. Everything is done when the painter with the longest share is done. So: how short can the longest share be? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
- O(10,[N('if (allocated + nums[i] <= maxLen)'),N('painters++;')],`Allow at most 10 units per painter. Painter 1 takes ${list(shares(10)[0])} = ${shares(10)[0].sum}, because board 2 would make 13. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(10)} painters, ${verdict(10)}. Observation 1: for a fixed limit, one walk along the boards counts the painters.`,{known:1,now:0});
- O(MAXC,[M('long long low =')],`Try limit ${MAXC}, the longest board: ${need(MAXC)} painters. Below ${MAXC} nobody could take board 2, since a board can't be split. So the best limit is at least ${MAXC}.`);
- O(SUM,[M('long long high =')],`Try limit ${SUM}, the total length: painter 1 does everything alone. A higher limit changes nothing. Observation 2: the best limit is somewhere in ${MAXC} to ${SUM}.`,{known:2,now:1});
- O(undefined,[M('if (countPainters(C, mid) <= A)')],`Now fill in the painters for every limit: ${limits.slice(0,7).map(need).join(', ')}, ... They never go up, for any boards: shares that respect a low limit respect a higher one too. Observation 3: ${MAXC} to ${BEST-1} are all too low, ${BEST} to ${SUM} are all high enough. One flip, and the best limit is the first one after it.`,{known:3,now:2,all:true});
- O(14,[M('while (low <= high)'),M('long long mid ='),M('if (countPainters(C, mid) <= A)')],`We don't need every limit to find the flip. Test the middle, 14: ${need(14)} painters, high enough. Then 15 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the limit. The answer is the best limit times B = ${B}, because that is the time the longest share takes. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ const O=(x,msg,y)=>S.push(Object.assign({k:x,lines:[],msg,known:S.length?S[S.length-1].known:0},y||{}));
+ // Neighbouring limits that need the same number of painters.
+ const runs=[];limits.forEach(x=>{const q=runs[runs.length-1];if(q&&q.need===need(x))q.to=x;else runs.push({from:x,to:x,need:need(x)})});
+ const T=shares(50),mid=MAXC+Math.floor((SUM-MAXC)/2);
+ O(undefined,`${n} boards with lengths ${C.join(', ')}, and A = ${A} painters who start together. Each paints neighbouring boards, ${B} time units per unit of length. Everything is done when the painter with the longest share is done. So: how short can the longest share be? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
+ O(50,`Allow at most 50 units per painter. Painter 1 takes ${list(T[0])} = ${T[0].sum}, because C[2] = ${C[2]} would make ${T[0].sum+C[2]}. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(50)} painters, ${verdict(50)}. Observation 1: for a fixed limit, one walk along the boards counts the painters.`,{known:1,now:0});
+ O(MAXC,`Try limit ${MAXC}, the longest board: ${need(MAXC)} painters. Below ${MAXC} nobody could take that board, since a board can't be split. So the best limit is at least ${MAXC}.`);
+ O(SUM,`Try limit ${SUM}, the total length: painter 1 does everything alone. A higher limit changes nothing. Observation 2: the best limit is somewhere in ${MAXC} to ${SUM}.`,{known:2,now:1});
+ O(undefined,`Now fill in the painters for every limit: ${runs.map(q=>q.from===q.to?`${q.from} needs ${q.need}`:`${q.from} to ${q.to} need ${q.need}`).join(', ')}. They never go up, for any boards: shares that respect a low limit respect a higher one too. Observation 3: ${MAXC} to ${BEST-1} are all too low, ${BEST} to ${SUM} are all high enough. One flip, and the best limit is the first one after it.`,{known:3,now:2,all:true});
+ O(mid,`We don't need every limit to find the flip. Test the middle, ${mid}: ${need(mid)} painters, high enough. Then ${mid+1} to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the limit. The best limit is ${BEST}, and the answer is ${BEST} * ${B} = ${BEST*B}, because that is the time the longest share takes. Press Next to watch the code do it.`,{known:4,now:3,all:true});
  return S}
 function dry(c){use(c);const S=[],st={known:4};
  const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
@@ -95,11 +100,11 @@ function dry(c){use(c);const S=[],st={known:4};
  Object.assign(st,{hit:st.ans,k:st.ans,team:need(st.ans),p:need(st.ans),res:st.ans*B%MOD});
  P([M('return (int)((ans * B) % MOD);')],`return ${st.ans} * ${B} % ${MOD} = ${st.res}: the longest share is ${st.ans} units, at ${B} time units each. ${s_(it,'limit')} tested. Each test walks past all n boards, so the time is O(n log(sum - max)), with O(1) extra space.`,{done:true});
  return S}
-// Brown squares are bare wood, one per unit of length. Each painter has a colour of their own.
+// Brown squares are bare wood, one per UNIT of length. Each painter has a colour of their own.
 const PAINT=['🟦','🟩','🟨','🟪','🟥'];
 function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?shares(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=A;
- const row=V.piles({sizes:C,groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`C[${i}]=${C[i]}`,unit:'🟫',size:.74,paint:PAINT});
- let g=T(10,12,'boards','',12,0,'start')+(x?T(AX+AW,12,`limit ${x} · one outline = one painter`,AMB,12,1,'end'):'')+row.svg;
+ const row=V.piles({sizes:C.map(c=>c/UNIT),groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`C[${i}]=${C[i]}`,unit:'🟫',max:UNIT>1?40:28,size:UNIT>1?.6:.74,paint:PAINT});
+ let g=T(10,12,'boards','',12,0,'start')+(UNIT>1?T(AX+12,12,`one square = ${UNIT} units`,'var(--text-muted)',11,0,'start'):'')+(x?T(AX+AW,12,`limit ${x} · one outline = one painter`,AMB,12,1,'end'):'')+row.svg;
  g+=V.slots({label:'team',items:team.map(p=>p.sum),limit:A,name:`A = ${A}`,w:44,kind:i=>i>=A?'danger':fits&&!counting?'success':'warning',
   sum:team.length?counting?`${s_(team.length,'painter')} so far`:`${s_(team.length,'painter')}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
  g+=V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:v=>need(v)<=A,words:['too low','high enough'],hint:'click a limit to try it',aria:v=>`Try limit ${v}`});
@@ -109,7 +114,7 @@ function cond(s){const x=s.k;if(!x||s.team===0)return '<i>painters for a limit: 
  const c=need(x);return V.pill(s_(c,'painter'),'a')+'<i>&lt;=</i>'+V.pill(`A = ${A}`,'p')+'<i>→</i>'+V.pill(c<=A?'true: high enough':'false: too low',c<=A?'t':'d')}
 const V=Observe.create({prefix:'pp',code,observations:OBS,draw,cond,
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1600},{key:'ex1',tab:'Example 1: C = [1, 10]',build:()=>dry(GIVEN),pace:1600}],
- probe:(x,found)=>({lines:[N('if (allocated + nums[i] <= maxLen)'),N('return painters;')],msg:`Limit ${x}: the shares are ${shares(x).map(p=>p.sum).join(', ')}. That takes ${s_(need(x),'painter')}, and we have ${A}. ${need(x)>A?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer painters, so ${BEST} is the smallest. The answer is ${BEST} * ${B} = ${BEST*B}.`:'That works. Is there a lower limit that works too?'}`}),
+ probe:(x,found)=>({lines:[],msg:`Limit ${x}: the shares are ${shares(x).map(p=>p.sum).join(', ')}. That takes ${s_(need(x),'painter')}, and we have ${A}. ${need(x)>A?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer painters, so ${BEST} is the smallest. The answer is ${BEST} * ${B} = ${BEST*B}.`:'That works. Is there a lower limit that works too?'}`}),
  vars:s=>V.free?[['limit',s.k],['painters needed',s.k?need(s.k):undefined],['A',A]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['allocated',s.done?undefined:s.load],['painters',s.done?undefined:s.p],['ans',s.ans]]});
 const N=V.line,MAIN=N('int paint('),M=t=>N(t,MAIN);
 V.start();
