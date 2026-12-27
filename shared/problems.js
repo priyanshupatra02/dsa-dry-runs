@@ -205,6 +205,7 @@ window.DRY_RUNS = [
             name: 'Kth missing positive number',
             input: 'arr = [2, 3, 4, 7, 11], k = 5; arr = [1, 2, 3, 4], k = 2',
             approaches: [
+              { href: 'kth-missing-positive-number-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n)', input: 'arr = [2, 3, 4, 7, 11], k = 5; arr = [1, 2, 3, 4], k = 2; arr = [5, 7, 9], k = 3' },
               { href: 'kth-missing-positive-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },

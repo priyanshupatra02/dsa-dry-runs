@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Kth missing positive number, brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/ghost-street.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="kth-missing-positive-number" data-prefix="kb">
+<h2 class="sr-only">Kth missing positive number, brute force, arr = 2, 3, 4, 7, 11 and k = 5, answer 9. First an observation view: visit the houses from left to right, stop at the first one with k or more numbers missing before it, and walk on from the house before it. Then a line-by-line dry run of the code, and two extra cases where the answer lies after and before the array.</h2>
+</div>
+<script>
+const MAIN_CASE={arr:[2,3,4,7,11],k:5},AFTER={arr:[1,2,3,4],k:2},BEFORE={arr:[5,7,9],k:3};
+const code=`//brute force
+class Solution {
+public:
+    int findKthPositive(vector<int>& arr, int k) {
+        int n = arr.size();
+        for (int i = 0; i < n; i++) {
+            int missing = arr[i] - (i + 1);
+            if (missing >= k) {
+                if (i == 0) return k;                       // answer is before arr[0]
+                int prevMissing = arr[i - 1] - i;           // missing count at i-1
+                return arr[i - 1] + (k - prevMissing);      // walk forward from arr[i-1]
+            }
+        }
+        int lastMissing = arr[n - 1] - n;
+        return arr[n - 1] + (k - lastMissing);              // answer is after the last element
+    }
+};`;
+let G,arr,k,n,ghosts,idx,miss,before;
+const use=c=>{G=ghostStreet(c);({arr,k,n,ghosts,idx,miss,before}=G)},nth=ghostStreet.nth;
+const are=(c,w='number')=>c===1?`1 ${w} is`:`${c} ${w}s are`,and=l=>l.length<2?l.join(''):`${l.slice(0,-1).join(', ')} and ${l[l.length-1]}`;
+const OBS=[
+ {t:'Missing is one subtraction',d:'With nothing missing, arr[i] would be i + 1. So arr[i] - (i + 1) numbers are missing before it.'},
+ {t:'Stop at the first k or more',d:'Go from left to right. The answer comes before the first house with k or more missing, and after the house before that one.'},
+ {t:'Step back, then walk on',d:'Between two neighbouring houses every number is missing. So the answer is arr[i - 1] + (k - the count there).'},
+ {t:'It can take n visits',d:'If no house has k or more, all n get a visit, and we walk on from the last one. That is O(n).'},
+];
+function observe(){use(MAIN_CASE);const S=[];
+ const O=(i,msg,x)=>S.push(Object.assign({k:i,lines:[],msg,known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,`The numbers 1, 2, 3, ... on a line. The ones in arr = [${arr.join(', ')}] have a house 🏠, the missing ones are ghosts 👻. Which number is the ${nth(k)} ghost? The simple plan: visit the houses from left to right and count the ghosts before each one. Click an index in the bottom row to visit that house, or press Next for a guided tour.`);
+ O(0,`The first house is arr[0] = ${arr[0]}. With nothing missing, it would be 1. So ${arr[0]} - 1 = ${miss(0)} number is missing before it: ${before(0)}. Observation 1: missing = arr[i] - (i + 1).`,{known:1,now:0});
+ O(1,`That is fewer than k = ${k}, so go on to arr[1] = ${arr[1]}. It follows right behind, so no new ghost turns up: ${arr[1]} - 2 = ${miss(1)} missing. Still too few.`);
+ O(2,`The same at arr[2] = ${arr[2]}: ${arr[2]} - 3 = ${miss(2)} missing. Go on.`);
+ O(3,`Next is arr[3] = ${arr[3]}: ${arr[3]} - 4 = ${miss(3)} missing before it: ${before(3)}. Still fewer than ${k}, so go on.`);
+ O(4,`Then arr[4] = ${arr[4]}: ${arr[4]} - 5 = ${miss(4)} missing before it: ${before(4)}. This is the first house with ${k} or more, so stop. Observation 2: the ${nth(k)} ghost stands before house ${arr[4]}, but after house ${arr[3]}, because only ${miss(3)} were missing there.`,{known:2,now:1});
+ O(3,`Step back to house ${arr[3]}. It has ${miss(3)} ghosts before it, so we need ${k} - ${miss(3)} = ${k-miss(3)} more. No house stands between ${arr[3]} and ${arr[4]}, so just walk ${k-miss(3)} numbers on: ${and(ghosts.slice(miss(3),k))}. Observation 3: the answer is arr[i - 1] + (k - the count there) = ${arr[3]} + ${k-miss(3)} = ${ghosts[k-1]}.`,{known:3,now:2,walkOn:true});
+ O(undefined,`We visited all ${n} houses. Observation 4: in the worst case that is n visits, O(n). But look at the counts: ${idx.map(miss).join(', ')}. They never go down. The optimal page uses that to skip half of the houses each time. Press Next to watch this code first.`,{known:4,now:3,all:true});
+ return S}
+// c: the test in pills. from: the house the detective stands at. cmp: this index has been compared with k.
+function dry(cs){use(cs);const S=[],st={known:4};
+ const A=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines:lines.map(t=>L(t))},x||{}));
+ const end=(line,msg,from,res)=>{st.k=st.i;st.from=from;A([line],msg,{done:true,res,hit:[],now:from<0?1:from===n-1?3:2})};
+ A(['int findKthPositive('],`arr = [${arr.join(', ')}], k = ${k}. We look for the ${nth(k)} positive number that is not in arr.`);
+ st.n=n;A(['int n = arr.size();'],`n = ${n} numbers in the array.`);
+ for(let i=0;i<n;i++){
+  st.i=st.k=st.from=i;st.missing=undefined;
+  A(['for (int i = 0;'],`i = ${i}: ${i} < ${n} is true. Visit arr[${i}] = ${arr[i]}.`,{c:V.pill(`i &lt; n → ${i} &lt; ${n}`,'t')});
+  const c=st.missing=miss(i),yes=c>=k;
+  A(['int missing ='],`missing = arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${c}. ${c?`${are(c)} missing before ${arr[i]}: ${before(i)}.`:`No number is missing before ${arr[i]}.`}`,{jump:true,now:0,c:V.pill(`${arr[i]} - ${i+1} = ${c}`,'a')});
+  A(['if (missing >= k)'],`${c} >= ${k} is ${yes?`true: the ${nth(k)} missing number comes before ${arr[i]}. Stop here.`:`false: the ${nth(k)} missing number comes after ${arr[i]}. ${i<n-1?'Go on to the next one.':'That was the last one.'}`}`,{cmp:true,now:1,c:V.pill(`missing &gt;= k → ${c} &gt;= ${k}`,yes?'t':'w')});
+  if(!yes)continue;
+  if(!i){end('if (i == 0) return k;',`i == 0 is true, so return k = ${k}. No number of the array comes before arr[0] = ${arr[0]}, so every number before it is missing: the ${nth(k)} one is ${k} itself. 1 number visited.`,-1,k);return S}
+  A(['if (i == 0) return k;'],`${i} == 0 is false: there is a number before arr[${i}] to walk on from.`,{c:V.pill(`i == 0 → ${i} == 0`,'w')});
+  const p=st.prev=miss(i-1);st.from=i-1;
+  A(['int prevMissing ='],`Step back to arr[${i-1}] = ${arr[i-1]}. prevMissing = arr[${i-1}] - ${i} = ${arr[i-1]} - ${i} = ${p}. This is the same subtraction for index i - 1, because (i - 1) + 1 = i.`,{jump:true,now:2,c:V.pill(`${arr[i-1]} - ${i} = ${p}`,'a')});
+  end('return arr[i - 1] + (k - prevMissing);',`return arr[${i-1}] + (k - prevMissing) = ${arr[i-1]} + (${k} - ${p}) = ${arr[i-1]+k-p}. ${are(p)} missing before ${arr[i-1]}, and walking on finds ${k-p} more: ${and(ghosts.slice(p,k))}. ${i+1} of ${n} numbers visited, O(n) time in the worst case, O(1) extra space.`,i-1,arr[i-1]+k-p);
+  return S}
+ st.i=n;st.k=st.missing=undefined;st.out=true;st.from=n-1;
+ A(['for (int i = 0;'],`i = ${n}: ${n} < ${n} is false, so the loop ends. Every number has fewer than ${k} missing before it, so the answer lies after the array.`,{now:3,c:V.pill(`i &lt; n → ${n} &lt; ${n}`,'w')+'<i>→ false, exit loop</i>'});
+ st.i=undefined;const l=st.last=miss(n-1);
+ A(['int lastMissing ='],`lastMissing = arr[${n-1}] - n = ${arr[n-1]} - ${n} = ${l}. ${l?`${are(l)} missing before the last number.`:'No number is missing inside the array.'}`,{jump:true,now:0,c:V.pill(`${arr[n-1]} - ${n} = ${l}`,'a')});
+ end('return arr[n - 1] + (k - lastMissing);',`return arr[${n-1}] + (k - lastMissing) = ${arr[n-1]} + (${k} - ${l}) = ${arr[n-1]+k-l}. After ${arr[n-1]} every number is missing, so walk on to ${and(ghosts.slice(l,k))}. All ${n} numbers visited, O(n) time, O(1) extra space.`,n-1,arr[n-1]+k-l);
+ return S}
+function draw(s){const i=s.k,free=V.free,walkOn=s.walkOn||s.done;
+ const d=G.draw(V,{i,from:free?i:s.from,counted:walkOn||s.jump||s.cmp||(free?i!==undefined:s.missing!==undefined||s.out),walkOn,jump:s.jump,idle:s.from===undefined?1:arr[s.from],done:s.done});
+ d.svg+=V.row(s,{label:'index',sub:'miss.',values:idx,name:v=>`${v}  (arr = ${arr[v]})`,val:miss,unit:' missing',good:v=>miss(v)>=k,words:['fewer than k','k or more'],hint:'click an index to visit that house',aria:v=>`Visit index ${v}`,
+  tone:free?undefined:(v,known)=>known?miss(v)>=k?'success':'danger':'',tags:[['i',s.done?undefined:s.i,V.AMB]]});
+ return d}
+function cond(s){if(!V.free)return s.c||'<i>missing before arr[i] = arr[i] - (i + 1)</i>';
+ const i=s.k;if(i===undefined)return '<i>missing before arr[i] = arr[i] - (i + 1)</i>';
+ const c=miss(i);if(s.walkOn)return V.pill(`${arr[i]} + (${k} - ${c}) = ${arr[i]+k-c}`,'t');
+ return V.pill(`${arr[i]} - ${i+1} = ${c}`,'a')+'<i>&gt;=</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c>=k?'true: stop':'false: go on',c>=k?'t':'w')}
+const V=Observe.create({prefix:'kb',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1800},{key:'after',tab:'Extra: answer after the array',build:()=>dry(AFTER),pace:1800},{key:'before',tab:'Extra: answer before the array',build:()=>dry(BEFORE),pace:1800}],
+ probe:i=>{const c=miss(i),first=c>=k&&miss(i-1)<k;return {walkOn:false,lines:[],msg:`House ${arr[i]}: arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${c} missing before it: ${before(i)}. ${c<k?`That is fewer than ${k}, so the ${nth(k)} ghost comes later. Go on to the right.`:`That is ${k} or more, so the ${nth(k)} ghost comes before ${arr[i]}. ${first?'It is the first house like that, so stop here.':''}`}`}},
+ vars:s=>V.free?[['index',s.k],['missing',s.k===undefined?undefined:miss(s.k)],['k',k]]:[['n',s.n],['i',s.i],['arr[i]',s.k===undefined?undefined:arr[s.k]],['missing',s.missing],s.out?['lastMissing',s.last]:['prevMissing',s.prev],['k',k]]});
+const L=V.line;
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

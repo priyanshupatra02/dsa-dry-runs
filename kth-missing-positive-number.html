@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Kth missing positive number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Kth missing positive number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script><script src="shared/ghost-street.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -31,11 +31,8 @@ public:
         //or (low + k)
     }
 };`;
-let arr,k,n,line,ghosts,idx;
-// The number line runs a little past both the array and the answer; ghosts are the numbers not in arr.
-function use(c){({arr,k}=c);n=arr.length;idx=arr.map((_,i)=>i);const all=Array.from({length:arr[n-1]+k+2},(_,i)=>i+1).filter(v=>!arr.includes(v));
- const end=Math.max(arr[n-1]+2,all[k-1]+1);line=Array.from({length:end},(_,i)=>i+1);ghosts=all.filter(v=>v<=end)}
-const miss=i=>i<0?0:arr[i]-(i+1),nth=c=>c+(['th','st','nd','rd'][c%100>10&&c%100<14?0:c%10]||'th'),before=i=>ghosts.slice(0,miss(i)).join(', ')||'none';
+let G,arr,k,n,ghosts,idx,miss,before;
+const use=c=>{G=ghostStreet(c);({arr,k,n,ghosts,idx,miss,before}=G)},nth=ghostStreet.nth;
 const OBS=[
  {t:'Missing is one subtraction',d:'With nothing missing, arr[i] would be i + 1. So arr[i] - (i + 1) numbers are missing before it.'},
  {t:'The row flips only once',d:'The count never goes down: fewer than k, then k or more from there on.'},
@@ -74,24 +71,9 @@ function dry(c){use(c);const S=[],st={known:4};
  const hi=st.high,rest=ghosts.slice(miss(hi),k);st.res=k+hi+1;
  A([L('return k + high + 1;')],`return k + high + 1 = ${k} + ${hi} + 1 = ${st.res}. ${hi<0?`No house comes before it, so it is just k.`:`Before arr[${hi}] = ${arr[hi]} there are ${miss(hi)} missing, and ${rest.length} more follow${rest.length===1?'s':''}: ${rest.join(', ')}.`} low + k gives the same, because low is always high + 1 here. ${it} indexes tested, O(log n) time, O(1) extra space.`,{done:true,now:3});
  return S}
-const EY=54;
-function draw(s){let g='';const {text:T,AX,AW,AMB}=V,CW=AW/line.length,X=v=>AX+(v-1)*CW,C=v=>X(v)+CW/2,i=s.k,on=i!==undefined;
- // The index the counting starts from. walkOn and the return step go on from there to the k-th ghost.
- const walkOn=s.walkOn||s.done,from=s.done?s.high:i,counted=s.done||on&&(V.free||s.missing!==undefined),base=counted?miss(from):0,got=walkOn?k:base,stand=walkOn?ghosts[k-1]:counted?arr[from]:1;
- g+=T(10,12,'line','',12,0,'start')+(on?T(AX+AW,12,`arr[${i}] = ${arr[i]}, with nothing missing it would be ${i+1}`,AMB,12,1,'end'):'');
- line.forEach(v=>{const a=arr.indexOf(v),house=a>=0,q=ghosts.indexOf(v),hit=walkOn&&v===ghosts[k-1],here=on&&a===i;
-  g+=`<rect${s.done&&hit?' data-answer':''} x="${X(v)+2}" y="${EY}" width="${CW-4}" height="56" rx="8" style="fill:${hit?'var(--bg-success)':house?'var(--surface-2)':'none'};stroke:${hit?'var(--text-success)':here?AMB:'var(--border-strong)'};stroke-width:${hit||here?2:1};${house||hit?'':'stroke-dasharray:3 3'}"/>`
-   +V.emoji(C(v),EY+29,house?'🏠':'👻',21,v,!house&&q<got&&!hit?.25:1)+T(C(v),EY+48,v,hit?'var(--text-success)':house?'var(--text-primary)':'var(--text-secondary)',13,house||hit)
-   +(house?T(C(v),EY+71,`arr[${a}]`,here?AMB:'var(--text-muted)',10,here):'')});
- // Observe walks past every ghost. The code counts them in one jump. The last step walks on from arr[high].
- const at=v=>[C(v),36],goal=(a,b)=>({take:ghosts.slice(a,b),into:[AX+(a+b)/2*44,190],slot:Array.from({length:b-a},(_,j)=>a+j)});
- const each=(a,b)=>ghosts.slice(a,b).map((v,j)=>({at:at(v),...goal(a+j,a+j+1)}));
- const stops=walkOn?each(base,k):V.free&&on?[...each(0,base),{at:at(arr[i])}]:s.jump?[{at:at(arr[i]),...(base?goal(0,base):{})}]:[];
- const full=got>=k;
- g+=V.slots({label:'found',items:ghosts.slice(0,got),limit:k,name:`k = ${k}`,w:44,kind:()=>full?'success':'warning',
-  sum:!counted?'':walkOn?`${base} before ${from<0?'the first house':`arr[${from}]`}, then ${k-base} more: ${ghosts[k-1]}`:`${got} missing before ${arr[i]}: ${full?'k or more':'fewer than k'}`,sumColor:full?'var(--text-success)':AMB});
- g+=V.row(s,{label:'index',sub:'miss.',values:idx,name:v=>`${v}  (arr = ${arr[v]})`,val:miss,unit:' missing',good:v=>miss(v)>=k,words:['fewer than k','k or more'],hint:'click an index to try it',aria:v=>`Try index ${v}`});
- return {svg:g,actor:{at:at(stand),faces:['🕵️','🕵️',s.done?'🥳':'🕵️'],stops}}}
+function draw(s){const i=s.k,d=G.draw(V,{i,from:s.done?s.high:i,counted:s.done||i!==undefined&&(V.free||s.missing!==undefined),walkOn:s.walkOn||s.done,jump:s.jump,done:s.done});
+ d.svg+=V.row(s,{label:'index',sub:'miss.',values:idx,name:v=>`${v}  (arr = ${arr[v]})`,val:miss,unit:' missing',good:v=>miss(v)>=k,words:['fewer than k','k or more'],hint:'click an index to try it',aria:v=>`Try index ${v}`});
+ return d}
 function cond(s){const i=s.k;if(s.walkOn)return V.pill(`k + high + 1 = ${k} + ${i} + 1 = ${k+i+1}`,'t');
  if(i===undefined||!V.free&&s.missing===undefined)return '<i>missing before arr[i] = arr[i] - (i + 1)</i>';
  const c=miss(i);return V.pill(`${arr[i]} - ${i+1} = ${c}`,'a')+(s.jump?'':'<i>&lt;</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c<k?'true: go right':'false: go left',c<k?'t':'w'))}

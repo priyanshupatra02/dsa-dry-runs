@@ -41,7 +41,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Koko eating bananas | `nums = [7, 15, 6, 3], h = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/koko-eating-bananas.html), O(n log(max)), with an Observe view before the dry run |
 | Minimum days to make M bouquets | Ex 1: `nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3`<br>Too few roses: `nums = [1, 10, 3, 10, 2], m = 3, k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/minimum-days-to-make-m-bouquets.html), O(n log(max)), with an Observe view before the dry run |
 | Capacity to ship packages within D days | `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/capacity-to-ship-packages.html), O(n log(sum)), with an Observe view before the dry run |
-| Kth missing positive number | Ex 1: `arr = [3, 5, 7, 10], k = 6`<br>After the array: `arr = [1, 2, 3, 4], k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number.html), O(log n), with an Observe view before the dry run |
+| Kth missing positive number | Ex 1: `arr = [2, 3, 4, 7, 11], k = 5`<br>After the array: `arr = [1, 2, 3, 4], k = 2`<br>Before the array (brute force only): `arr = [5, 7, 9], k = 3` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number-brute-force.html), O(n), with an Observe view<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number.html), O(log n), with an Observe view before the dry run |
 
 ### Binary Search: FAQs
 
@@ -96,6 +96,7 @@ shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used b
 shared/two-arrays.js           Two arrays under each other with their pointers, used by set difference, intersection and merge
 shared/drink-shelf.js          Fridge shelf and basket of Merge two sorted arrays, used by its three pages
 shared/fish-school.js          Fish row, hunting fish and count box of Reverse pairs, used by both of its pages
+shared/ghost-street.js         Houses and ghosts of Kth missing positive number, used by both of its pages
 shared/max-product.js          Maximum product subarray triangle, used by its three pages, and the steps of the two slower ones
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```
