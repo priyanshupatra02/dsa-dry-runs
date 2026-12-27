@@ -24,12 +24,114 @@
     return n;
   };
 
-  // Back link, plus approach tabs when the problem has more than one approach.
+  const SITE = new URL('../', HERE).href, pageOf = url => new URL(url).pathname.split('/').pop();
+
+  // The page before this one in the browser's history, when it belongs to this site: its URL, or null.
+  function previousPage() {
+    const nav = window.navigation;
+    if (nav && nav.currentEntry) {
+      const url = nav.entries()[nav.currentEntry.index - 1]?.url;
+      return url && url.startsWith(SITE) ? url : null;
+    }
+    return history.length > 1 && document.referrer.startsWith(SITE) ? document.referrer : null;
+  }
+
+  // Arrow that pops the browser's own history, so it always agrees with the browser's back button.
+  // Opened from a bookmark or another site there is nothing to pop, so it goes to the home page.
+  function buildBack() {
+    const prev = previousPage(), page = prev && pageOf(prev);
+    const from = page && window.DRY_RUNS_FLAT().find(p => p.approaches.some(a => a.href === page));
+    const label = `Back to ${from ? from.name : 'all dry runs'}`;
+    const back = el('a', { href: './', class: 'dr-back', 'aria-label': label, title: label });
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+    back.addEventListener('click', e => {
+      if (!prev || !plainClick(e)) return;
+      e.preventDefault();
+      history.back();
+    });
+    return back;
+  }
+  const plainClick = e => e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+
+  // Search over every page of the site: one result per approach, names that match come first.
+  function findPages(query) {
+    const norm = s => s.toLowerCase().replace(/\s+/g, ' ').trim(), terms = norm(query).split(' ').filter(Boolean);
+    const has = s => terms.every(t => norm(s).includes(t));
+    const all = window.DRY_RUNS_FLAT().flatMap(p => p.approaches.map(a => ({ p, a })))
+      .filter(({ p, a }) => has([p.topic, p.group, p.name, p.input, a.label, a.time, a.input].join(' ')));
+    return [...all.filter(r => has(r.p.name)), ...all.filter(r => !has(r.p.name))];
+  }
+
+  function buildSearch() {
+    const mac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform || navigator.platform || '');
+    const box = el('div', { class: 'dr-search', role: 'search' });
+    const input = el('input', {
+      type: 'search', placeholder: 'Search problems', autocomplete: 'off', spellcheck: 'false', role: 'combobox', 'aria-label': 'Search dry runs',
+      'aria-expanded': 'false', 'aria-controls': 'dr-results', 'aria-autocomplete': 'list', 'aria-keyshortcuts': 'Meta+K Control+K /',
+    });
+    const list = el('div', { class: 'dr-results', id: 'dr-results', role: 'listbox', 'aria-label': 'Dry runs', hidden: '' });
+    box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+    box.append(input, el('kbd', {}, mac ? '⌘K' : 'Ctrl K'), list);
+    const here = pageOf(location.href);
+    let active = -1;
+    const pick = i => {
+      const rows = [...list.querySelectorAll('a')];
+      active = rows.length ? (i + rows.length) % rows.length : -1;
+      rows.forEach((r, j) => r.setAttribute('aria-selected', j === active));
+      if (rows[active]) { input.setAttribute('aria-activedescendant', rows[active].id); rows[active].scrollIntoView({ block: 'nearest' }); }
+      else input.removeAttribute('aria-activedescendant');
+    };
+    const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const open = () => {
+      list.replaceChildren(...findPages(input.value).map(({ p, a }, i) => {
+        const row = el('a', { href: a.href, id: `dr-result-${i}`, role: 'option', tabindex: '-1' });
+        if (a.href === here) row.setAttribute('aria-current', 'page');
+        row.append(el('b', {}, p.name), el('span', {}, `${a.tab} · ${a.time}${a.href === here ? ' · this page' : ''}`));
+        return row;
+      }));
+      if (!list.children.length) list.append(el('p', {}, 'No dry runs match.'));
+      list.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      list.scrollTop = 0;
+      pick(0);
+    };
+    // Leaves nothing typed behind, so coming back to this page finds it as it was.
+    const leave = () => { input.value = ''; close(); input.blur(); };
+    input.addEventListener('focus', open);
+    input.addEventListener('click', () => { if (list.hidden) open(); });
+    input.addEventListener('input', open);
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) open(); else pick(active + (e.key === 'ArrowDown' ? 1 : -1)); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (!list.hidden) list.querySelector('[aria-selected=true]')?.click(); }
+      else if (e.key === 'Escape') { e.preventDefault(); leave(); }
+    });
+    // Keep the focus in the field while a result is pressed, or the list would close before the click.
+    list.addEventListener('mousedown', e => e.preventDefault());
+    list.addEventListener('click', e => {
+      const row = e.target.closest('a');
+      if (!row || !plainClick(e)) return;
+      if (row.hasAttribute('aria-current')) e.preventDefault(); // already here: don't stack the page on itself
+      leave();
+    });
+    document.addEventListener('keydown', e => {
+      const typing = e.target.matches('input:not([type=range]), textarea, select, [contenteditable]');
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' || e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      }
+    });
+    return box;
+  }
+
+  // Back arrow, home link and search, plus approach tabs when the problem has more than one approach.
   function buildNav(problem) {
     const nav = el('nav', { class: 'dr-nav', 'aria-label': 'Dry run navigation' });
-    const home = el('a', { href: './' }, 'All dry runs');
+    const home = el('a', { href: './', class: 'dr-home' }, 'All dry runs');
     home.prepend(el('img', { src: new URL('logo.svg', HERE).href, alt: '' }));
-    nav.append(home);
+    nav.append(buildBack(), home, buildSearch());
     if (problem && problem.approaches.length > 1) {
       const here = location.pathname.split('/').pop();
       const tabs = el('span', { class: 'dr-tabs', role: 'group', 'aria-label': 'Approach' });
@@ -38,6 +140,13 @@
         if (a.href === here) link.setAttribute('aria-current', 'page');
         tabs.append(link);
       }
+      // Approaches are tabs of one problem, so switching replaces the page: back leaves the problem.
+      tabs.addEventListener('click', e => {
+        const link = e.target.closest('a');
+        if (!link || !plainClick(e)) return;
+        e.preventDefault();
+        if (!link.hasAttribute('aria-current')) location.replace(link.href);
+      });
       nav.append(tabs);
     }
     return nav;

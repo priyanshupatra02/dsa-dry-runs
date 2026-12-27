@@ -15,8 +15,8 @@
 .dr-controls input[type=range] { accent-color: var(--dr-brand); }
 .dr-controls input[type=range]::-webkit-slider-thumb { background: var(--dr-brand); border-color: var(--dr-brand); }
 .dr-controls input[type=range]::-moz-range-thumb { background: var(--dr-brand); border-color: var(--dr-brand); }
-.dr-nav > a:first-child { display: inline-flex; align-items: center; gap: 8px; }
-.dr-nav > a:first-child img { width: 18px; height: 18px; }
+.dr-home { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.dr-home img { width: 18px; height: 18px; }
 .dr-nav > a:hover { color: var(--dr-brand-ink); }
 
 /* Keep diagrams from stretching on wide screens. */
@@ -48,11 +48,35 @@
 .dr-side [id$="-code"] > * { position: relative; z-index: 1; }
 .dr-glide { position: absolute; z-index: 0; pointer-events: none; }
 
-/* Top bar: back link and approach tabs */
-.dr-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
+/* Top bar: back arrow, home link, search and approach tabs. The search results open over the page. */
+.dr-nav { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 12px; font-size: 13px; }
 .dr-nav a { color: var(--text-secondary); text-decoration: none; }
 .dr-nav a:hover { color: var(--text-primary); }
-.dr-tabs { display: inline-flex; padding: 2px; gap: 2px; border: 0.5px solid var(--border); border-radius: 8px; }
+.dr-back { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border: 0.5px solid var(--border); border-radius: 8px; }
+.dr-back:hover { border-color: var(--border-strong); }
+.dr-nav svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dr-nav a:focus-visible { outline: 2px solid var(--dr-brand); outline-offset: 2px; }
+.dr-search { position: relative; flex: 1 1 200px; max-width: 340px; color: var(--text-muted); }
+.dr-search > svg { position: absolute; left: 10px; top: 9px; width: 16px; height: 16px; pointer-events: none; }
+/* !important beats the page theme's input styles, whose selector carries an id. */
+.dr-search input { box-sizing: border-box; width: 100% !important; height: 34px !important; margin: 0 !important; padding: 0 58px 0 34px !important; font: inherit !important; color: var(--text-primary) !important; background: var(--surface-2) !important; border: 0.5px solid var(--border) !important; border-radius: 8px !important; box-shadow: none !important; outline: none !important; }
+.dr-search input:focus { border-color: var(--dr-brand) !important; }
+.dr-search input::-webkit-search-cancel-button { display: none; }
+.dr-search kbd { position: absolute; right: 7px; top: 7px; padding: 4px 6px; font: 11px/1 var(--font-mono); border: 0.5px solid var(--border); border-radius: 5px; pointer-events: none; }
+.dr-search input:focus ~ kbd { visibility: hidden; }
+.dr-results { position: absolute; top: calc(100% + 6px); left: 0; width: max(100%, min(420px, calc(100vw - 32px))); max-height: min(420px, 60vh); overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 4px; background: var(--surface-1); border: 0.5px solid var(--border-strong); border-radius: 10px; box-shadow: 0 12px 32px -8px rgba(0, 0, 0, .45); }
+.dr-results[hidden] { display: none; }
+.dr-results a { display: block; padding: 7px 10px; border-radius: 7px; line-height: 1.45; }
+.dr-results b { display: block; font-weight: 500; color: var(--text-primary); }
+.dr-results span { font-size: 12px; color: var(--text-muted); }
+.dr-results a:hover { background: var(--surface-2); }
+.dr-results a[aria-selected=true] { background: var(--bg-accent); }
+.dr-results a[aria-selected=true] b { color: var(--text-accent); }
+.dr-results p { margin: 0; padding: 10px; }
+/* Phones: the search gets its own line. 16px stops iOS from zooming in on focus. */
+@media (max-width: 480px) { .dr-search { flex-basis: 100%; max-width: none; } }
+@media (pointer: coarse) { .dr-search input { font-size: 16px !important; } .dr-search kbd { display: none; } }
+.dr-tabs { margin-left: auto; display: inline-flex; padding: 2px; gap: 2px; border: 0.5px solid var(--border); border-radius: 8px; }
 .dr-tabs a { padding: 3px 10px; border-radius: 6px; }
 .dr-tabs a[aria-current] { background: var(--bg-accent); color: var(--text-accent); font-weight: 500; }
 
