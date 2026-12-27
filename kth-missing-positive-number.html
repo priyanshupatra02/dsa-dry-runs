@@ -7,10 +7,10 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="kth-missing-positive-number" data-prefix="km">
-<h2 class="sr-only">Kth missing positive number, arr = 3, 5, 7, 10 and k = 6, answer 9. First an observation view: count the missing numbers before each index, and find why binary search on the index works and why the answer is k + high + 1. Then a line-by-line dry run of the code, and an extra case where the answer lies after the array.</h2>
+<h2 class="sr-only">Kth missing positive number, arr = 2, 3, 4, 7, 11 and k = 5, answer 9. First an observation view: count the missing numbers before each index, and find why binary search on the index works and why the answer is k + high + 1. Then a line-by-line dry run of the code, and an extra case where the answer lies after the array.</h2>
 </div>
 <script>
-const MAIN_CASE={arr:[3,5,7,10],k:6},AFTER={arr:[1,2,3,4],k:2};
+const MAIN_CASE={arr:[2,3,4,7,11],k:5},AFTER={arr:[1,2,3,4],k:2};
 const code=`//binary search
 class Solution {
 public:
@@ -43,13 +43,13 @@ const OBS=[
  {t:'The answer is k + high + 1',d:'high ends on the last index with fewer than k missing. Walk on from there to the k-th one.'},
 ];
 function observe(){use(MAIN_CASE);const S=[];
- const O=(i,lines,msg,x)=>S.push(Object.assign({k:i,lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
- O(undefined,[L('int findKthPositive(')],`The numbers 1, 2, 3, ... on a line. The ones in arr = [${arr.join(', ')}] have a house 🏠, the missing ones are ghosts 👻. Which number is the ${nth(k)} ghost? Walking and counting works, but it is slow for big numbers. Click an index in the bottom row to count the ghosts before that house, or press Next for a guided tour.`);
- O(1,[L('int missing =')],`Walk to arr[1] = 5 and catch the ghosts on the way: ${before(1)}. That is ${miss(1)}. We could have known without walking: with nothing missing, index 1 would hold 2, but it holds 5, so 5 - 2 = 3 numbers are missing. Observation 1: missing = arr[i] - (i + 1).`,{known:1,now:0});
- O(3,[L('int missing ='),L('if(missing < k)')],`Try arr[3] = 10: 10 - (3 + 1) = ${miss(3)} missing before it: ${before(3)}. That is k = ${k} or more, so the ${nth(k)} ghost stands somewhere before house 10.`);
- O(undefined,[L('if(missing < k)')],`Now fill in the count for every index: ${idx.map(miss).join(', ')}. It never goes down, for any sorted array of different numbers: from one index to the next, arr[i] grows by at least 1 and i + 1 by exactly 1. Observation 2: indexes 0 to 2 have fewer than ${k}, index 3 has ${k} or more. One flip.`,{known:2,now:1,all:true});
- O(1,[L('while(low <= high)'),L('int mid ='),L('if(missing < k)')],`We don't need every index to find the flip. Test the middle, index 1: ${miss(1)} missing, fewer than ${k}. Then index 0 has too few as well, so drop both and go right. Observation 3: each test drops half. That is binary search on the index.`,{known:3,now:2,all:true});
- O(2,[L('return k + high + 1;')],`The search stops with high = 2, the last index with fewer than ${k} missing. Before arr[2] = 7 there are ${miss(2)}, so walk on past ${k-miss(2)} more ghosts: 8 and 9. In numbers: arr[high] + k - (arr[high] - (high + 1)). arr[high] cancels out and leaves k + high + 1 = ${k} + 2 + 1 = 9. Observation 4. Press Next to watch the code do it.`,{known:4,now:3,all:true,walkOn:true});
+ const O=(i,msg,x)=>S.push(Object.assign({k:i,lines:[],msg,known:S.length?S[S.length-1].known:0},x||{}));
+ O(undefined,`The numbers 1, 2, 3, ... on a line. The ones in arr = [${arr.join(', ')}] have a house 🏠, the missing ones are ghosts 👻. Which number is the ${nth(k)} ghost? Walking and counting works, but it is slow for big numbers. Click an index in the bottom row to count the ghosts before that house, or press Next for a guided tour.`);
+ O(3,`Walk to arr[3] = ${arr[3]} and catch the ghosts on the way: ${before(3)}. That is ${miss(3)}. We could have known without walking: with nothing missing, index 3 would hold 4, but it holds ${arr[3]}, so ${arr[3]} - 4 = ${miss(3)} numbers are missing. Observation 1: missing = arr[i] - (i + 1).`,{known:1,now:0});
+ O(4,`Try arr[4] = ${arr[4]}: ${arr[4]} - (4 + 1) = ${miss(4)} missing before it: ${before(4)}. That is k = ${k} or more, so the ${nth(k)} ghost stands somewhere before house ${arr[4]}.`);
+ O(undefined,`Now fill in the count for every index: ${idx.map(miss).join(', ')}. It never goes down, for any sorted array of different numbers: from one index to the next, arr[i] grows by at least 1 and i + 1 by exactly 1. Observation 2: indexes 0 to 3 have fewer than ${k}, index 4 has ${k} or more. One flip.`,{known:2,now:1,all:true});
+ O(2,`We don't need every index to find the flip. Test the middle, index 2: ${miss(2)} missing, fewer than ${k}. Then indexes 0 and 1 have too few as well, so drop all three and go right. Observation 3: each test drops half. That is binary search on the index.`,{known:3,now:2,all:true});
+ O(3,`The search stops with high = 3, the last index with fewer than ${k} missing. Before arr[3] = ${arr[3]} there are ${miss(3)}, so walk on past ${k-miss(3)} more ghosts: ${ghosts.slice(miss(3),k).join(' and ')}. In numbers: arr[high] + k - (arr[high] - (high + 1)). arr[high] cancels out and leaves k + high + 1 = ${k} + 3 + 1 = ${k+4}. Observation 4. Press Next to watch the code do it.`,{known:4,now:3,all:true,walkOn:true});
  return S}
 function dry(c){use(c);const S=[],st={known:4};
  const A=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
@@ -66,7 +66,7 @@ function dry(c){use(c);const S=[],st={known:4};
   it++;const i=st.k=Math.floor((st.low+st.high)/2);
   A([L('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${i}, so look at arr[${i}] = ${arr[i]}.`,{now:2});
   const c=st.missing=miss(i),yes=c<k;
-  A([L('int missing =')],`missing = arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${c}. ${c?`These are ${before(i)}, but the code never walks past them: one subtraction counts them all.`:'No number is missing before it.'}`,{jump:true,now:0});
+  A([L('int missing =')],`missing = arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${c}. ${c===1?`That is just ${before(i)}, found by one subtraction, without walking there.`:c?`These are ${before(i)}, but the code never walks past them: one subtraction counts them all.`:'No number is missing before it.'}`,{jump:true,now:0});
   A([L('if(missing < k)')],`${c} < ${k} is ${yes?`true: the ${nth(k)} missing number comes after ${arr[i]}.`:`false: the ${nth(k)} missing number comes before ${arr[i]}.`}`,{cmp:true,now:1});
   if(yes){st.low=i+1;A([L('low = mid + 1;')],`low = mid + 1 = ${st.low}: drop index ${i} and everything left of it. ${left()}`,{now:2})}
   else{st.high=i-1;A([L('}else{'),L('high = mid - 1;')],`high = mid - 1 = ${st.high}: drop index ${i} and everything right of it. ${left()}`,{now:2})}
@@ -97,7 +97,7 @@ function cond(s){const i=s.k;if(s.walkOn)return V.pill(`k + high + 1 = ${k} + ${
  const c=miss(i);return V.pill(`${arr[i]} - ${i+1} = ${c}`,'a')+(s.jump?'':'<i>&lt;</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c<k?'true: go right':'false: go left',c<k?'t':'w'))}
 const V=Observe.create({prefix:'km',code,observations:OBS,draw,cond,
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1800},{key:'after',tab:'Extra: answer after the array',build:()=>dry(AFTER),pace:1800}],
- probe:i=>({walkOn:false,lines:[L('int missing ='),L('if(missing < k)')],msg:`Index ${i}: arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${miss(i)} missing before house ${arr[i]}: ${before(i)}. ${miss(i)<k?`That is fewer than ${k}, so the ${nth(k)} ghost comes after ${arr[i]}. Try an index further right.`:`That is ${k} or more, so the ${nth(k)} ghost comes before ${arr[i]}. Is that true for an earlier index too?`}`}),
+ probe:i=>({walkOn:false,lines:[],msg:`Index ${i}: arr[${i}] - (${i} + 1) = ${arr[i]} - ${i+1} = ${miss(i)} missing before house ${arr[i]}: ${before(i)}. ${miss(i)<k?`That is fewer than ${k}, so the ${nth(k)} ghost comes after ${arr[i]}. Try an index further right.`:`That is ${k} or more, so the ${nth(k)} ghost comes before ${arr[i]}. Is that true for an earlier index too?`}`}),
  vars:s=>V.free?[['index',s.k],['missing',s.k===undefined?undefined:miss(s.k)],['k',k]]:[['low',s.low],['mid',s.k],['high',s.high],['arr[mid]',s.k===undefined?undefined:arr[s.k]],['missing',s.missing],['k',k]]});
 const L=V.line;
 V.start();

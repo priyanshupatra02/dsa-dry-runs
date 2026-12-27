@@ -203,7 +203,7 @@ window.DRY_RUNS = [
           {
             id: 'kth-missing-positive-number',
             name: 'Kth missing positive number',
-            input: 'arr = [3, 5, 7, 10], k = 6; arr = [1, 2, 3, 4], k = 2',
+            input: 'arr = [2, 3, 4, 7, 11], k = 5; arr = [1, 2, 3, 4], k = 2',
             approaches: [
               { href: 'kth-missing-positive-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
