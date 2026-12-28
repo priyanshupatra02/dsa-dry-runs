@@ -1,153 +1,99 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Book allocation problem</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/book-shelf.css"><script src="shared/observe.js"></script><script src="shared/book-shelf.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.ba{padding:1rem 0;font-size:14px}
-.ba-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.ba-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.ba-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.ba-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.ba-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.ba-var b{font-weight:500;font-size:14px}
-.ba-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.ba-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.ba-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.ba-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
-.ba-cond i{font-style:normal;color:var(--text-muted)}
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="book-allocation" data-prefix="ba">
+<h2 class="sr-only">Line-by-line dry run of binary search on the answer for the book allocation problem, on books 25, 46, 28, 49, 24 with m = 4 students, answer 71. The books are handed out one by one: each student gets a pile, and no pile may go over the limit.</h2>
+</div>
+<style>
 .ba-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
 .ba-h th{font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
 .ba-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
 </style>
-<div class="ba" data-dry-run="book-allocation" data-prefix="ba">
-<h2 class="sr-only">Line-by-line dry run of binary search on the answer for the book allocation problem, on books 25, 46, 28, 49, 24 with m = 4 students.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="ba-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="ba-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="ba-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="ba-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="ba-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="ba-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="ba-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="ba-svg" viewBox="0 0 680 384" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="ba-cond" id="ba-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="ba-code" id="ba-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="ba-vars"></div>
-<table class="ba-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th>students</th></tr></thead><tbody id="ba-hist"></tbody></table>
-</div>
-</div>
-</div>
 <script>
-const nums=[25,46,28,49,24],M=4;
-const code=["//binary search", "class Solution {", "public:", "    int countStudents(vector<int> &nums, int maxPages){", "        int studentCount = 1, allocatedPages = 0; ", "        for(int i = 0; i < nums.size(); i++){", "            //check whether the current student can hold the books or not", "            if(allocatedPages + nums[i] <= maxPages){", "                //update the allocates pages", "                allocatedPages += nums[i];", "            }else{", "                //pass on to the next student with current pages", "                studentCount++;", "                allocatedPages = nums[i];", "            }", "", "        }", "        return studentCount;", "    }", "    int findPages(vector<int> &nums, int m)  {", "        int n = nums.size();", "        int low = *max_element(nums.begin(), nums.end()); //starting from max element in the array", "        int high = accumulate(nums.begin(), nums.end(), 0); //sum of all the elements in the array", "        int ans = -1;", "        if(m > n) return -1;", "", "        while(low <= high){", "            int mid = (low + high) / 2;", "            int students = countStudents(nums, mid);", "            if(students > m){", "                low = mid + 1;", "            }else{", "                high = mid - 1;", "            }", "        }", "        return low;", "    }", "};"];
-// Steps point at code lines by their text, so blank and comment lines never shift them. `from` skips to a later match.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const ELSE2=LN('}else{',LN('low = mid + 1'));
-const S=[],st={m:M,hist:[]};
-// rows: one entry per student, each a list of book indices, for the countStudents call in progress.
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),hist:st.hist.map(r=>({...r})),rows:st.rows&&st.rows.map(r=>[...r])},x||{}));
-P(['int findPages'],`findPages is called with nums = [${nums.join(', ')}] and m = ${M}. Each student gets a run of consecutive books; minimise the most pages any one student reads.`);
-st.n=nums.length;P(['int n = nums.size()'],`n = nums.size() = ${st.n}.`);
-st.low=Math.max(...nums);P(['int low = *max_element'],`low = max element = ${st.low}. Someone has to read the ${st.low}-page book, so no answer can be smaller.`);
-st.high=nums.reduce((a,b)=>a+b,0);P(['int high = accumulate'],`high = sum = ${nums.join(' + ')} = ${st.high}. One student reading every book is always possible, so the answer is never bigger.`);
-st.ans=-1;P(['int ans = -1'],'ans = -1. (Declared but never used: the answer comes from low.)');
-P(['if(m > n) return -1'],`m > n → ${M} > ${st.n} is false. Enough books for every student to get at least one, so carry on.`);
-let it=0;
-while(true){const go=st.low<=st.high;
- P(['while(low <= high)'],`low (${st.low}) <= high (${st.high}) is ${go}.`+(go?` Search ${st.low} to ${st.high}.`:' low and high have crossed, so the loop ends.'));
- if(!go)break;it++;
- st.mid=Math.floor((st.low+st.high)/2);st.students=undefined;
- P(['int mid ='],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${st.mid}. Question: if nobody may read more than ${st.mid} pages, how many students are needed?`);
- st.maxPages=st.mid;st.sc=1;st.alloc=0;st.i=undefined;st.rows=[[]];st.inCall=true;
- P(['int students =','int countStudents','int studentCount = 1'],`Call countStudents(nums, ${st.mid}). maxPages = ${st.mid}. Start with student 1 holding 0 pages: studentCount = 1, allocatedPages = 0.`);
- for(let i=0;i<nums.length;i++){st.i=i;const prev=st.alloc,sum=prev+nums[i],ok=sum<=st.mid;
-  const cond={prev,v:nums[i],sum,cap:st.mid,ok};
-  if(ok){st.alloc=sum;st.rows[st.rows.length-1].push(i);
-   P(['for(int i','if(allocatedPages + nums[i]','allocatedPages += nums[i]'],`i = ${i}: ${prev} + ${nums[i]} = ${sum} <= ${st.mid} is true. Student ${st.sc} takes book ${i}: allocatedPages = ${sum}.`,{cond})}
-  else{st.sc++;st.alloc=nums[i];st.rows.push([i]);
-   P(['for(int i','if(allocatedPages + nums[i]',LN('}else{'),'studentCount++','allocatedPages = nums[i]'],`i = ${i}: ${prev} + ${nums[i]} = ${sum} <= ${st.mid} is false. Student ${st.sc-1} would go over, so book ${i} passes to student ${st.sc}: studentCount = ${st.sc}, allocatedPages = ${nums[i]}.`,{cond,over:{row:st.rows.length-2,v:nums[i]}})}}
- st.i=undefined;
- P(['return studentCount'],`All books handed out. return studentCount = ${st.sc}.`);
- st.students=st.sc;st.inCall=false;const more=st.students>M;
- P(['int students ='],`students = ${st.students}.`);
- st.hist.push({it,low:st.low,high:st.high,mid:st.mid,students:st.students,more});
- if(more){st.low=st.mid+1;P(['if(students > m)','low = mid + 1'],`students > m → ${st.students} > ${M} is true. A cap of ${st.mid} needs too many students, and any smaller cap needs even more. Drop the left half: low = mid + 1 = ${st.low}.`,{cmpM:true})}
- else{st.high=st.mid-1;P(['if(students > m)',ELSE2,'high = mid - 1'],`students > m → ${st.students} > ${M} is false. A cap of ${st.mid} works with ${st.students} student(s), so ${st.mid} is a candidate. Try a smaller cap: high = mid - 1 = ${st.high}.`,{cmpM:true})}}
-P(['return low'],`return low = ${st.low}. low ends on the smallest cap that still works: no student reads more than ${st.low} pages.`,{done:true,res:st.low});
-// Replay the answer's split for the final picture.
-(function(){const f=S[S.length-1];let a=0;f.rows=[[]];f.maxPages=f.res;nums.forEach((v,i)=>{if(a+v<=f.res){a+=v;f.rows[f.rows.length-1].push(i)}else{a=v;f.rows.push([i])}})})();
+const nums=[25,46,28,49,24],m=4,n=nums.length,MAXP=Math.max(...nums),SUM=nums.reduce((a,b)=>a+b),limits=Array.from({length:SUM-MAXP+1},(_,i)=>MAXP+i);
+const code=`//binary search
+class Solution {
+public:
+    int countStudents(vector<int> &nums, int maxPages){
+        int studentCount = 1, allocatedPages = 0; 
+        for(int i = 0; i < nums.size(); i++){
+            //check whether the current student can hold the books or not
+            if(allocatedPages + nums[i] <= maxPages){
+                //update the allocates pages
+                allocatedPages += nums[i];
+            }else{
+                //pass on to the next student with current pages
+                studentCount++;
+                allocatedPages = nums[i];
+            }
 
-const codeEl=document.getElementById('ba-code'),lineEls=[];code.forEach(t=>{const d=document.createElement('div');d.textContent=t||' ';if(t.trim().startsWith('//'))d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
-const sl=document.getElementById('ba-slider');sl.max=S.length-1;
-const LO=49,HI=172,RX=v=>110+(v-LO)*(540/(HI-LO));
-const SCOL=['#378ADD','#1D9E75','#BA7517','#7F77DD','#D85A30'];
-const BX=j=>170+j*76,BW=64;
-const PX=2.7,SX=v=>110+v*PX;
-function draw(s){let h='';
- // 1. Search range for the answer (max pages per student)
- h+=`<text x="10" y="44" style="fill:var(--text-secondary);font-size:13px">max pages</text>`;
- h+=`<rect x="${RX(LO)}" y="34" width="${RX(HI)-RX(LO)}" height="14" rx="4" style="fill:var(--surface-2);stroke:var(--border-strong)"/>`;
- if(s.low!==undefined){
-  if(s.low>LO)h+=`<rect x="${RX(LO)}" y="34" width="${RX(Math.min(s.low,HI+1))-RX(LO)}" height="14" rx="4" style="fill:var(--bg-danger);stroke:var(--border-danger)"/>`;
-  if(s.high!==undefined&&s.high<HI)h+=`<rect x="${RX(Math.max(s.high,LO-1))}" y="34" width="${RX(HI)-RX(Math.max(s.high,LO-1))}" height="14" rx="4" style="fill:var(--bg-success);stroke:var(--border-success)"/>`}
- h+=`<text x="${RX(LO)}" y="66" text-anchor="middle" style="fill:var(--text-muted);font-size:11px">${LO}</text><text x="${RX(HI)}" y="66" text-anchor="middle" style="fill:var(--text-muted);font-size:11px">${HI}</text>`;
- if(s.mid!==undefined&&!s.done)h+=`<line x1="${RX(s.mid)}" y1="18" x2="${RX(s.mid)}" y2="50" style="stroke:#BA7517;stroke-width:2"/><text x="${RX(s.mid)}" y="14" text-anchor="middle" style="fill:#BA7517;font-size:13px;font-weight:500">mid ${s.mid}</text>`;
- if(s.low!==undefined){const crossed=s.high!==undefined&&s.low>s.high;
-  const mk=(v,lab,c,anc)=>`<line x1="${RX(v)}" y1="30" x2="${RX(v)}" y2="56" style="stroke:${c};stroke-width:2"/><text x="${RX(v)+(anc==='end'?-4:4)}" y="${80}" text-anchor="${anc}" style="fill:${c};font-size:13px;font-weight:500">${lab} ${v}</text>`;
-  if(s.high!==undefined&&s.high>=LO)h+=mk(s.high,'high','#7F77DD',crossed||RX(s.high)>600?'end':'start');
-  if(s.low<=HI)h+=mk(s.low,'low','var(--text-accent)',crossed?'start':'end')}
- h+=`<rect x="110" y="88" width="10" height="10" rx="2" style="fill:var(--bg-danger);stroke:var(--border-danger)"/><text x="125" y="97" style="fill:var(--text-secondary);font-size:11px">needs &gt; ${M} students</text><rect x="250" y="88" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="265" y="97" style="fill:var(--text-secondary);font-size:11px">works with ≤ ${M} students</text><rect x="420" y="88" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong)"/><text x="435" y="97" style="fill:var(--text-secondary);font-size:11px">still in range</text>`;
- h+=`<line x1="10" y1="110" x2="670" y2="110" style="stroke:var(--border);stroke-width:1"/>`;
- // 2. Books, coloured by the student holding them
- const owner={};(s.rows||[]).forEach((r,k)=>r.forEach(j=>owner[j]=k));
- h+=`<text x="10" y="157" style="fill:var(--text-secondary);font-size:13px">books</text>`;
- nums.forEach((v,j)=>{const o=owner[j],c=o!==undefined?SCOL[o%5]:null,on=s.i===j;
-  h+=`<rect x="${BX(j)}" y="132" width="${BW}" height="40" rx="6" style="fill:${c||'var(--surface-2)'};fill-opacity:${c?0.22:1};stroke:${on?'var(--text-primary)':c||'var(--border-strong)'};stroke-width:${on?2.5:1}"/><text x="${BX(j)+BW/2}" y="158" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text><text x="${BX(j)+BW/2}" y="186" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]${o!==undefined?' · S'+(o+1):''}</text>`;
-  if(on)h+=`<text x="${BX(j)+BW/2}" y="124" text-anchor="middle" style="fill:var(--text-accent);font-size:13px;font-weight:500">i</text>`});
- h+=`<line x1="10" y1="198" x2="670" y2="198" style="stroke:var(--border);stroke-width:1"/>`;
- // 3. Students: each bar is a student's pile, the dashed box is the maxPages cap
- if(s.rows&&s.maxPages!==undefined){const cap=s.maxPages;
-  h+=`<text x="10" y="218" style="fill:var(--text-secondary);font-size:12px">${s.done?'Final split, cap = '+cap:'Students for maxPages = '+cap}</text>`;
-  s.rows.forEach((r,k)=>{const y=228+k*30,c=SCOL[k%5],tot=r.reduce((a,j)=>a+nums[j],0),bad=k>=M;
-   h+=`<text x="10" y="${y+17}" style="fill:${bad?'var(--text-danger)':'var(--text-secondary)'};font-size:12px;font-weight:${bad?500:400}">student ${k+1}</text>`;
-   h+=`<rect x="${SX(0)}" y="${y}" width="${cap*PX}" height="24" rx="4" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 3"/>`;
-   let a=0;r.forEach(j=>{h+=`<rect x="${SX(a)}" y="${y}" width="${nums[j]*PX}" height="24" rx="4" style="fill:${c};fill-opacity:0.28;stroke:${c}"/><text x="${SX(a+nums[j]/2)}" y="${y+16}" text-anchor="middle" style="fill:var(--text-primary);font-size:12px">${nums[j]}</text>`;a+=nums[j]});
-   let lx=SX(Math.max(cap,a))+8;
-   if(s.over&&s.over.row===k){const v=s.over.v;h+=`<rect x="${SX(a)}" y="${y}" width="${v*PX}" height="24" rx="4" style="fill:var(--bg-danger);stroke:var(--text-danger);stroke-dasharray:4 3"/><text x="${SX(a+v/2)}" y="${y+16}" text-anchor="middle" style="fill:var(--text-danger);font-size:12px">${v}</text>`;lx=Math.max(lx,SX(a+v)+8);
-    h+=`<text x="${lx}" y="${y+16}" style="fill:var(--text-danger);font-size:12px">${a} + ${v} = ${a+v} &gt; ${cap}</text>`}
-   else h+=`<text x="${lx}" y="${y+16}" style="fill:${bad?'var(--text-danger)':'var(--text-secondary)'};font-size:12px">${tot} / ${cap}${bad?'  more than m = '+M:''}</text>`});
-  h+=`<line x1="${SX(cap)}" y1="222" x2="${SX(cap)}" y2="${228+s.rows.length*30}" style="stroke:#BA7517;stroke-width:1.5"/>`}
- else h+=`<text x="10" y="218" style="fill:var(--text-secondary);font-size:12px">Students appear when countStudents runs</text>`;
- document.getElementById('ba-svg').innerHTML=h;
- const cond=document.getElementById('ba-cond'),pill=(t,c)=>`<span class="${c}">${t}</span>`;
- if(s.cond){const c=s.cond;cond.innerHTML=pill(`allocatedPages + nums[i] ≤ maxPages: ${c.prev} + ${c.v} = ${c.sum} ≤ ${c.cap} ${c.ok?'✓':'✗'}`,c.ok?'t':'f')+`<i>${c.ok?'same student takes it':'next student takes it'}</i>`}
- else if(s.cmpM){const more=s.students>M;cond.innerHTML=pill(`students &gt; m: ${s.students} &gt; ${M} ${more?'✓':'✗'}`,more?'f':'t')+`<i>${more?'cap too small → low = mid + 1':'cap works → high = mid - 1'}</i>`}
- else if(s.done)cond.innerHTML=pill(`answer = ${s.res}`,'t');
- else cond.innerHTML='<i>a cap works when it needs ≤ m students</i>'}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('ba-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const c=s.inCall;
- const v=[["n",s.n],["m",s.m],["ans",s.ans],["low",s.low],["high",s.high],["mid",s.mid],["maxPages",c?s.maxPages:undefined],["i",c?s.i:undefined],["studentCount",c?s.sc:undefined],["allocatedPages",c?s.alloc:undefined],["students",s.students]];
- document.getElementById('ba-vars').innerHTML=v.map(([k,x])=>`<div class="ba-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div data-answer class="ba-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
- document.getElementById('ba-hist').innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td style="color:${r.more?'var(--text-danger)':'var(--text-success)'}">${r.students} ${r.more?'&gt;':'≤'} ${M}</td></tr>`).join(''):`<tr><td colspan="5" style="color:var(--text-secondary)">Fills in after each check</td></tr>`;
- draw(s);sl.value=cur;document.getElementById('ba-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('ba-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('ba-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('ba-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('ba-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('ba-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+        }
+        return studentCount;
+    }
+    int findPages(vector<int> &nums, int m)  {
+        int n = nums.size();
+        int low = *max_element(nums.begin(), nums.end()); //starting from max element in the array
+        int high = accumulate(nums.begin(), nums.end(), 0); //sum of all the elements in the array
+        int ans = -1;
+        if(m > n) return -1;
+
+        while(low <= high){
+            int mid = (low + high) / 2;
+            int students = countStudents(nums, mid);
+            if(students > m){
+                low = mid + 1;
+            }else{
+                high = mid - 1;
+            }
+        }
+        return low;
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+function dry(){const S=[],st={hist:[]};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ P([MAIN],`findPages is called with nums = [${nums.join(', ')}] and m = ${m}. Each student gets a run of consecutive books; minimise the most pages any one student reads.`,{act:'drop'});
+ st.n=n;P([M('int n = nums.size()')],`n = nums.size() = ${n}.`,{act:'wave'});
+ st.low=MAXP;P([M('int low = *max_element')],`low = max element = ${MAXP}. Someone has to read the ${MAXP}-page book, so no answer can be smaller.`,{act:'thick'});
+ st.high=SUM;P([M('int high = accumulate')],`high = sum = ${nums.join(' + ')} = ${SUM}. One student reading every book is always possible, so the answer is never bigger.`,{piles:[nums.map((_,i)=>i)]});
+ st.ans=-1;P([M('int ans = -1')],'ans = -1. (Declared but never used: the answer comes from low.)');
+ P([M('if(m > n) return -1')],`m > n → ${m} > ${n} is false. Enough books for every student to get at least one, so carry on.`,{act:'wave',c:V.pill(`m &gt; n → ${m} &gt; ${n}`,'w')+'<i>→ false</i>'});
+ let it=0;
+ while(true){const go=st.low<=st.high;
+  P([M('while(low <= high)')],`low (${st.low}) <= high (${st.high}) is ${go}.`+(go?` Search ${st.low} to ${st.high}.`:' low and high have crossed, so the loop ends.'),{chk:true,exit:!go,act:'wave'});
+  if(!go)break;it++;
+  const x=st.mid=Math.floor((st.low+st.high)/2);Object.assign(st,{students:undefined,piles:[],sc:undefined,load:undefined});
+  P([M('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${x}. Question: if nobody may read more than ${x} pages, how many students are needed?`);
+  st.call=true;st.sc=1;st.load=0;
+  P([M('int students ='),C('int countStudents'),C('int studentCount = 1')],`Call countStudents(nums, ${x}). maxPages = ${x}. Start with student 1 holding 0 pages: studentCount = 1, allocatedPages = 0.`,{act:'call'});
+  B.walk({nums,x,P,L:C,st});
+  P([C('return studentCount')],`All books handed out. return studentCount = ${st.sc}.`,{act:'count'});
+  const c=st.students=st.sc,more=c>m;st.call=false;
+  P([M('int students =')],`students = ${c}.`,{act:'wave'});
+  st.hist=[...st.hist,{it,low:st.low,high:st.high,mid:x,c}];
+  const test=V.pill(`students &gt; m → ${c} &gt; ${m}`,more?'d':'t')+`<i>→ ${more?'true: limit too low, go right':'false: limit works, go left'}</i>`;
+  if(more){st.low=x+1;P([M('if(students > m)'),M('low = mid + 1')],`students > m → ${c} > ${m} is true. A limit of ${x} needs too many students, and any smaller limit needs at least as many. Drop the left half: low = mid + 1 = ${st.low}.`,{c:test,act:'shrug'})}
+  else{st.high=x-1;P([M('if(students > m)'),C('}else{',M('low = mid + 1')),M('high = mid - 1')],`students > m → ${c} > ${m} is false. A limit of ${x} works with ${s_(c,'student')}, so ${x} is a candidate. Try a smaller limit: high = mid - 1 = ${st.high}.`,{c:test,act:'cheer'})}
+ }
+ P([M('return low')],`return low = ${st.low}. low ends on the smallest limit that still works: no student reads more than ${st.low} pages. ${it} limits tested instead of trying them one by one.`,{done:true,res:st.low,mid:st.low,...B.deal(nums,st.low),tries:{},deal:true,act:'party'});
+ return S}
+function draw(s){const x=s.mid,piles=s.piles||[],c=piles.length,all=piles.flat().length===n;
+ const note=!x?undefined:!c?[`limit ${x} pages per student`,V.AMB]:!all?[`${s_(c,'student')} so far`,V.AMB]:[`${s_(c,'student')}: ${c<=m?'enough students':`${c-m} too many`}`,c<=m?'var(--text-success)':'var(--text-danger)'];
+ $hist.innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td style="color:var(--text-${r.c>m?'danger':'success'})">${r.c} ${r.c>m?'&gt;':'≤'} ${m}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--text-secondary)">Fills in after each check</td></tr>';
+ const v=B.scene({nums,m,limit:x,piles,tries:s.tries,deal:s.deal,act:s.act,cur:s.cur,note});
+ v.svg+=B.strip({limits,now:x,name:s.done?'answer':'mid',low:s.low,high:s.high,hit:s.res,done:s.done,words:['too low','high enough','still in range'],tone:q=>s.low!==undefined&&q<s.low?'danger':s.high!==undefined&&q>s.high?'success':''});
+ return v}
+const V=Observe.create({prefix:'ba',height:500,code,draw,cond:s=>s.c||'<i>a limit works when it needs ≤ m students</i>',
+ views:[{key:'code',tab:'Dry run',build:dry,pace:2000}],
+ vars:s=>[['n',s.n],['m',m],['ans',s.ans],['low',s.low],['high',s.high],['mid',s.done?undefined:s.mid],['maxPages',s.call?s.mid:undefined],['i',s.cur],['studentCount',s.call?s.sc:undefined],['allocatedPages',s.call?s.load:undefined],['students',s.students]]});
+document.querySelector('.ob').insertAdjacentHTML('beforeend','<table class="ba-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th>students</th></tr></thead><tbody id="ba-hist"></tbody></table>');
+const C=V.line,B=bookShelf(V),MAIN=C('int findPages('),M=t=>C(t,MAIN),$hist=document.getElementById('ba-hist');
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

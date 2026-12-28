@@ -8,7 +8,9 @@
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
 //     probe: (v, found, known) => step fields for a candidate the reader clicked; found counts the cards
 //                                 unlocked so far, known those of the step on screen
-//     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots, V.legend and V.row
+//     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots, V.legend and V.row.
+//                                 // Instead of an actor it may return play: svg => void, which animates a data-own layer of its own
+//     height: 372,              // height of the drawing, when it needs more room
 //     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
 //     result: 'nums',           // for a void function: the last step shows `nums = res` instead of `return res`
@@ -90,8 +92,8 @@ window.Observe = (() => {
   }
 
   function create(o) {
-    const $ = name => document.getElementById(`${o.prefix}-${name}`), root = document.querySelector(`[data-prefix="${o.prefix}"]`), p = o.prefix;
-    root.insertAdjacentHTML('beforeend', `<div class="ob-cases" id="${p}-cases" role="group" aria-label="View">${o.views.map(v => `<button data-view="${v.key}">${v.tab}</button>`).join('')}</div>
+    const $ = name => document.getElementById(`${o.prefix}-${name}`), root = document.querySelector(`[data-prefix="${o.prefix}"]`), p = o.prefix, H = o.height || SVG_H;
+    root.insertAdjacentHTML('beforeend', `<div class="ob-cases" id="${p}-cases" role="group" aria-label="View"${o.views.length < 2 ? ' style="display:none"' : ''}>${o.views.map(v => `<button data-view="${v.key}">${v.tab}</button>`).join('')}</div>
 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
 <button id="${p}-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
 <button id="${p}-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
@@ -101,7 +103,7 @@ window.Observe = (() => {
 <span id="${p}-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
 <div id="${p}-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:92px;line-height:1.6">Loading</div>
-<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 ${SVG_H}" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 ${H}" width="100%" style="display:block;margin-bottom:10px"></svg>
 <div class="ob-cond" id="${p}-cond"></div>
 <div class="ob-obs" id="${p}-obs" role="group" aria-label="Observations"></div>
 <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
@@ -183,7 +185,7 @@ window.Observe = (() => {
 
     // The actor lives in a data-own layer, which shared/motion.js leaves alone.
     function act({ at: rest, faces, stops = [], grow = [], slide = [], from: home, size: font = 22, mirror = [] }) {
-      const own = svg.querySelector('[data-own]'), from = home || spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
+      const own = svg.lastElementChild, from = home || spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
       spot = rest;
       const face = (i, opacity) => `<text text-anchor="middle" y="${Math.round(font * 0.36)}" style="font-size:${font}px;opacity:${opacity}${mirror[i] ? ';transform:scaleX(-1)' : ''}">${faces[i]}</text>`;
       own.innerHTML = `<g style="transform:${put(rest).transform}"><g>${face(0, 0)}${face(1, 0)}${face(2, 1)}</g></g>`;
@@ -261,11 +263,12 @@ window.Observe = (() => {
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
         + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
       extra = 0;
-      const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor } = o.draw(s);
-      svg.setAttribute('viewBox', `0 0 680 ${SVG_H + extra}`);
+      const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor, play } = o.draw(s);
+      svg.setAttribute('viewBox', `0 0 680 ${H + extra}`);
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
-      act(actor);
+      if (actor) act(actor);
+      if (play && !still && !calm.matches && svg.animate) play(svg);
       $('cond').innerHTML = s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, ok ? 't' : 'w') : o.cond(s);
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;

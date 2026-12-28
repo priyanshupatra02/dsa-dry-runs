@@ -1,0 +1,6 @@
+/* The book characters of the book allocation pages (shared/book-shelf.js) blink now and then. */
+.bs-eyes{animation:bs-blink 4.6s infinite}
+.bs-book:nth-of-type(2n) .bs-eyes{animation-delay:1.3s}
+.bs-book:nth-of-type(3n) .bs-eyes{animation-delay:2.4s}
+@keyframes bs-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.bs-eyes{animation:none}}
