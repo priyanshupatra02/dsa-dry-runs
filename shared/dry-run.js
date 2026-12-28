@@ -240,10 +240,27 @@
   const ICON_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
   const ICON_DONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-  // Copy button pinned to the top-right corner of the code panel, staying in view while it scrolls.
-  function addCopyButton(side, code) {
-    const bar = el('div', { class: 'dr-copy-bar' });
-    const btn = el('button', { type: 'button', class: 'dr-copy', 'aria-label': 'Copy code', title: 'Copy code' });
+  const ICON_INFO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>';
+  const CODE_NOTE = 'This code is plain on purpose. In an interview, you will be writing it in Google Docs, not in a colorful code editor that sets the indentation and spacing for you.';
+
+  // Info button: shows why the code is plain while it is hovered or focused (dry-run.css). Escape hides it.
+  function infoButton() {
+    const wrap = el('div', { class: 'dr-info' });
+    const btn = el('button', { type: 'button', class: 'dr-code-btn', 'aria-label': 'Why is the code plain?', 'aria-describedby': 'dr-info-tip' });
+    const tip = el('div', { class: 'dr-info-tip', id: 'dr-info-tip', role: 'tooltip' });
+    btn.innerHTML = ICON_INFO;
+    tip.append(el('div'));
+    tip.firstChild.textContent = CODE_NOTE;
+    wrap.append(btn, tip);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') wrap.classList.add('closed'); });
+    for (const type of ['pointerenter', 'focusin']) wrap.addEventListener(type, () => wrap.classList.remove('closed'));
+    return wrap;
+  }
+
+  // Copy and info buttons pinned to the top-right corner of the code panel, staying in view while it scrolls.
+  function addCodeButtons(side, code) {
+    const bar = el('div', { class: 'dr-code-bar' });
+    const btn = el('button', { type: 'button', class: 'dr-code-btn', 'aria-label': 'Copy code', title: 'Copy code' });
     const status = el('span', { class: 'dr-copy-status', role: 'status' });
     btn.innerHTML = ICON_COPY;
     let timer;
@@ -255,7 +272,7 @@
       clearTimeout(timer);
       timer = setTimeout(() => { btn.innerHTML = ICON_COPY; btn.classList.remove('done'); status.textContent = ''; }, 1600);
     });
-    bar.append(status, btn);
+    bar.append(status, btn, infoButton());
     side.prepend(bar);
   }
 
@@ -266,7 +283,7 @@
     const main = el('div', { class: 'dr-main' }), side = el('div', { class: 'dr-side' });
     main.append(...root.childNodes);
     side.append(code);
-    addCopyButton(side, code);
+    addCodeButtons(side, code);
     const grip = el('div', {
       class: 'dr-grip', role: 'separator', 'aria-orientation': 'vertical', tabindex: '0',
       'aria-label': 'Resize code panel', title: 'Drag to resize the code. Double-click to reset.',

@@ -2,13 +2,13 @@
 /* Shared chrome for every dry-run page. Colours come from each page's own CSS variables. */
 
 /* Brand: the logo's orange (shared/logo.svg) for the page chrome only: nav, approach tabs, case
-   pickers, controls bar, grip, copy button. Diagrams, pointers and the code highlight keep the
+   pickers, controls bar, grip, code buttons. Diagrams, pointers and the code highlight keep the
    theme's blue accent, so their colour meanings stay distinct (user's choice, 2026-12-23). */
 :root { --dr-brand: #ea580c; --dr-brand-ink: #c2410c; --dr-brand-bg: #fbeadf; --dr-brand-line: #f4c3a6; }
 @media (prefers-color-scheme: dark) {
   :root { --dr-brand: #fb923c; --dr-brand-ink: #fb923c; --dr-brand-bg: #33200f; --dr-brand-line: #6b3415; }
 }
-.dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-dry-run] [id$="-cases"] {
+.dr-nav, .dr-controls, .dr-grip, .dr-code-bar, [data-dry-run] [id$="-cases"] {
   --fill-accent: var(--dr-brand); --fill-accent-hover: var(--dr-brand-ink);
   --text-accent: var(--dr-brand-ink); --bg-accent: var(--dr-brand-bg); --border-accent: var(--dr-brand-line);
 }
@@ -92,16 +92,26 @@
   box-shadow: 0 -1px 0 0 var(--border), 0 -8px 24px -12px rgba(0, 0, 0, 0.25);
 }
 
-/* Copy-code button in the corner of the code panel (dry-run.js). The zero-height sticky bar keeps
-   it in the corner while the code scrolls, without taking space from the code.
+/* Copy and info buttons in the corner of the code panel (dry-run.js). The zero-height sticky bar keeps
+   them in the corner while the code scrolls, without taking space from the code.
    !important beats the page theme's button padding, whose selector carries an id. */
 .dr-side { position: relative; }
-.dr-copy-bar { position: sticky; top: 0; height: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: flex-start; gap: 6px; padding-right: 8px; }
-.dr-copy-bar > * { margin-top: 8px; }
-.dr-copy { display: inline-flex; align-items: center; justify-content: center; width: 30px !important; height: 30px !important; padding: 0 !important; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; opacity: .75; transition: opacity .15s, color .15s, border-color .15s; }
-.dr-side:hover .dr-copy, .dr-copy:focus-visible { opacity: 1; }
-.dr-copy:hover { color: var(--text-primary); border-color: var(--border-strong); }
-.dr-copy.done { color: var(--text-success); border-color: var(--border-success); opacity: 1; }
-.dr-copy svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dr-code-bar { position: sticky; top: 0; height: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: flex-start; gap: 6px; padding-right: 8px; }
+.dr-code-bar > * { margin-top: 8px; }
+.dr-code-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px !important; height: 30px !important; padding: 0 !important; border: 0.5px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-secondary); cursor: pointer; opacity: .75; transition: opacity .15s, color .15s, border-color .15s; }
+.dr-side:hover .dr-code-btn, .dr-code-btn:focus-visible { opacity: 1; }
+.dr-code-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.dr-code-btn.done { color: var(--text-success); border-color: var(--border-success); opacity: 1; }
+.dr-code-btn svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .dr-copy-status { font-size: 12px; line-height: 30px; color: var(--text-success); background: var(--surface-1); border-radius: 6px; padding: 0 6px; }
 .dr-copy-status:empty { display: none; }
+/* Narrow code panel: the first lines would run under the buttons, so start the code below them.
+   !important beats the padding written on the panel itself. */
+.dr-side { container-type: inline-size; }
+@container (max-width: 640px) { .dr-side [id$="-code"] { padding-top: 46px !important; } }
+/* The note starts right under the button (its padding is the gap), so the pointer can move onto it. */
+.dr-info { position: relative; }
+.dr-info-tip { position: absolute; top: 100%; right: 0; width: min(300px, calc(100vw - 64px)); padding-top: 8px; opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .15s, transform .15s, visibility .15s; }
+.dr-info-tip > div { padding: 10px 12px; border: 0.5px solid var(--border-strong); border-radius: 10px; background: var(--surface-1); color: var(--text-primary); font-size: 13px; line-height: 1.55; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.35); }
+.dr-info:not(.closed):is(:hover, :focus-within) .dr-info-tip { opacity: 1; visibility: visible; transform: none; }
+@media (prefers-reduced-motion: reduce) { .dr-info-tip { transition: none; } }

@@ -85,7 +85,7 @@ index.html                     Home page: collapsible topic > group > problem tr
 shared/problems.js             Single list of topics, groups, problems, inputs and approaches
 shared/theme.css               Design tokens, colours, fonts and base element styles for every dry-run page
 shared/dry-run.css             Shared page styles: width cap, code column on wide screens, top bar, bottom controls bar
-shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code button
+shared/dry-run.js              Shared page behaviour: back link, approach tabs, keyboard shortcuts, copy-code and info buttons
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
