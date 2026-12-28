@@ -228,6 +228,7 @@ window.DRY_RUNS = [
             name: 'Book allocation problem',
             input: 'nums = [25, 46, 28, 49, 24], m = 4',
             approaches: [
+              { href: 'book-allocation-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n · (sum - max))' },
               { href: 'book-allocation.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(sum - max))' },
             ],
           },

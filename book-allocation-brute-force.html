@@ -1,0 +1,124 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Book allocation problem, brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="book-allocation" data-prefix="bb">
+<h2 class="sr-only">Book allocation problem, brute force, books with 25, 46, 28, 49 and 24 pages and m = 4 students, answer 71. First an observation view: test a limit for the pages per student, and try the limits from low to high until one works. Then a line-by-line dry run of the code, and an extra case with more students than books that returns -1.</h2>
+</div>
+<script>
+const MAIN_CASE={nums:[25,46,28,49,24],m:4},MANY={nums:[25,46,28,49,24],m:6};
+const code=`//linear search
+class Solution {
+public:
+    int countStudents(vector<int> &nums, int maxPages){
+        int studentCount = 1, allocatedPages = 0; 
+        for(int i = 0; i < nums.size(); i++){
+            //check whether the current student can hold the books or not
+            if(allocatedPages + nums[i] <= maxPages){
+                //update the allocates pages
+                allocatedPages += nums[i];
+            }else{
+                //pass on to the next student with current pages
+                studentCount++;
+                allocatedPages = nums[i];
+            }
+
+        }
+        return studentCount;
+    }
+    int findPages(vector<int> &nums, int m)  {
+        int n = nums.size();
+        int low = *max_element(nums.begin(), nums.end()); //starting from max element in the array
+        int high = accumulate(nums.begin(), nums.end(), 0); //sum of all the elements in the array
+        int ans = -1;
+        if(m > n) return -1;
+
+        for(int i = low; i <= high; i++){
+            if(countStudents(nums, i) <= m){
+                return i;
+            }
+        }
+        return low;
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+let nums,m,n,MAXP,SUM,limits,BEST,PAIR;
+// PAIR: the fewest pages two neighbouring books have together. Below that, every book needs its own student.
+function use(c){({nums,m}=c);n=nums.length;MAXP=Math.max(...nums);SUM=nums.reduce((a,b)=>a+b);limits=Array.from({length:SUM-MAXP+1},(_,i)=>MAXP+i);BEST=limits.find(x=>need(x)<=m);PAIR=Math.min(...nums.slice(1).map((v,i)=>v+nums[i]))}
+const shares=x=>Observe.split(nums,x),need=x=>shares(x).length,list=p=>nums.slice(p.a,p.a+p.len).join(' + '),sums=x=>shares(x).map(p=>p.sum).join(', ');
+const verdict=x=>need(x)<=m?'enough students':`${need(x)-m} too many`;
+const OBS=[
+ {t:'A limit is easy to test',d:'Give a student books until the next one goes over the limit, then call the next student. Count them.'},
+ {t:'Only max to sum are worth trying',d:'Someone must read the thickest book. At the total, one student reads them all.'},
+ {t:'The first one that works is the best',d:'Try the limits from low to high. When one works, all smaller ones have failed already, so stop.'},
+ {t:'Every limit costs a full walk',d:'Up to sum - max + 1 limits, and n books for each: O(n * (sum - max)).'},
+];
+function observe(){use(MAIN_CASE);const S=[];
+ const O=(x,msg,y)=>S.push(Object.assign({k:x,lines:[],msg,known:S.length?S[S.length-1].known:0},y||{}));
+ O(undefined,`${n} books stand in a row, with ${nums.join(', ')} pages. m = ${m} students share them: every student gets one or more neighbouring books, and no book is split. Look at the student with the most pages: how small can we make that number? Click any limit in the strip at the bottom to try it, or press Next for a guided tour.`);
+ O(60,`Allow at most 60 pages per student. Student 1 takes the book with ${nums[0]}, because the next one would make ${nums[0]} + ${nums[1]} = ${nums[0]+nums[1]}. So the next student starts there, and so on. That needs ${need(60)} students, ${verdict(60)}. Observation 1: for a fixed limit, one walk along the books counts the students.`,{known:1,now:0});
+ O(100,`Allow 100: only ${need(100)} students are needed, but all ${m} must get a book. No problem: a student with several books hands some to a student without any. Nobody gets more pages that way, so the limit still holds. That is why "at most m" is a good enough test.`);
+ O(SUM,`Allow ${SUM}, the total: one student can read everything, so more changes nothing. And below ${MAXP} nobody could take the book with ${MAXP} pages. Observation 2: the answer is somewhere in ${MAXP} to ${SUM}.`,{known:2,now:1});
+ O(BEST-1,`The simple plan: start at ${MAXP} and go up one by one. ${MAXP}, ${MAXP+1}, ${MAXP+2} and so on all need ${need(MAXP)} students. Even two neighbouring books with the fewest pages make ${PAIR}, so up to ${PAIR-1} every book needs its own student. ${MAXP} to ${BEST-1} are too low.`,{tested:BEST-1});
+ O(BEST,`Limit ${BEST}: now ${nums[0]} + ${nums[1]} = ${BEST} fits, and ${need(BEST)} students are enough. The shares are ${sums(BEST)}. Observation 3: every smaller limit has failed, so ${BEST} is the smallest that works. Stop here, that is the answer.`,{tested:BEST,known:3,now:2});
+ O(undefined,`That took ${BEST-MAXP+1} limits, ${MAXP} to ${BEST}, and each one a walk past all ${n} books. Observation 4: with thick books that gets slow, because there are many limits to try. The optimal page uses binary search: it finds ${BEST} with 7 limits. Press Next to watch this code first.`,{tested:BEST,known:4,now:3});
+ return S}
+// tested: all limits up to here have been compared with m. every: the whole walk in one step.
+function dry(cs){use(cs);const S=[],st={known:4};
+ const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+ const test=(c,x)=>V.pill(`countStudents(nums, ${x}) &lt;= m → ${c} &lt;= ${m}`,c<=m?'t':'d')+`<i>→ ${c<=m?'true: return it':'false: next limit'}</i>`;
+ P([MAIN],`nums = [${nums.join(', ')}], m = ${m}. We look for the smallest limit of pages per student that ${m} students can keep to.`);
+ P([M('int n = nums.size();')],`n = ${n} books.`);
+ st.low=MAXP;P([M('int low =')],`low = ${MAXP}: the thickest book, because someone must read it whole.`,{now:1});
+ st.high=SUM;P([M('int high =')],`high = ${nums.join(' + ')} = ${SUM}: one student reads everything.`,{now:1});
+ P([M('int ans = -1;')],'ans = -1: this variable is never used again.');
+ if(m>n){P([M('if(m > n) return -1;')],`${m} > ${n} is true: ${n} books are not enough to give each of ${m} students one. Return -1 without trying any limit.`,{done:true,res:-1});return S}
+ P([M('if(m > n) return -1;')],`${m} > ${n} is false: there are enough books to give every student at least one.`,{c_:V.pill(`m &gt; n → ${m} &gt; ${n}`,'w')+'<i>→ false</i>'});
+ for(let x=MAXP;x<=SUM;x++){const T=shares(x),c=T.length,yes=c<=m;st.k=x;
+  // The walk is shown book by book for the first limit and for the answer. In between it repeats itself.
+  if(x>MAXP&&!yes){st.c=c;st.load=T[c-1].sum;st.team=c;st.tested=x;
+   P([M('for(int i = low;'),M('if(countStudents(nums, i) <= m)')],`i = ${x}: countStudents returns ${c}, and ${c} <= ${m} is false. ${x>=PAIR?`The shares are ${sums(x)}.`:x===MAXP+1?`Two neighbouring books have at least ${PAIR} pages together, more than ${x}, so every book still needs its own student. The walk is the same as before, so each limit gets just one step from here.`:`${PAIR} pages for two neighbouring books are still more than ${x}: one student per book.`}`,{every:true,now:x===BEST-1?3:0,c_:test(c,x)});continue}
+  st.team=0;st.c=st.load=undefined;
+  P([M('for(int i = low;')],`i = ${x}: ${x} <= ${SUM} is true. Test a limit of ${x} pages per student.`,{now:2,c_:V.pill(`i &lt;= high → ${x} &lt;= ${SUM}`,'t')+'<i>→ true</i>'});
+  st.c=1;st.load=0;P([M('if(countStudents(nums, i) <= m)'),C('int countStudents('),C('int studentCount = 1')],`Call countStudents(nums, ${x}), so maxPages = ${x}. Start with student 1, who has no pages yet.`,{now:0});
+  T.forEach((t,j)=>{st.c=j+1;st.load=t.sum;st.team=j+1;const e=t.a+t.len,next=nums[e],lines=[C('for(int i = 0;'),C('if(allocatedPages + nums[i] <= maxPages)')];
+   if(!j||t.len>1)lines.push(C('allocatedPages += nums[i];'));if(j)lines.push(C('}else{'),C('studentCount++;'),C('allocatedPages = nums[i];'));
+   P(lines,`${j?`nums[${t.a}] did not fit, so studentCount = ${j+1} and the next student starts with it. `:''}Student ${j+1} takes ${t.len>1?`nums[${t.a}] to nums[${e-1}]: ${list(t)} = ${t.sum}`:`nums[${t.a}] = ${t.sum}`}. ${next?`nums[${e}] would make ${t.sum} + ${next} = ${t.sum+next} > ${x}.`:'That was the last book.'}`,{turn:j,now:0})});
+  st.tested=x;
+  P([C('return studentCount;'),M('if(countStudents(nums, i) <= m)')],`countStudents returns ${c}. ${c} <= ${m} is ${yes?`true: a limit of ${x} works.`:`false: a limit of ${x} is too low, so go on to ${x+1}.`}`,{now:yes?2:0,c_:test(c,x)});
+  if(yes){P([M('return i;')],`return i = ${x}: the shares are ${sums(x)}. All smaller limits failed, so nobody can do better. ${x-MAXP+1} limits tested, each with a walk past ${n} books: O(n * (sum - max)) time, O(1) extra space. The return low below never runs, because the last limit, high, always works.`,{done:true,res:x,now:3});return S}}}
+// One colour of book per student.
+const PAINT=['📘','📗','📕','📙','📓'];
+// All limits as slim cells on two lines, with a ruler: a number in each of them would be unreadable.
+function strip(s){const {text:T,AX,AW,AMB}=V,per=Math.ceil(limits.length/2),w=AW/per,free=V.free,x=v=>AX+(v-MAXP)%per*w,y=v=>255+Math.floor((v-MAXP)/per)*57;
+ const seen=new Set(free?[...V.tried,...V.steps.slice(0,V.cur+1).map(q=>q.k)]:[]),known=v=>v<=s.tested||seen.has(v);
+ let g=T(10,270,'limit','',12,0,'start');
+ for(const v of limits){const end=v===MAXP||v===SUM,mark=end||v%10===0&&v-MAXP>5&&SUM-v>6,c=known(v)?need(v)<=m?'success':'danger':'',now=v===s.k,hit=s.done&&v===s.res;
+  g+=`<g${free?` data-k="${v}" role="button" aria-label="Try limit ${v}"${mark?' tabindex="0"':''}`:''}><rect${hit?' data-answer':''} x="${x(v)+.75}" y="${y(v)}" width="${w-1.5}" height="22" rx="2" style="fill:${c?`var(--bg-${c})`:now?'var(--bg-warning)':'var(--surface-2)'};stroke:${hit?'var(--text-success)':now?AMB:c?`var(--border-${c})`:'var(--border-strong)'};stroke-width:${now?2:1}"/></g>`;
+  if(end){const name=free?'':v===MAXP?s.low&&'low ':s.high&&'high ';g+=T(v===MAXP?AX:x(v)+w,y(v)+36,(name||'')+v,name?'var(--text-accent)':'',12,!!name,v===MAXP?'start':'end')}
+  else if(mark)g+=T(x(v)+w/2,y(v)+36,v,'var(--text-muted)',11)}
+ if(s.k)g+=T(Math.max(AX+22,Math.min(AX+AW-26,x(s.k)+w/2)),y(s.k)-7,`${free?'limit':'i ='} ${s.k}`,s.done?'var(--text-success)':AMB,12,1);
+ return g+V.legend([['danger','too low'],['success','high enough'],['','not tried yet']],AX,357)}
+function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?shares(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=m;
+ const row=V.piles({sizes:nums.map(()=>1),groups:team,limit:x,turn:s.turn,every:V.free||s.every,name:i=>`nums[${i}]=${nums[i]}`,unit:'📔',size:.24,max:110,paint:PAINT});
+ let g=T(10,12,'books','',12,0,'start')+(x?T(AX+AW,12,`limit ${x} pages · one outline = one student`,AMB,12,1,'end'):'')+row.svg;
+ g+=V.slots({label:'pages',items:team.map(p=>p.sum),limit:m,name:`m = ${m}`,w:44,kind:i=>i>=m?'danger':fits&&!counting?'success':'warning',
+  sum:team.length?counting?`${s_(team.length,'student')} so far`:`${s_(team.length,'student')}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
+ return {svg:g+strip(s),actor:{at:row.at,faces:['🧑‍🎓','🧑‍🎓',s.res===-1||team.length&&!counting&&!fits?'🤷':s.done?'🥳':'🧑‍🎓'],stops:s.done?[]:row.stops}}}
+function cond(s){if(s.c_)return s.c_;const x=s.k;
+ if(!x||s.team===0)return '<i>students for a limit: take books in order, call the next student when a book does not fit</i>';
+ if(s.turn!==undefined)return V.pill(`studentCount = ${s.c}`,'a')+V.pill(`allocatedPages = ${s.load} &lt;= ${x}`);
+ const c=need(x);return V.pill(s_(c,'student'),'a')+'<i>&lt;=</i>'+V.pill(`m = ${m}`,'p')+'<i>→</i>'+V.pill(c<=m?'true: high enough':'false: too low',c<=m?'t':'d')}
+const V=Observe.create({prefix:'bb',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1700},{key:'many',tab:'Extra: more students than books',build:()=>dry(MANY),pace:2000}],
+ probe:x=>({lines:[],msg:`Limit ${x}: the shares are ${sums(x)}. That takes ${s_(need(x),'student')}, and we have ${m}. ${need(x)>m?'Too many. Try a higher limit.':x===BEST?`That works. One page less, ${BEST-1}, needs ${need(BEST-1)} students. So ${BEST} is the smallest limit that works.`:'That works. Is there a lower limit that works too?'}`}),
+ vars:s=>V.free?[['limit',s.k],['students needed',s.k?need(s.k):undefined],['m',m]]:[['low',s.low],['i (the limit)',s.k],['high',s.high],['allocatedPages',s.done?undefined:s.load],['studentCount',s.k?s.c:undefined],['m',m]]});
+const C=V.line,MAIN=C('int findPages('),M=t=>C(t,MAIN);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
