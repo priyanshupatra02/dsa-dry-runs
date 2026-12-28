@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -127,7 +127,11 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
    h+=box(x,MY,58,k,kind,g)+box(x,MY+52,58,c,kind,g);
    if(rd)h+=T(x+29,MY+118,s.ghost?'inserted 0':'read','var(--text-'+(s.hit?'success':'warning')+')',11,1);
    else if(wr)h+=T(x+29,MY+118,'++','var(--text-accent)',11,1)})}
- document.getElementById('sps-svg').innerHTML=h;
+ // The squirrel walks along nums, a number falls into the prefix sum, and every subarray found is an acorn.
+ const svg=document.getElementById('sps-svg'),old=s.found.length-fresh.length;svg.innerHTML=h;
+ cast('sps'+which,svg,{room:30,actors:[{who:'🐿️',feet:[s.i===undefined?BM(0)-CW:s.exit?BX(n)+29:BM(s.i),AY-6-(fresh.length?12*fresh.length+4:0)],mood:s.done||fresh.length?'happy':''}],
+  things:s.found.map(([a,b],q)=>({id:q,t:'🌰',at:[BX(n)+84+q*24,AY+92],size:20,from:q>=old?[BM(b),AY-14]:undefined})),
+  toss:s.add&&s.i<n?[{t:nums[s.i],from:[BM(s.i),AY+23],to:[BM(s.i),PY+23]}]:[],party:s.done});
  const cond=document.getElementById('sps-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`i < n → ${s.i} < ${n}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.read!==undefined)cond.innerHTML=pill(`mpp[${s.read}] = ${s.got}`,s.hit?'t':'w')+`<i>→ subarrays_count = ${s.cnt}</i>`;

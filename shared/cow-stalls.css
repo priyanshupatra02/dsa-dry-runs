@@ -20,7 +20,6 @@
 .cs-dot { fill: var(--surface-2); stroke: var(--text-secondary); stroke-width: 1.5; }
 .cs-dot.cur { fill: var(--fill-accent); stroke: var(--fill-accent); }
 .cs-lab { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-mono); }
-.cs-cow { font-size: 18px; }
 .cs-span { stroke-width: 1.5; stroke-dasharray: 4 3; }
 .cs-span.ok { stroke: var(--text-success); }
 .cs-span.bad { stroke: var(--text-danger); }

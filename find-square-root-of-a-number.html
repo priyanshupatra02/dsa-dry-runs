@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><script src="shared/number-strip.js"></script><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -133,7 +133,8 @@ function draw(s){let h=big?drawBig(s):'';const T=(x,y,t,c,sz,w,a)=>`<text x="${x
   if(s.fit!==undefined||s.done)h+=T(TX,SB-SIDE+68,fits?(q===n?'exact: every tile used':`fits, ${n-q} tile${n-q===1?'':'s'} left over`):`too big by ${q-n} tile${q-n===1?'':'s'}`,`var(--text-${k})`,12,0,'start')}
  h+=[['success','fits'],['danger','too big'],['','still in range']].map(([c,t],i)=>`<rect x="${TX+i*76}" y="${SB-10}" width="10" height="10" rx="2" style="fill:var(--${c?'bg-'+c:'surface-2'});stroke:var(--border-${c||'strong'})"/>`+T(TX+15+i*76,SB-1,t,'var(--text-secondary)',11,0,'start')).join('');
  }
- document.getElementById('sq-svg').innerHTML=h;
+ const svg=document.getElementById('sq-svg'),wrong=s.over||s.done&&s.res!==want;svg.innerHTML=h;
+ cast('sq'+which,svg,{actors:[{who:'👷',feet:big?[30,238]:[SX+SIDE+15,SB],size:18,mood:wrong||s.fit===false&&!s.done?'sad':s.done||s.fit?'happy':'',act:s.mid!==undefined&&s.fit===undefined}],party:s.done&&!wrong});
  const cond=document.getElementById('sq-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='zero')cond.innerHTML=pill(`n == 0 → ${n} == 0`,'w')+'<i>→ false</i>';

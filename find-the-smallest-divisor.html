@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the smallest divisor</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find the smallest divisor</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -145,23 +145,25 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  // One row per number. Each box is one group of mid units, so the boxes in a row count ceil(nums[i] / mid).
  nums.forEach((v,i)=>{const y=ROW0+i*RH,c=s.parts[i],on=s.i===i,k=on?'warning':'accent';
   h+=T(BX0-12,y+18,`nums[${i}] = ${v}`,on?AMB:'var(--text-primary)',12,on,'end');
-  if(c===undefined){for(let j=0;j<v;j++)h+=R(BX0+j*U+4,y+5,U-6,18,4,'var(--bg-neutral)','var(--border-strong)');return}
+  if(c===undefined){for(let j=0;j<v;j++)h+=Sprites.object('🍪',BX0+(j+.5)*U+1,y+19,14);return}
   const d=s.by||s.mid;
   for(let g=0;g<c;g++){const x=BX0+g*(d*U+8);h+=R(x,y,d*U+2,28,7,`var(--bg-${k})`,`var(--border-${k})`);
-   for(let j=0;j<d;j++){const full=g*d+j<v;h+=R(x+j*U+4,y+5,U-6,18,4,full?'var(--surface-1)':'none',full?`var(--text-${k})`:`var(--border-${k})`,full?'':';stroke-dasharray:3 3')}}
+   for(let j=0;j<d;j++){const full=g*d+j<v;h+=full?Sprites.object('🍪',x+(j+.5)*U+1,y+19,14):R(x+j*U+4,y+5,U-6,18,4,'none',`var(--border-${k})`,';stroke-dasharray:3 3')}}
   h+=T(AX+AW,y+18,`${v} / ${d} = ${dec(v,d)}${v%d?` → ${c}`:''}`,on?AMB:'var(--text-accent)',12,on,'end')});
  // The sum so far, one block per group, against the limit.
  const SY=ROW0+n*RH+32,SH=26,most=Math.max(limit,nums.reduce((a,b)=>a+b,0)),SU=Math.min(34,(AX+AW-BX0-34)/most),LX=BX0+limit*SU,sum=s.total||s.sum||0;
  h+=T(BX0-12,SY+18,'sum','var(--text-primary)',12,0,'end');
  h+=`<line x1="${BX0}" y1="${SY+SH+3}" x2="${BX0+most*SU}" y2="${SY+SH+3}" style="stroke:var(--border-strong);stroke-width:1"/>`;
  let at=0;s.parts.forEach((c,i)=>{const k0=s.i===i?'warning':'accent';
-  for(let j=0;j<c;j++){const k=at+j>=limit?'danger':k0;h+=R(BX0+(at+j)*SU+1,SY,SU-2,SH,4,`var(--bg-${k})`,`var(--text-${k})`)}
+  for(let j=0;j<c;j++){const k=at+j>=limit?'danger':k0;h+=R(BX0+(at+j)*SU+1,SY,SU-2,SH,4,`var(--bg-${k})`,`var(--text-${k})`).replace('<rect',at+j>=limit?'<rect data-over':'<rect')}
   const a=BX0+at*SU+3,b=BX0+(at+c)*SU-3;h+=`<line x1="${a}" y1="${SY+SH+8}" x2="${b}" y2="${SY+SH+8}" style="stroke:var(--text-muted);stroke-width:1.5"/>`+T((a+b)/2,SY+SH+22,c,s.i===i?AMB:'var(--text-secondary)',11,s.i===i);at+=c});
  if(s.parts.length)h+=T(BX0+sum*SU+8,SY+18,sum,sum>limit?'var(--text-danger)':'var(--text-primary)',14,1,'start');
  h+=`<line x1="${LX}" y1="${SY-8}" x2="${LX}" y2="${SY+SH+8}" style="stroke:var(--text-pro);stroke-width:2;stroke-dasharray:5 4"/>`+T(LX,SY-13,`limit = ${limit}`,'var(--text-pro)',12,1);
  const nt=none?[`even dividing by ${maxi} gives ${sum} &gt; ${limit}`,'var(--text-warning)']:s.done?[`${sum} ≤ ${limit}: ${s.res} is the smallest that works`,'var(--text-success)']:s.side==='ok'?[`${sum} ≤ ${limit}: ${s.mid} works`,'var(--text-success)']:s.side==='over'?[`${sum} &gt; ${limit}: ${s.mid} is too small`,'var(--text-danger)']:s.mid!==undefined?[`each box is one group of ${s.mid}`,'var(--text-secondary)']:['which divisor keeps the sum within the limit?','var(--text-secondary)'];
  h+=T(AX+AW,SY+SH+42,nt[0],nt[1],12,1,'end');
  svgEl.innerHTML=h;
+ const bad=none||s.side==='over',row=s.i??(s.parts.length?n-1:0);
+ cast('sd'+which,svgEl,{actors:[{who:'🧑‍🍳',feet:[492,ROW0+Math.min(row,n-1)*RH+31],size:21,mood:bad?'sad':s.done||s.side==='ok'?'happy':'',act:s.i!==undefined}],shake:bad?'[data-over]':undefined,party:s.done&&!none});
  const cond=document.getElementById('sd-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test)cond.innerHTML=pill(`sumByD(nums, ${s.mid}) &lt;= limit → ${sum} &lt;= ${limit}`,s.side==='ok'?'t':'d')+`<i>→ ${s.side==='ok'?'true: go left':'false: go right'}</i>`;

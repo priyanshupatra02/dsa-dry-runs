@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -99,7 +99,7 @@ function build(k){
 }
 
 const codeEl=document.getElementById('mmb-code'),lineEls=[],sl=document.getElementById('mmb-slider');
-const CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+3*CS+30;
+const CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+3*CS+58;
 const FX=60,BX=i=>FX+i*FS,BM=i=>BX(i)+(FS-6)/2;
 const note=(y,t,c,w)=>`<text x="${TX}" y="${y}" style="fill:${c||'var(--text-secondary)'};font-size:${w?13:12}px;font-weight:${w?500:400}">${t}</text>`;
 function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6;
@@ -132,7 +132,10 @@ function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6
  if(s.median){const yy=FY+BW+36;
   h+=`<text x="${BM(s.mid)}" y="${yy}" text-anchor="middle" style="fill:var(--text-${s.even?'warning':'success'});font-size:12px;font-weight:500">n / 2 = ${s.mid}</text>`;
   if(s.even)h+=`<text x="${BM(s.even.lo)}" y="${yy+18}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 - 1 = ${s.even.lo}: the other middle value</text>`}
- document.getElementById('mmb-svg').innerHTML=h;
+ // The penguin throws each value from its cell into the list.
+ const svg=document.getElementById('mmb-svg'),end=s.flat.length-1;svg.innerHTML=h;
+ cast('mmb'+which,svg,{actors:[{who:'🐧',feet:[GX+3*CS+22,CY(s.r!==undefined&&s.r<N?s.r:s.has&&s.flat.length?N-1:0)+48],size:20,mood:s.median&&!s.even?'happy':'',act:!!s.push}],
+  toss:s.push?[{t:s.val,from:[MX(s.at?s.at[1]:s.c),MY(s.at?s.at[0]:s.r)],to:[BM(end),FY+BW/2]}]:[],party:s.done&&!s.even});
  const cond=document.getElementById('mmb-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.push)cond.innerHTML=pill(`flattened.push_back(${s.val})`,'a')+`<i>→ size ${s.flat.length}</i>`;
  else if(s.sortStep)cond.innerHTML=pill(`sort → ${list(s.flat.map(f=>f.v))}`,'a');

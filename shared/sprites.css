@@ -11,6 +11,9 @@
 .sp-walk g+g>.sp-leg{animation-direction:alternate-reverse}
 .sp-walk .sp-arm{animation:sp-arm .26s ease-in-out infinite alternate}
 .sp-chew{animation:sp-chew .2s ease-in-out infinite alternate}
+.sp-walk .sp-wheel{animation:sp-roll .35s linear infinite;transform-box:fill-box;transform-origin:center}
+.sp-claw{animation:sp-tail .9s ease-in-out infinite alternate}
+.sp-act .sp-claw,.sp-happy .sp-claw{animation-duration:.18s}
 .sp-happy .sp-arm{animation:sp-wave .3s ease-in-out infinite alternate}
 .sp-happy>.sp-body{animation:sp-jump .52s ease-in-out 3}
 .sp-sad .sp-head{animation:sp-no .5s ease-in-out 2}
@@ -24,6 +27,7 @@
 @keyframes sp-arm{from{transform:rotate(32deg)}to{transform:rotate(-8deg)}}
 @keyframes sp-chew{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
 @keyframes sp-wave{from{transform:rotate(128deg)}to{transform:rotate(156deg)}}
+@keyframes sp-roll{to{transform:rotate(360deg)}}
 @keyframes sp-jump{50%{transform:translateY(-7px)}}
 @keyframes sp-no{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(9deg)}75%{transform:rotate(-16deg)}}
 .sp-chew{transform-box:fill-box;transform-origin:center}

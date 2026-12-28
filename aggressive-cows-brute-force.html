@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/cow-stalls.css"><script src="shared/cow-stalls.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/cow-stalls.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script><script src="shared/cow-stalls.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -89,9 +89,9 @@ function render(){
  const fin=p===S.length-1;$('msg').style.background=fin?'var(--bg-success)':'var(--bg-neutral)';$('msg').style.color=fin?'var(--text-success)':'var(--text-primary)';
  $('code').innerHTML=CODE.map((c,ix)=>`<div class="cl${ix===s.line?' on':''}"><span class="n">${ix+1}</span><span>${esc(c)||' '}</span></div>`).join('');
  const sorted=s.arr.every((v,ix)=>!ix||s.arr[ix-1]<=v),inCall=s.cc!==D;
- CowStalls.render($('cows'),{title:`${sorted?'With sort':'Before sort'}: [${s.arr.join(', ')}]`,nums:s.arr,cows:s.placed,skip:s.skipped,cur:s.cur,
+ CowStalls.render($('cows'),{title:`${sorted?'With sort':'Before sort'}: [${s.arr.join(', ')}]`,nums:s.arr,cows:s.placed,skip:s.skipped,cur:s.cur,done:fin,
   count:inCall?s.cc:undefined,k,cmp:s.cmp,
-  caption:!inCall?'':s.line===4?`First cow 🐄 always goes on nums[0] = ${s.arr[0]}.`:(s.line===14||s.line===15)?`cowsCount = ${s.cc} ${s.cc>=k?'≥':'<'} ${k} → return ${s.cc>=k}.`:''});
+  caption:!inCall?'':s.line===4?`First cow 🐮 always goes on nums[0] = ${s.arr[0]}.`:(s.line===14||s.line===15)?`cowsCount = ${s.cc} ${s.cc>=k?'≥':'<'} ${k} → return ${s.cc>=k}.`:''});
  $('v1').innerHTML=vb('n',s.n,'n',s)+vb('low',s.low,'low',s)+vb('high',s.high,'high',s)+vb('i',s.oi,'oi',s)+vb('ans',s.ans,'ans',s,fin);
  $('v2').innerHTML=vb('max_gap',s.mg,'mg',s)+vb('i',s.ii,'ii',s)+vb('cowsCount',s.cc,'cc',s)+vb('last_cow_placed',s.lcp,'lcp',s);
  $('v2t').style.color=s.inF?'var(--text-accent)':'var(--text-secondary)';

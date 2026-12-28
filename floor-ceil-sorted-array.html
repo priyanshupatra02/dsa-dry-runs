@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Floor and ceil in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Floor and ceil in sorted array</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -104,7 +104,7 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   return `<g style="opacity:${dim?.35:1}"><rect x="${x}" y="${y}" width="${w}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(x+w/2,y+31,v,t,18,1)+'</g>'};
  // x marker
  h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
- h+=T(AX,AY-22,`x = ${X}`,AMB,13,1,'start');
+ h+=T(AX-18,AY+8,`x = ${X}`,AMB,13,1,'end');
  const fl=s.ans?s.ans[0]:-1,ce=s.ans?s.ans[1]:-1;
  nums.forEach((v,i)=>{const isMid=s.mid===i,dim=s.elim.includes(i)&&!isMid;
   // Mark the index whose value is the current floor / ceil candidate (the last mid that set it).
@@ -117,7 +117,9 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  // ans: floor / ceil cards.
  if(s.ans){const card=(x,lab,v,k,hl)=>`<rect${s.done&&v!==-1?' data-answer':''} x="${x}" y="${RY}" width="200" height="62" rx="9" style="fill:${v===-1?'var(--surface-2)':`var(--bg-${k})`};stroke:${hl?`var(--text-${k})`:v===-1?'var(--border-strong)':`var(--border-${k})`};stroke-width:${hl?2:1}"/>`+T(x+14,RY+22,lab,v===-1?'var(--text-muted)':`var(--text-${k})`,12,0,'start')+T(x+14,RY+50,v===-1?'-1 (none yet)':v,v===-1?'var(--text-muted)':`var(--text-${k})`,v===-1?14:20,1,'start');
   h+=card(AX,'ans[0]  floor  (largest ≤ x)',fl,'success',s.set===0)+card(AX+230,'ans[1]  ceil  (smallest ≥ x)',ce,'pro',s.set===1)}
- document.getElementById('fc-svg').innerHTML=h;
+ // The hamster brings a cookie from the cell to the card it changes.
+ const svg=document.getElementById('fc-svg'),on=Math.max(0,Math.min(n-1,s.mid??s.low??0)),gift=(k,x,v)=>v===-1?[]:[{id:k+v,t:'🍪',at:[x+176,RY+50],size:20,from:[BM(on),AY+20]}];svg.innerHTML=h;
+ cast('fc'+which,svg,{actors:[{who:'🐹',feet:[BM(on),AY-11],size:20,mood:s.done?'happy':'',act:s.set!==undefined}],things:[...gift('f',AX,fl),...gift('c',AX+230,ce)],party:s.done});
  const cond=document.getElementById('fc-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined;
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='eq')cond.innerHTML=pill(`nums[${s.mid}] == x → ${v} == ${X}`,s.no?'w':'t')+`<i>→ ${s.no?'false':'true'}</i>`;

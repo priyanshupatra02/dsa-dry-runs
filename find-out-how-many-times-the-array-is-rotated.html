@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find out how many times the array is rotated</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find out how many times the array is rotated</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -124,7 +124,7 @@ function build(key){
 
 const codeEl=document.getElementById('kr-code'),lineEls=[],sl=document.getElementById('kr-slider');
 const AMB='#BA7517',CW=64,BW=56,AX=104,AY=130,BASE=AY-10,BX=i=>AX+i*CW,BM=i=>BX(i)+BW/2,H=v=>10+v*9;
-function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+function draw(s){let h='';const on=Math.max(0,Math.min(n-1,s.res??s.mid??s.low??0));const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
  const inHalf=i=>s.half&&i>=s.half[0]&&i<=s.half[1];
  h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
  nums.forEach((v,i)=>{const isMid=s.mid===i,isMin=s.index===i,hit=s.res===i,dim=s.elim.includes(i)&&!isMid&&!isMin;
@@ -133,13 +133,14 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   // Bar height = value, so a sorted half reads as a rising staircase.
   h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+10}" y="${BASE-H(v)}" width="${BW-20}" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect${s.done&&hit?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
  // Smallest value so far: its level across the bars, and a tag on the bar that holds it.
- if(s.ans===MAX)h+=T(AX,20,'ans = INT_MAX (nothing recorded yet)','var(--text-pro)',12,1,'start');
+ if(s.ans===MAX)h+=T(AX,-20,'ans = INT_MAX (nothing recorded yet)','var(--text-pro)',12,1,'start');
  else if(s.ans!==undefined){const y=BASE-H(s.ans);h+=`<path d="M${AX} ${y}H${BX(n)-CW+BW}" style="stroke:var(--text-pro);stroke-width:1.5;stroke-dasharray:4 4;fill:none"/>`+T(AX-18,y+4,`ans = ${s.ans}`,'var(--text-pro)',13,1,'end')}
- if(s.index>=0)h+=T(BM(s.index),BASE-H(nums[s.index])-7,'index','var(--text-pro)',12,1);
+ if(s.index>=0)h+=T(BM(s.index)+(on===s.index?24:0),BASE-H(nums[s.index])-20,'index','var(--text-pro)',12,1);
  const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
  const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+12:BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
  if(s.half){const[a,b]=s.half,y=AY+122;h+=`<path d="M${BX(a)} ${y-5}V${y}H${BX(b)+BW}V${y-5}" style="stroke:var(--text-accent);stroke-width:1.5;fill:none"/>`+T((BX(a)+BX(b)+BW)/2,y+18,`${s.side} half sorted`,'var(--text-accent)',12,1)}
- document.getElementById('kr-svg').innerHTML=h;
+ const svg=document.getElementById('kr-svg');svg.innerHTML=h;
+ cast('kr'+which,svg,{room:34,actors:[{who:'🐧',feet:[BM(on),BASE-H(nums[on])],mood:s.done?'happy':s.test==='min'&&s.yes?'happy':''}],things:s.index>=0?[{id:'min',t:'🚩',at:[BM(s.index)+(on===s.index?22:0),BASE-H(nums[s.index])],size:18}]:[],party:s.done&&s.res!==-1&&s.res!==false});
  const cond=document.getElementById('kr-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,c=s.yes?'t':'w';
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='sorted')cond.innerHTML=pill(`nums[low] <= nums[mid] → ${s.lv} <= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`;

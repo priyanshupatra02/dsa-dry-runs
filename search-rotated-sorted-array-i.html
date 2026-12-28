@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in rotated sorted array - I</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in rotated sorted array - I</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -129,7 +129,7 @@ function build(key){
 
 const codeEl=document.getElementById('rs-code'),lineEls=[],sl=document.getElementById('rs-slider');
 const AMB='#BA7517',CW=72,AX=106,AY=130,BASE=AY-10,BX=i=>AX+i*CW,BM=i=>BX(i)+32,H=v=>10+v*11;
-function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+function draw(s){let h='';const on=Math.max(0,Math.min(n-1,(s.res>=0?s.res:undefined)??s.mid??s.low??0));const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
  const inHalf=i=>s.half&&i>=s.half[0]&&i<=s.half[1];
  h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
  nums.forEach((v,i)=>{const isMid=s.mid===i,hit=s.res===i,dim=s.elim.includes(i)&&!isMid;
@@ -142,7 +142,8 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
  const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+12:BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
  if(s.half){const[a,b]=s.half,y=AY+122;h+=`<path d="M${BX(a)} ${y-5}V${y}H${BX(b)+64}V${y-5}" style="stroke:var(--text-accent);stroke-width:1.5;fill:none"/>`+T((BX(a)+BX(b)+64)/2,y+18,`${s.side} half sorted`,'var(--text-accent)',12,1)}
- document.getElementById('rs-svg').innerHTML=h;
+ const svg=document.getElementById('rs-svg');svg.innerHTML=h;
+ cast('rs'+which,svg,{room:34,actors:[{who:'🦊',feet:[BM(on),BASE-H(nums[on])],mood:s.done?s.res<0?'sad':'happy':''}],things:s.done&&s.res>=0?[{id:'k',t:'🍇',at:[BM(on)+24,BASE-H(nums[on])-2],size:19}]:[],party:s.done&&s.res!==-1&&s.res!==false});
  const cond=document.getElementById('rs-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,c=s.yes?'t':'w';
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='eq')cond.innerHTML=pill(`nums[${s.mid}] == k → ${v} == ${K}`,c)+`<i>→ ${s.yes}</i>`;

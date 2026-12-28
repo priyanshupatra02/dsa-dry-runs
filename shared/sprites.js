@@ -7,6 +7,7 @@
 //                                                  'act' (reaching or eating), 'happy', 'sad', 'asleep'
 //   Sprites.person({ look, hat, mood, ... })       the skeleton most characters share: feet at (0, 0), 50 high
 //   Sprites.inline(html)                           a sentence with drawings in place of its emoji
+//   Sprites.confetti(layer, { x, y, w, h, delay })  one fall of confetti
 //   Sprites.has(emoji)
 // Limbs carry classes (sp-arm, sp-fore, sp-leg, sp-head, sp-eyes, sp-tail), so sprites.css moves them by mood
 // and a page can animate them itself, like shared/book-shelf.js.
@@ -70,6 +71,11 @@ window.Sprites = (() => {
     '🔄': () => L('M-7.6 -2.6a8 8 0 0 1 14 -2.6M7.6 2.6a8 8 0 0 1 -14 2.6', '#5B8DEF', 2.4) + P('M8.8 -9v6.4h-6.2z', '#5B8DEF') + P('M-8.8 9v-6.4h6.2z', '#5B8DEF'),
     '🕳': () => O(0, 3, 11, 5, '#15181F', line('#6E7687', 1.4)) + O(0, 4.4, 8, 2.8, '#000'),
   };
+  // A pump; '⛽+' is one that was added.
+  const pump = (c, edge) => R(-8, -10, 12, 20.6, 1.8, c, line(edge)) + R(-9.6, 9.4, 15.2, 2.4, 1, edge) + R(-6, -8, 8, 5, 1, '#E6F7FF') + cute(-2, 1, 0.72) + L('M4 -4h2.6v9q0 2.4 2 2.4t2 -2.4v-9l-3 -3', edge, 1.6);
+  THINGS['⛽'] = () => pump('#E5484D', '#8E2328');
+  THINGS['⛽+'] = () => pump('#4C8DF0', '#2557A8');
+  THINGS['🪙'] = () => C(0, 0, 10, '#FFC93C', line('#A9781A', 1.2)) + C(0, 0, 7.4, '#FFDC73', line('#D9A62E', 0.8)) + cute(0, -0.6, 0.85, { white: false });
   // A fish swims to the left. It is its own character too, see BODIES.
   const fish = mood => `<g class="sp-tail" style="transform-origin:5px 0px">${P('M5 0l6.6 -5.4q-1.6 5.4 0 10.8z', '#F28A3C', line('#B3561A', 0.8))}</g>` + P('M-11.4 .6q3.4 -7.4 10.4 -7.4q6.4 0 8.4 6.8q-2 6.8 -8.4 6.8q-7 0 -10.4 -6.2z', '#FFA94D', line('#B3561A', 0.8)) + P('M-2 -6.6q3.4 -4 6.6 -2.4l-1.4 4z', '#F28A3C') + L('M-3.6 -4.4q2.4 4.4 0 9.2', '#F28A3C', 1.2) + P('M0 1q4 .4 3.4 3.4q-3.4 0 -3.4 -3.4z', '#F28A3C')
     + C(-7, -1.2, 1.9, '#fff') + C(-7.3, -1, 1.1, INK) + (mood === 'act' ? P('M-11.4 .8l4 2.8l-4.4 1.8z', '#7a2323') : L('M-10.4 2.6q1.6 .8 2.8 -.2', INK, 0.9));
@@ -104,11 +110,12 @@ window.Sprites = (() => {
     '🐿': m => furry('#C2622D', '#7F3A14', '#F0C2A0') + O(0, 0, 9.6, 9, '#C96A33') + O(0, 4, 6, 4.4, '#FFE6CF') + G('translate(0 -1)', face(m, { gap: 4 })) + O(0, 1.6, 1.3, 1, INK) + (m === 'act' || m === 'happy' ? '' : R(-1.1, 4.6, 2.2, 2, 0.4, '#fff')),
     '🐶': m => C(0, 0, 9.4, '#E9C08B') + C(3.8, -2.4, 4.2, '#B97B45') + P('M-7 -7q-6 1 -5.4 8.6q.4 3.6 3.2 2.6q2.6 -3.2 3.2 -9z', '#6E4022') + P('M7 -7q6 1 5.4 8.6q-.4 3.6 -3.2 2.6q-2.6 -3.2 -3.2 -9z', '#6E4022') + O(0, 4, 5, 3.8, '#FFF1DC') + G('translate(0 -1.6)', face(m, { gap: 3.8, drop: 5.6 })) + O(0, 2, 1.9, 1.4, INK) + (m === 'happy' ? P('M-1.4 7.4h2.8v2.6q-1.4 1.6 -2.8 0z', '#F27B8A') : ''),
   };
+  HEADS['🐮'] = m => [-1, 1].map(s => P(`M${s * 5} -7q${s * 1} -5 ${s * 4.4} -6q${s * 1.4} 4 ${s * -1} 7.6z`, '#E9D9B0', line('#A8915A', 0.6)) + O(s * 11, -2.6, 3.8, 2.2, '#F4F1EA', line('#B8B0A2', 0.6) + ` transform="rotate(${s * 16} ${s * 11} -2.6)"`)).join('') + C(0, 0, 9.4, '#F4F1EA') + P('M-9 -2.6q1 -6.6 7 -6.7q1.6 5 -1.6 8.6q-3.4 2.6 -5.4 -1.9z', '#4A3B33') + O(0, 4.6, 6.8, 4.6, '#F3B6B6') + O(-2.6, 3.6, 0.9, 1.2, '#A35B5B') + O(2.6, 3.6, 0.9, 1.2, '#A35B5B') + G('translate(0 -2.4)', face(m, { gap: 4, drop: 7.6, white: true, r: 1.2 }));
   const TAILS = {
     '🐵': L('M4 -16q11 2 9 -9q-1 -4 -4.4 -2', '#8A5A3C', 2.2), '🐐': P('M6 -19q5 -3 5.4 -6q-5 0 -7 3z', '#F4F1EA'), '🦊': P('M5 -16q13 4 11.4 -14q-8 2 -12 8z', '#EE7B30', line('#B3561A', 0.6)) + P('M16.4 -30q-3 .6 -5.4 2.4q2.4 1.6 5 4q.8 -3 .4 -6.4z', '#FFF4E6'),
     '🐿': P('M5 -15q12 3 12 -11q0 -13 -8 -13q-5 1 -3.4 5.6q4 -1 4 4.4q0 6 -6.6 7z', '#A94F22', line('#7F3A14', 0.6)), '🐶': L('M6 -17q6 0 7 -6', '#9A6237', 2.8), '🐹': '', '🐧': '', '🐸': '',
   };
-  const FUR = { '🐵': ['#8A5A3C', '#F5D2AE'], '🐐': ['#EAE5DA', '#fff'], '🐹': ['#F0B56F', '#FFF1DC'], '🦊': ['#F28A3C', '#FFF4E6'], '🐧': ['#2F3B56', '#fff', '#FFB03B'], '🐸': ['#6CC04A', '#C6EBAE'], '🐿': ['#C96A33', '#FFE6CF'], '🐶': ['#E9C08B', '#FFF1DC'] };
+  const FUR = { '🐵': ['#8A5A3C', '#F5D2AE'], '🐐': ['#EAE5DA', '#fff'], '🐹': ['#F0B56F', '#FFF1DC'], '🦊': ['#F28A3C', '#FFF4E6'], '🐧': ['#2F3B56', '#fff', '#FFB03B'], '🐸': ['#6CC04A', '#C6EBAE'], '🐿': ['#C96A33', '#FFE6CF'], '🐶': ['#E9C08B', '#FFF1DC'], '🐮': ['#F4F1EA', '#F3B6B6', '#4A3B33'] };
   const PEOPLE = {
     '🕵': { look: 0, hat: 'detective', shirt: '#A08058', coat: '#7C6040' }, '👷': { look: 3, hat: 'worker', shirt: '#F28A3C', coat: '#FFE27A' }, '🧑‍🍳': { look: 1, hat: 'chef', shirt: '#F4F5F8', coat: '#C9CFDA' },
     '🧑‍🌾': { look: 2, hat: 'farmer', shirt: '#4F7FC4', coat: '#E9C46A' }, '🧑‍🎨': { look: 4, hat: 'painter', shirt: '#6A7BD0', coat: '#fff' }, '🧒': { look: 0, shirt: '#EC6A6A' }, '👦': { look: 1, shirt: '#3FA7A0' }, '👧': { look: 2, shirt: '#E57398', long: true },
@@ -126,6 +133,8 @@ window.Sprites = (() => {
   // Characters without arms and legs, in a box from -12 to 12.
   const disc = (mood, flip) => G(flip ? 'rotate(180)' : '', C(0, 0, 10.8, flip ? '#F28A6B' : '#FFD84D', line(flip ? '#A84A2B' : '#B98A14', 1.1)) + O(-5, -5.4, 2.4, 1.6, '#fff', 'opacity=".5"') + G('translate(0 -1.6) scale(1.35)', face(mood, { gap: 3 })));
   const BODIES = {
+    '🚗': m => P('M-7.4 -1q1.4 -7.4 4.4 -7.4h6.4q3.4 0 5 7.4z', '#CFEBFF', line('#8E2328', 0.9)) + L('M.8 -8.2v7', '#8E2328', 1) + P('M-12 6v-4.6q0 -2.6 2.6 -2.6h18q3.4 .4 3.4 4v3.2z', '#E5484D', line('#8E2328', 0.8)) + C(10.6, 2.4, 1.3, '#FFE27A') + G('translate(1 1.6) scale(.7)', face(m, { white: true })) + [-6.4, 6.4].map(x => C(x, 6.6, 3.5, '#2F3850') + `<g class="sp-wheel">${C(x, 6.6, 1.6, '#C6CCD9')}${L(`M${x} 5v3.2`, '#2F3850', 0.9)}</g>`).join(''),
+    '🦀': m => [-1, 1].map(s => L(`M${s * 6} 5l${s * 3.6} 3.4M${s * 4} 6.4l${s * 2.4} 4M${s * 7.4} 3l${s * 4.6} 1.6`, '#B8322F', 1.7) + `<g class="sp-claw" style="transform-origin:${s * 7}px -1px">${L(`M${s * 7} -1l${s * 3.4} -4`, '#D9453F', 2.4)}${P(`M${s * 8.6} -5.4q${s * -1} -6 ${s * 4.4} -6.4l${s * -0.4} 3.6l${s * 3} -1.8q${s * 0.6} 5.6 ${s * -4.4} 6.4z`, '#EF5B4C', line('#9E2C24', 0.7))}</g>`).join('') + O(0, 1.6, 8.8, 6.4, '#EF5B4C', line('#9E2C24', 0.8)) + G('translate(0 -.4) scale(.95)', face(m, { white: true })),
     '🐟': fish,
     '🚢': m => P('M-3 -4v-4.6h7v4.6z', '#fff', line('#3F4E73', 0.7)) + R(-7, -4.6, 14, 6, 1, '#fff', line('#3F4E73', 0.7)) + R(-1, -12, 3.4, 4, 0.6, '#E5484D') + `<g class="sp-smoke">${C(2.6, -13.6, 1.6, '#C9D3DF')}${C(5.4, -15.4, 2.2, '#C9D3DF')}</g>` + P('M-12 1h24q-1.6 9.6 -6.6 9.6h-12.4q-3.8 0 -5 -9.6z', '#3F6FC4', line('#22407A', 0.8)) + L('M-11 3.2h22', '#fff', 1.2) + G('translate(0 5) scale(.72)', face(m, { white: true })),
     '🐝': m => `<g class="sp-wings">${O(-1, -9, 3.4, 5.4, '#E6F7FF', line('#8FB7CC', 0.7) + ' transform="rotate(-22 -1 -6)"')}${O(4, -9, 3.2, 5, '#E6F7FF', line('#8FB7CC', 0.7) + ' transform="rotate(20 4 -6)"')}</g>` + O(1, 1.4, 10, 7.4, '#FFC93C', line('#8a5a14', 0.8)) + P('M3 -5.8q3 7 0 14.4h3q3.2 -7.4 0 -13.6zM-2 -5.8q3 7 0 14.4h2.6q3 -7.2 0 -14.6z', '#3A2A20') + P('M10.8 0l3 1.4l-3 1.4z', '#3A2A20') + L('M-7 -4.6q-2 -4 -4.4 -4M-4.6 -5.4q-.4 -4 -2.6 -5', '#3A2A20', 1.1) + G('translate(-5.6 .4) scale(.68)', face(m, { gap: 2.6 })),
@@ -161,5 +170,14 @@ window.Sprites = (() => {
   // Emoji inside a sentence: in HTML a small drawing takes the place of each one; for SVG text see observe.js.
   const known = new RegExp(`(?:${[...names, ...Object.keys(BODIES), ...Object.keys(FUR), ...Object.keys(PEOPLE)].sort((a, b) => b.length - a.length).join('|')})\\uFE0F?`, 'gu');
   const inline = html => String(html).replace(known, t => `<svg viewBox="-14 -14 28 28" width="1.35em" height="1.35em" role="img" aria-label="${t}" style="vertical-align:-.32em;overflow:visible"><use href="${define(key(t))}" x="-14" y="-14" width="28" height="28"/></svg>`);
-  return { has, object, actor, person, face, inline, known };
+  // Confetti that falls once over { x, y, w, h } of a data-own layer. Nothing of it stays in the drawing.
+  function confetti(layer, { x, y, w, h, delay = 0, count = 36 }) {
+    const COLOR = ['#3B82D6', '#2E9E6B', '#D9534F', '#E08A2B', '#8B62C9', '#2AA3A3'];
+    layer.insertAdjacentHTML('beforeend', `<g>${Array.from({ length: count }, (_, i) => `<rect x="-3" y="-2" width="6" height="4" rx="1" fill="${COLOR[i % 6]}" opacity="0"/>`).join('')}</g>`);
+    [...layer.lastElementChild.children].forEach((n, i) => {
+      const at = (dx, dy, turn, opacity, offset) => ({ transform: `translate(${x + i * 137 % w + dx}px,${y + dy}px) rotate(${turn}deg)`, opacity, ...(offset ? { offset } : {}) });
+      n.animate([at(0, -14, 0, 1), at((i % 5 - 2) * 14, h * 0.5, 220 + i * 20, 1, 0.6), at(0, h * 0.85, 420 + i * 30, 0)], { duration: 1500, delay: delay + i * 23, fill: 'backwards' });
+    });
+  }
+  return { has, object, confetti, actor, person, face, inline, known };
 })();

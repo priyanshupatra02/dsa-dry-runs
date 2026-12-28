@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -160,7 +160,8 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
   }
  if(s.ubDone)h+=T(RX,GY+134,`row ${s.ci}: ${s.ub.ans} value${s.ub.ans===1?'':'s'} ≤ ${s.mid}`,'var(--text-accent)',12,1,'start');
  if(s.median&&s.even)h+=T(RX,GY+20,'even count: outside constraints','var(--text-warning)',12,1,'start')+T(RX,GY+40,`returns the upper middle value, ${s.res}`,'var(--text-warning)',12,1,'start');
- document.getElementById('mm-svg').innerHTML=h;
+ const svg=document.getElementById('mm-svg'),row=s.ci??s.edge??(s.median?mat.findIndex(R=>R.includes(s.res)):undefined);svg.innerHTML=h;
+ cast('mm'+which,svg,{actors:[{who:'🐧',feet:row===undefined||row<0||row>=N?[26,LY+14]:[17,CY(row)+42],size:20,mood:s.median&&!s.even?'happy':'',act:!!s.ubDone||s.edge!==undefined}],party:s.done&&!s.even});
  const cond=document.getElementById('mm-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.chk)+`<i>→ ${s.chk==='t'?'true':'false, exit loop'}</i>`;
  else if(s.ubm)cond.innerHTML=pill(`arr[${s.ubm.at}] > x → ${mat[s.ci][s.ubm.at]} > ${s.mid}`,s.ubm.big?'t':'f')+`<i>→ ${s.ubm.big?`ans = ${s.ubm.at}, high = ${s.ub.hi}`:`low = ${s.ub.lo}`}</i>`;

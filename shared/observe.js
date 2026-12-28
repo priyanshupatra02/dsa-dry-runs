@@ -282,17 +282,9 @@ window.Observe = (() => {
       }
       if (!party) return;
       if (things.length <= 80) things.filter(n => (n.style.opacity || 1) > 0.5).forEach((n, i, all) => n.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0px) scale(1.08, .88)' }, { transform: 'none' }], { duration: 380, delay: last + i * Math.min(60, 700 / all.length), easing: 'ease-out' }));
-      confetti(own(), last);
+      window.Sprites?.confetti(own(), { x: AX, y: -HEAD, w: AW, h: H, delay: last });
     }
     const own = () => svg.lastElementChild;
-    function confetti(layer, delay = 0, count = 36) {
-      const COLOR = ['#3B82D6', '#2E9E6B', '#D9534F', '#E08A2B', '#8B62C9', '#2AA3A3'];
-      layer.insertAdjacentHTML('beforeend', `<g>${Array.from({ length: count }, (_, i) => `<rect x="-3" y="-2" width="6" height="4" rx="1" fill="${COLOR[i % 6]}" opacity="0"/>`).join('')}</g>`);
-      [...layer.lastElementChild.children].forEach((n, i) => {
-        const x = AX + i * 137 % AW, sway = (i % 5 - 2) * 14, at = (dx, y, turn, opacity, offset) => ({ transform: `translate(${x + dx}px,${y}px) rotate(${turn}deg)`, opacity, ...(offset ? { offset } : {}) });
-        n.animate([at(0, -30, 0, 1), at(sway, 170, 220 + i * 20, 1, 0.6), at(0, 310, 420 + i * 30, 0)], { duration: 1500, delay: delay + i * 23, fill: 'backwards' });
-      });
-    }
 
     // Tests joined with && as [[text, true or false], ...]; what && skips is shown as not checked.
     function both(parts, yes, no) {

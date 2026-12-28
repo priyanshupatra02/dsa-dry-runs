@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -79,14 +79,15 @@ h+=`<rect${s.done&&q===0?' data-answer':''} x="500" y="${y}" width="155" height=
 if(q===0)h+=`<text x="462" y="${y+20}" style="fill:var(--text-accent);font-size:12px;font-weight:500">top →</text>`});
 if(s.tp){h+=`<line x1="460" y1="176" x2="655" y2="176" style="stroke:var(--border);stroke-width:1"/><text x="460" y="200" style="fill:var(--text-secondary);font-size:12px">tp (popped)</text><rect x="545" y="184" width="110" height="30" rx="6" style="fill:${s.popped?'var(--bg-warning)':'var(--bg-neutral)'};stroke:var(--border-strong);stroke-width:1"/><text x="600" y="204" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:500">${pr(s.tp)}</text>`}
 if(s.done)h+=`<text x="460" y="225" style="fill:var(--text-success);font-size:13px;font-weight:500">answer = top.first = ${f(s.ret)}</text>`;
-const X=v=>60+(v-1)*(580/22);const hm=s.hm||[0,0,0];
+const things=[];const X=v=>60+(v-1)*(580/22);const hm=s.hm||[0,0,0];
 h+=`<line x1="10" y1="246" x2="670" y2="246" style="stroke:var(--border);stroke-width:1"/><line x1="${X(1)}" y1="292" x2="${X(23)}" y2="292" style="stroke:var(--border-strong);stroke-width:2"/>`;
 for(let i=0;i<3;i++){const L=(arr[i+1]-arr[i])/(hm[i]+1);const x1=X(arr[i]),x2=X(arr[i+1]);
 if(s.placed===i||s.hi===i)h+=`<rect x="${x1}" y="276" width="${x2-x1}" height="32" rx="4" style="fill:var(--bg-success)"/>`;
 h+=`<text x="${(x1+x2)/2}" y="268" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">piece ${f(L)}</text>`;
-for(let j=1;j<=hm[i];j++){const p=arr[i]+(arr[i+1]-arr[i])*j/(hm[i]+1);h+=`<circle cx="${X(p)}" cy="292" r="5" style="fill:var(--text-accent)"/><text x="${X(p)}" y="324" text-anchor="middle" style="fill:var(--text-accent);font-size:11px">${f(p)}</text>`}}
-arr.forEach(v=>{h+=`<rect x="${X(v)-6}" y="286" width="12" height="12" rx="3" style="fill:var(--text-primary)"/><text x="${X(v)}" y="324" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
-document.getElementById('pq-svg').innerHTML=h}
+for(let j=1;j<=hm[i];j++){const p=arr[i]+(arr[i+1]-arr[i])*j/(hm[i]+1);things.push({id:`n${i}-${j}`,t:'⛽+',at:[X(p),296],size:17});h+=`<text x="${X(p)}" y="324" text-anchor="middle" style="fill:var(--text-accent);font-size:11px">${f(p)}</text>`}}
+arr.forEach(v=>{things.push({id:`o${v}`,t:'⛽',at:[X(v),296],size:19});h+=`<text x="${X(v)}" y="324" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
+const svg=document.getElementById('pq-svg'),gap=s.placed??s.hi??s.ai;svg.innerHTML=h;
+cast('pq',svg,{things,actors:[{who:'🚗',feet:[gap===undefined?s.done?650:32:X(arr[gap])+24,298],size:20,mood:s.done||s.placed!==undefined?'happy':'',act:s.placed!==undefined}],party:s.done})}
 let cur=0,timer=null;
 function render(){const s=S[cur];const m=document.getElementById('pq-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
 [...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script><script src="shared/mountain.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -53,25 +53,15 @@ if(L){low=mid+1;P({line:12,slope:'right',msg:`Walking uphill to the right guaran
 else{high=mid-1;P({line:15,slope:'left',msg:`Walking uphill to the left guarantees a peak. Drop the right half: high = mid - 1 = ${high}.`})}}
 const codeEl=document.getElementById('pk-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;if(t.trim().startsWith('//'))d.className='cm';codeEl.appendChild(d)});
 const sl=document.getElementById('pk-slider');sl.max=S.length-1;
-const X=j=>110+j*64,Y=v=>v>10?30:220-v*17;
+const X=j=>110+j*64;
 function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
 function up(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl-15}" x2="${x}" y2="${yt+8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt+9} ${x+6},${yt+9} ${x},${yt}" style="fill:${c}"/>`}
 function draw(s){let h='';const inR=j=>s.low!==undefined&&j>=s.low&&j<=s.high;const has=s.low!==undefined;
-if(has&&s.low<=s.high)h+=`<rect x="${X(s.low)-30}" y="8" width="${X(s.high)-X(s.low)+60}" height="226" rx="6" style="fill:var(--bg-neutral)"/><text x="${X(s.low)-26}" y="226" style="fill:var(--text-secondary);font-size:11px">search range</text>`;
-h+=`<line x1="60" y1="220" x2="60" y2="68" style="stroke:var(--border-strong);stroke-width:1"/><line x1="60" y1="52" x2="60" y2="24" style="stroke:var(--border-strong);stroke-width:1"/><path d="M53 66 L67 60 M53 58 L67 52" style="stroke:var(--text-secondary);stroke-width:1.5;fill:none"/>`;
-[0,4,8].forEach(v=>{h+=`<text x="50" y="${Y(v)+4}" text-anchor="end" style="fill:var(--text-secondary);font-size:11px">${v}</text><line x1="56" y1="${Y(v)}" x2="60" y2="${Y(v)}" style="stroke:var(--border-strong)"/>`});
-h+=`<text x="50" y="34" text-anchor="end" style="fill:var(--text-secondary);font-size:11px">1013</text><line x1="60" y1="220" x2="${X(8)+20}" y2="220" style="stroke:var(--border-strong);stroke-width:1"/>`;
-let d='';arr.forEach((v,j)=>{d+=(j?'L':'M')+X(j)+' '+Y(v)+' '});h+=`<path d="${d}" style="fill:none;stroke:var(--text-secondary);stroke-width:2"/>`;
-const cm=s.cmp||[];const ref=s.mid!==undefined&&s.line>=9&&s.line<=11?s.mid:(cm.length?cm[0]:undefined);
-if(s.line===4||s.line===5){const a=cm[0],b=cm[1];h+=`<line x1="${X(a)}" y1="${Y(arr[a])}" x2="${X(b)}" y2="${Y(arr[b])}" style="stroke:var(--text-accent);stroke-width:4"/>`}
-else cm.forEach(j=>{h+=`<line x1="${X(j)}" y1="${Y(arr[j])}" x2="${X(s.mid)}" y2="${Y(arr[s.mid])}" style="stroke:var(--text-accent);stroke-width:4"/>`});
-arr.forEach((v,j)=>{let f='var(--text-secondary)',r=5;
-if(cm.includes(j))f='var(--text-accent)';
-if(s.mid===j&&s.line>=8){f='#BA7517';r=7}
-if(s.found===j){f='var(--text-success)';r=8}
-h+=`<circle cx="${X(j)}" cy="${Y(v)}" r="${r}" style="fill:${f}"/><text x="${X(j)}" y="${Y(v)-12}" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
-if(s.found!==undefined)h+=`<text x="${X(s.found)+14}" y="34" style="fill:var(--text-success);font-size:13px;font-weight:500">peak</text>`;
-if(s.slope){const x=X(s.mid),y=Y(arr[s.mid])+26;h+=`<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--text-accent);font-size:12px;font-weight:500">${s.slope==='left'?'← uphill':'uphill →'}</text>`}
+const cm=s.cmp||[],onMid=s.mid!==undefined&&s.line>=8,goat=s.found??(onMid?s.mid:cm[0]??s.low??0),tone={};
+cm.forEach(j=>tone[j]='var(--text-accent)');if(onMid)tone[s.mid]='#BA7517';if(s.found!==undefined)tone[s.found]='var(--text-success)';
+h+=mountain.chart({arr,X,goat,tone,range:has?[s.low,s.high]:undefined,links:s.line===4||s.line===5?[cm]:cm.map(j=>[j,s.mid])});
+if(s.found!==undefined)h+=`<text x="${X(s.found)+36}" y="34" style="fill:var(--text-success);font-size:13px;font-weight:500">peak</text>`;
+if(s.slope){const x=X(s.mid),y=Math.min(mountain.Y(arr[s.mid])+40,212);h+=`<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--text-accent);font-size:12px;font-weight:500">${s.slope==='left'?'← uphill':'uphill →'}</text>`}
 arr.forEach((v,j)=>{let f='var(--surface-2)',st='var(--border-strong)';
 if(has&&!inR(j)&&s.found!==j){f='var(--bg-neutral)';st='var(--border)'}
 if(cm.includes(j)){f='var(--bg-accent)';st='var(--border-accent)'}
@@ -82,7 +72,8 @@ h+=`<text x="10" y="297" style="fill:var(--text-secondary);font-size:13px">arr</
 if(s.mid!==undefined&&s.line>=8)h+=down(X(s.mid),250,272,'mid','#BA7517');
 if(has){if(s.low===s.high)h+=up(X(s.low),374,330,'low, high','var(--text-primary)');
 else{if(s.low<=8)h+=up(X(s.low),374,330,'low','var(--text-accent)');if(s.high>=0)h+=up(X(s.high),374,330,'high','#7F77DD')}}
-document.getElementById('pk-svg').innerHTML=h}
+const svg=document.getElementById('pk-svg');svg.innerHTML=h;
+mountain.cast('pk',svg,{arr,X,goat,mood:s.found!==undefined?'happy':'',flags:s.found!==undefined?[s.found]:[],party:s.found!==undefined})}
 const fmt=v=>v===undefined?'–':String(v);
 let cur=0,timer=null;
 function render(){const s=S[cur];const m=document.getElementById('pk-msg');m.textContent=s.msg;m.style.borderColor=s.found!==undefined?'var(--border-success)':'var(--border)';

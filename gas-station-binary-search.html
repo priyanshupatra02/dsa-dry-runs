@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -27,7 +27,7 @@
 </div>
 <div id="gs-count" style="font-size:13px;color:var(--text-secondary);margin-bottom:8px"></div>
 <div id="gs-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6"></div>
-<svg id="gs-svg" viewBox="0 0 680 246" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="gs-svg" viewBox="0 0 680 246" width="100%" style="display:block;margin-bottom:10px"><g id="gs-g"></g></svg>
 <div id="gs-vars" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px"></div>
 <div class="gs-code" id="gs-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
 </div>
@@ -92,11 +92,14 @@ const a=mx(Math.max(vw[0],0)),b=mx(Math.min(vw[1],1));h+=`<rect x="${a-1}" y="96
 h+=`<line x1="10" y1="128" x2="670" y2="128" style="stroke:var(--border);stroke-width:1"/><text x="10" y="190" style="fill:var(--text-secondary);font-size:13px">stations</text><line x1="${X2(1)}" y1="186" x2="${X2(5)}" y2="186" style="stroke:var(--border-strong);stroke-width:2"/>`;
 for(let j=0;j<4;j++){const a=X2(arr[j]),b=X2(arr[j+1]);const c=s.gc?s.gc[j]:undefined;
 if((s.fn&&s.pi===j+1)||s.hp===j)h+=`<rect x="${a}" y="172" width="${b-a}" height="28" rx="4" style="fill:var(--bg-accent)"/>`;
-if(c!==undefined){for(let q=1;q<=c;q++)h+=`<circle cx="${a+(b-a)*q/(c+1)}" cy="186" r="5" style="fill:var(--text-accent)"/>`;
+if(c!==undefined){for(let q=1;q<=c;q++)h+=Sprites.object('⛽+',a+(b-a)*q/(c+1),190,Math.min(17,(b-a)/(c+1)*.7));
 h+=`<text x="${(a+b)/2}" y="162" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">+${c} station${c===1?'':'s'}</text>`}}
-arr.forEach(v=>{h+=`<rect x="${X2(v)-6}" y="180" width="12" height="12" rx="3" style="fill:var(--text-primary)"/><text x="${X2(v)}" y="212" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
+arr.forEach(v=>{h+=Sprites.object('⛽',X2(v),190,19)+`<text x="${X2(v)}" y="212" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
 if(s.gc&&s.gc.every(c=>c!==undefined)){const tot=s.gc.reduce((a,b)=>a+b,0);h+=`<text x="80" y="238" style="fill:${tot>K?'var(--text-danger)':'var(--text-success)'};font-size:13px;font-weight:500">total ${tot} new station${tot===1?'':'s'} for pieces ≤ mid: ${tot>K?'more than k = 5':'fits in k = 5'}</text>`}
-document.getElementById('gs-svg').innerHTML=h}
+document.getElementById('gs-g').innerHTML=h}
+// The zoom redraws gs-g many times; the car has a layer of its own and moves once per step.
+function drive(s){const gap=s.fn&&s.pi?s.pi-1:s.hp,over=s.gc&&s.gc.every(c=>c!==undefined)&&s.gc.reduce((a,b)=>a+b,0)>K;
+cast('gs',document.getElementById('gs-svg'),{actors:[{who:'🚗',feet:[gap===undefined||gap>3?(over||s.done?X2(5)-40:X2(1)+40):(X2(arr[gap])+X2(arr[gap+1]))/2,218],size:20,mood:over?'sad':s.done?'happy':'',act:!!s.fn}],party:s.done})}
 let cur=0,timer=null;
 function zoomTo(t,s){cancelAnimationFrame(anim);const f=[...vw];const fc=(f[0]+f[1])/2,fw=f[1]-f[0],tc=(t[0]+t[1])/2,tw=t[1]-t[0];
 if(Math.abs(fw-tw)/tw<1e-6&&Math.abs(fc-tc)<tw*1e-6){vw=t;draw(s);return}
@@ -107,7 +110,7 @@ function render(){const s=S[cur];const m=document.getElementById('gs-msg');m.tex
 const iv=s.fn?s.i:s.hp;
 const v=[["low",fmt(s.low)],["high",fmt(s.high)],["mid",fmt(s.mid)],["i",fmt(iv)],["numberInBetween",s.fn?fmt(s.nib):'–'],["cnt",s.fn?fmt(s.cf):(s.ret!==undefined?'–':fmt(s.cntMain))]];
 document.getElementById('gs-vars').innerHTML=v.map(([k,x])=>`<div${s.done&&k==='high'?' data-answer':''} class="gs-var"><span>${k}</span><b>${x}</b></div>`).join('');
-zoomTo(target(s),s);
+zoomTo(target(s),s);drive(s);
 document.getElementById('gs-count').textContent=(s.it?`Iteration ${s.it} of ${total} · `:'')+`Step ${cur+1} of ${S.length}`}
 function stop(){clearInterval(timer);timer=null;document.getElementById('gs-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
 document.getElementById('gs-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};

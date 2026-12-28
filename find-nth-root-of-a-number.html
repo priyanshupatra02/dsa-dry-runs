@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find Nth root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find Nth root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><script src="shared/number-strip.js"></script><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -124,7 +124,8 @@ function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" tex
  h+=`<line x1="${AX}" y1="${Y(m)}" x2="${AX+AW}" y2="${Y(m)}" style="stroke:var(--text-pro);stroke-width:2;stroke-dasharray:5 4"/>`+T(TX,Y(m)-8,`m = ${m}`,'var(--text-pro)',13,1,'end');
  const q=bars.length?bars[bars.length-1].v:0,note=none?[`${m} is in the gap: no whole x`,'var(--text-warning)']:!bars.length?[`which x has ${up('x',n)} right on this line?`]:s.side==='eq'?['right on the line: match','var(--text-success)']:s.side==='big'?[`above the line: ${s.mid} is too big`,'var(--text-danger)']:s.side==='small'?[`below the line: ${s.mid} is too small`,'var(--text-accent)']:[`compare ${up(s.mid,n)} = ${q} with m`,AMB];
  h+=T(TX,Y(m)+20,note[0],note[1],12,1,'end')+T(TX,GB+17,'log scale','var(--text-muted)',11,0,'end');
- document.getElementById('nr-svg').innerHTML=h;
+ const svg=document.getElementById('nr-svg');svg.innerHTML=h;
+ cast('nr'+which,svg,{actors:[{who:'👷',feet:[GX+bars.length*(BW+GAP)+16,GB],mood:none||s.side==='big'?'sad':s.done||s.side==='eq'?'happy':'',act:s.mid!==undefined&&!s.side}],party:s.done&&!none});
  const cond=document.getElementById('nr-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
  if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
  else if(s.test==='zero')cond.innerHTML=pill(`n == 0 → ${n} == 0`,'w')+'<i>→ false</i>';
