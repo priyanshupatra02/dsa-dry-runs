@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Left Rotate Array by K Places</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Left Rotate Array by K Places</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -76,11 +76,13 @@ function dry(x){use(x);const S=[],st={known:4,train:ids(),kv:K,past:[['start',id
 const CY=50,CH=42;
 function draw(s){const {text:T,emoji:E,AX,AW,AMB}=V,W=Math.min(76,(AW-90)/n),X=q=>AX+q*W,mid=q=>X(q)+W/2-2,t=s.train,block=id=>s.cut===undefined?'':id<s.cut?'accent':'pro';let g='';
  const cell=(q,y,h,c,extra)=>`<rect${extra||''} x="${X(q)}" y="${y}" width="${W-4}" height="${h}" rx="7" style="fill:${c?`var(--bg-${c})`:'var(--surface-2)'};stroke:${c?`var(--border-${c})`:'var(--border-strong)'}"/>`;
+ // Every cell is a wagon: a roof with windows on top, wheels on a rail below.
+ const wagon=(q,c)=>`<rect x="${X(q)-1.5}" y="${CY-3}" width="${W-1}" height="5" rx="2.5" fill="#F2B544"/>`+[-1,0,1].map(i=>`<rect x="${mid(q)+i*W*.26-W*.09}" y="${CY+6}" width="${W*.18}" height="9" rx="2" fill="#CFEBFF" opacity=".85"/>`).join('')+[-1,1].map(i=>`<circle cx="${mid(q)+i*W*.27}" cy="${CY+CH+1}" r="4.5" fill="#2F3850" stroke="#8591B3" stroke-width="1.5"/>`).join('');
  g+=T(10,CY+26,'nums','',12,0,'start');
  t.forEach((id,q)=>{const c=block(id),on=s.start<=s.end&&(q===s.start||q===s.end);
   // The zero-width space tells shared/motion.js that this number is a thing that moves, not a value that changes.
   g+=cell(q,CY,CH,c,s.done?' data-answer':'')+(on?`<rect x="${X(q)}" y="${CY}" width="${W-4}" height="${CH}" rx="7" style="fill:none;stroke:${AMB};stroke-width:2"/>`:'')
-   +E(mid(q),CY+15,'🚃',13)+T(mid(q),CY+35,`${nums[id]}\u200b`,c?`var(--text-${c})`:'var(--text-primary)',16,1)+T(mid(q),CY-10,q,'var(--text-muted)',11)});
+   +wagon(q,c)+T(mid(q),CY+35,`${nums[id]}\u200b`,c?`var(--text-${c})`:'var(--text-primary)',16,1)+T(mid(q),CY-10,q,'var(--text-muted)',11)});
  if(s.piece){const [a,b]=s.piece;g+=`<rect x="${X(a)-5}" y="${CY-5}" width="${(b-a+1)*W+6}" height="${CH+10}" rx="11" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:5 4"/>`}
  // An arrow under every run of neighbours shows whether its block stands forwards or backwards.
  if(s.cut!==undefined)for(let a=0,b;a<n;a=b+1){b=a;const d=t[a+1]-t[a];while(Math.abs(d)===1&&b+1<n&&t[b+1]-t[b]===d&&block(t[b+1])===block(t[a]))b++;

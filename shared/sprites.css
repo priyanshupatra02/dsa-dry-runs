@@ -1,0 +1,30 @@
+/* Motion of the drawn characters (shared/sprites.js) by mood: sp-walk, sp-act, sp-happy, sp-sad, sp-rest. */
+.sp-eyes{animation:sp-blink 4.6s infinite}
+.sp-breath{animation:sp-breath 3.2s ease-in-out infinite}
+.sp-tail{animation:sp-tail 1.4s ease-in-out infinite alternate}
+.sp-flag{animation:sp-tail 1.1s ease-in-out infinite alternate}
+.sp-wings{animation:sp-buzz .16s linear infinite alternate;transform-origin:0 -4px}
+.sp-legs{animation:sp-sway 1.3s ease-in-out infinite alternate}
+.sp-smoke{animation:sp-smoke 2.2s ease-out infinite}
+.sp-walk .sp-leg{animation:sp-step .26s ease-in-out infinite alternate}
+.sp-walk .sp-leg:only-child{animation-name:sp-step}
+.sp-walk g+g>.sp-leg{animation-direction:alternate-reverse}
+.sp-walk .sp-arm{animation:sp-arm .26s ease-in-out infinite alternate}
+.sp-chew{animation:sp-chew .2s ease-in-out infinite alternate}
+.sp-happy .sp-arm{animation:sp-wave .3s ease-in-out infinite alternate}
+.sp-happy>.sp-body{animation:sp-jump .52s ease-in-out 3}
+.sp-sad .sp-head{animation:sp-no .5s ease-in-out 2}
+@keyframes sp-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes sp-breath{50%{transform:translateY(-.9px)}}
+@keyframes sp-tail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes sp-buzz{from{transform:scaleY(1)}to{transform:scaleY(.55)}}
+@keyframes sp-sway{from{transform:skewX(-9deg)}to{transform:skewX(9deg)}}
+@keyframes sp-smoke{from{transform:translateY(2px);opacity:.9}to{transform:translate(4px,-5px);opacity:0}}
+@keyframes sp-step{from{transform:rotate(24deg)}to{transform:rotate(-24deg)}}
+@keyframes sp-arm{from{transform:rotate(32deg)}to{transform:rotate(-8deg)}}
+@keyframes sp-chew{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+@keyframes sp-wave{from{transform:rotate(128deg)}to{transform:rotate(156deg)}}
+@keyframes sp-jump{50%{transform:translateY(-7px)}}
+@keyframes sp-no{0%,100%{transform:rotate(-8deg)}25%{transform:rotate(9deg)}75%{transform:rotate(-16deg)}}
+.sp-chew{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){[class^=sp-],[class*=" sp-"]{animation:none!important}}

@@ -1,5 +1,5 @@
-// Book allocation as an animated scene, used by both of its pages. Load in <head> after observe.js,
-// together with book-shelf.css, and call it with the page's V: const B = bookShelf(V).
+// Book allocation as an animated scene, used by both of its pages. Load in <head> after observe.js
+// and sprites.js, and call it with the page's V: const B = bookShelf(V).
 //
 // Books and students are drawn here, not emoji. A book has a face, its page count, and is as thick as its
 // pages. A student sleeps until it is their turn, reaches for a book, shakes their head when it does not fit.
@@ -25,8 +25,6 @@ function bookShelf(V) {
   const SHELF = 104, DESK = 302, TALL = 160, DEPTH = 6;
   const COLOR = ['#3B82D6', '#2E9E6B', '#D9534F', '#E08A2B', '#8B62C9', '#2AA3A3'], CREAM = '#FFF4DC', WOOD = '#9A6A43';
   const tr = (x, y) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, rot = r => `rotate(${r.toFixed(1)}deg)`;
-  // Every student looks different: [skin, hair, shirt].
-  const LOOK = [['#F2C79B', '#3A2A20', '#5C6BC0'], ['#8D5B3E', '#1E1512', '#E9B949'], ['#FBDDBF', '#B5562B', '#26A69A'], ['#C98F62', '#2B1D16', '#E57398'], ['#F0C7A0', '#C9A24B', '#7E8AA2'], ['#6F4630', '#15100E', '#66BB6A']];
   // Arm poses as [shoulder, elbow] in degrees, for the left arm. The right arm is its mirror image.
   const ARM = { rest: [14, 6], up: [142, 14], shrug: [38, 92], reach: [88, 26] };
   let last = null, LONG = 80; // LONG: height of a standing book
@@ -44,24 +42,12 @@ function bookShelf(V) {
       + `<path d="M${w - 1} ${-h}L${w + DEPTH - 1} ${-h - DEPTH}V${h - DEPTH}L${w - 1} ${h}z" fill="${c}"/><path d="M${w - 1} ${-h}L${w + DEPTH - 1} ${-h - DEPTH}V${h - DEPTH}L${w - 1} ${h}z" fill="#000" opacity=".35"/>`
       + `<rect x="${-w}" y="${-h}" width="${t}" height="${LONG}" rx="3" fill="${c}"${mark ? ` stroke="${mark}" stroke-width="2.5"` : ''}/><rect x="${-w + 1.5}" y="${-h + 2}" width="2.5" height="${LONG - 4}" rx="1.2" fill="#fff" opacity=".28"/>`
       + `<path d="M${-w} ${-h + 6}h${t}M${-w} ${h - 6}h${t}" stroke="#F3D27A" stroke-width="2"/>`
-      + `<g style="transform:translate(0px,-17px) scale(1.2)">${turned(`<g class="bs-eyes">${eye(-3.9)}${eye(3.9)}</g><g class="bs-smile" opacity="${sad ? 0 : 1}">${smile}</g><g class="bs-worry" opacity="${sad ? 1 : 0}">${worry}</g>`)}</g>`
+      + `<g style="transform:translate(0px,-17px) scale(1.2)">${turned(`<g class="sp-eyes">${eye(-3.9)}${eye(3.9)}</g><g class="bs-smile" opacity="${sad ? 0 : 1}">${smile}</g><g class="bs-worry" opacity="${sad ? 1 : 0}">${worry}</g>`)}</g>`
       + `<g style="transform:translate(0px,14px) scale(1.2)">${turned(`<rect x="-8.5" y="-6.5" width="17" height="13" rx="2.5" fill="${CREAM}"/><text y="4" text-anchor="middle" style="fill:#3b2f1e;font-size:11px;font-weight:600">${pages}</text>`)}</g>`
       + '</g></g></g>';
   }
 
-  // A student with the feet at (0, 0), about 50 high. mood: 'asleep', 'happy', 'sad' or ''.
-  function student(j, mood) {
-    const [skin, hair, shirt] = LOOK[j % LOOK.length], [a, b] = ARM[mood === 'happy' ? 'up' : mood === 'sad' ? 'shrug' : 'rest'], ink = '#2a1d17', long = j % 2 === 1;
-    const arm = side => `<g transform="translate(${side * 6} -27) scale(${-side} 1)"><g class="bs-arm" style="transform:rotate(${a}deg)"><path d="M0 0v7" stroke="${shirt}" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 7)"><g class="bs-fore" style="transform:rotate(${b}deg)"><path d="M0 0v5" stroke="${skin}" stroke-width="3.6" stroke-linecap="round"/><circle cy="6.5" r="2.5" fill="${skin}"/></g></g></g></g>`;
-    const leg = x => `<g transform="translate(${x} -13)"><g class="bs-leg"><path d="M0 0v10" stroke="#3E4A66" stroke-width="4.6" stroke-linecap="round"/><path d="M-1 11.6h3.4" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/></g></g>`;
-    const eyes = mood === 'asleep' ? `<path d="M-5 0q1.6 1.6 3.2 0M1.8 0q1.6 1.6 3.2 0" fill="none" stroke="${ink}" stroke-width="1.1" stroke-linecap="round"/>` : `<g class="bs-eyes"><circle cx="-3.3" r="1.5" fill="${ink}"/><circle cx="3.3" r="1.5" fill="${ink}"/></g>`;
-    const mouth = mood === 'happy' ? '<path d="M-3 3.6h6q-.5 3.6-3 3.6t-3-3.6z" fill="#7a2323"/>' : `<path d="M-2.4 ${mood === 'sad' ? '6q2.4 -2.6 4.8 0' : mood === 'asleep' ? '4.8h4.8' : '4q2.4 2.4 4.8 0'}" fill="none" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`;
-    const brows = mood === 'sad' ? `<path d="M-5.4 -2.6l2.8 -1.3M5.4 -2.6l-2.8 -1.3" stroke="${ink}" stroke-width="1" stroke-linecap="round"/>` : '';
-    return `<g class="bs-student">${leg(-3)}${leg(3)}<g class="bs-breath">${arm(-1)}<path d="M-7.5 -13v-12q0 -5 5 -5h5q5 0 5 5v12z" fill="${shirt}"/><path d="M-3 -30l3 4 3 -4" fill="${skin}"/>${arm(1)}`
-      + `<g transform="translate(0 -30)"><g class="bs-head" style="transform:rotate(${mood === 'asleep' ? 9 : mood === 'sad' ? -8 : 0}deg)"><g transform="translate(0 -8)">${long ? `<path d="M-9.6 -3v12q2 2.4 4 1.6v-10h11.2v10q2 .8 4 -1.6v-12z" fill="${hair}"/>` : ''}<circle r="9" fill="${skin}"/>`
-      + `<path d="M-9 1q-1.6 -10 9 -10.4t9 10.4q-1.6 -5 -5 -5.6q-6 1.6 -9.4 .2q-2.6 1.2 -3.6 5.4z" fill="${hair}"/><g transform="translate(0 1.6)">${eyes}${mouth}${brows}</g>`
-      + `<path d="M-6.4 -7.6v-3.4h12.8v3.4q-6.4 -2.6 -12.8 0z" fill="#232A3D"/><path d="M0 -16.4l12.4 4.6l-12.4 4.4l-12.4 -4.4z" fill="#2F3850" stroke="#8591B3" stroke-width=".7"/><g transform="translate(0 -11.8)"><path d="M0 0l9.6 1.6v5" fill="none" stroke="#F3D27A" stroke-width="1.1"/><circle cx="9.6" cy="7.4" r="1.5" fill="#F3D27A"/></g></g></g></g></g></g>`;
-  }
+  const student = (j, mood) => `<g class="bs-student">${Sprites.person({ look: j, hat: 'graduate', long: j % 2 === 1, mood, arm: mood === 'happy' ? 'happy' : undefined })}</g>`;
 
   function scene({ nums, m, piles = [], limit, tries = {}, deal, act, cur, note }) {
     const n = nums.length, cols = Math.max(n, m), CW = AW / cols, U = TALL / nums.reduce((a, b) => a + b);
@@ -110,7 +96,7 @@ function bookShelf(V) {
     const show = (n, frames, options) => n && n.animate(frames, { fill: 'backwards', ...options });
     const appear = (n, delay) => show(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, delay });
     const hop = (n, delay, high = 7) => show(n, [{ transform: 'translateY(0px)' }, { transform: `translateY(${-high}px)`, easing: 'ease-in' }, { transform: 'translateY(0px)' }], { duration: 300, delay, easing: 'ease-out' });
-    const part = (j, name) => [...root.querySelectorAll(`[data-desk="${j}"] .bs-${name}`)], student = j => part(j, 'student')[0];
+    const part = (j, name) => [...root.querySelectorAll(`[data-desk="${j}"] .${name === 'student' ? 'bs' : 'sp'}-${name}`)], student = j => part(j, 'student')[0];
     // Move the arms to a pose and back to where they are at the end of the step. side: 0 left, 1 right.
     const arms = (j, name, delay, ms, side) => ['arm', 'fore'].forEach((q, k) => part(j, q).forEach((n, s) => {
       if (side !== undefined && s !== side) return;

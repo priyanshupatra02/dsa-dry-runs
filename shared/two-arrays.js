@@ -5,7 +5,7 @@
 //     more: [[name, index, colour], ...], further pointers on the same row
 //     from: the column under which the row starts (default 0)
 //     look: q => ({ tone, note, faded, pre, key, free, answer, id, below }) of cell q; every number has data-b="row-index", so the actor can carry it away
-//       pre: emoji before the number. key: a number that stays with the value when it changes cells (default: one per cell). It moves the note too, and the number if it has a pre
+//       pre: a drawing before the number, named by emoji. key: a number that stays with the value when it changes cells (default: one per cell). It moves the note too, and the number if it has a pre
 //       free: a dashed place with the old number pale and the note free. answer: true on the step that returns
 //       id: the number arrives in this step. The cell is a data-h, on top of `below`, which it needs: { v, ...look } of what was there before
 //     say: the comparison, written next to the place where the actor stands
@@ -34,7 +34,7 @@ window.TwoArrays = (() => {
         const rect = (style, extra = '') => `<rect${extra} x="${AX + c * W}" y="${y}" width="${W - 4}" height="${H}" rx="7" style="${style}"/>`;
         const box = ({ tone, free, answer }) => rect(`fill:${free ? 'none' : tone ? `var(--bg-${tone})` : 'var(--surface-2)'};stroke:${on ? here[0][2] : tone ? `var(--border-${tone})` : 'var(--border-strong)'};stroke-width:${on ? 2 : 1}${free ? ';stroke-dasharray:4 3' : ''}`, answer ? ' data-answer' : '');
         // shared/motion.js pairs texts that differ only in their number. Zero-width spaces, one more for each key, keep the emoji numbers and the notes of different cells apart.
-        const value = (v, { tone, free, note = free && 'free', faded = free, pre, key = 2 * q + k }, id) => `<text${id ? ` data-b="${id}"` : ''} x="${mid(c)}" y="${y + 21}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500;opacity:${faded ? 0.35 : 1}">${pre ? pre + v + '\u200b'.repeat(key + 1) : v}</text>`
+        const value = (v, { tone, free, note = free && 'free', faded = free, pre, key = 2 * q + k }, id) => `<g${id ? ` data-b="${id}"` : ''} data-x="${mid(c)}" data-y="${y + 21}" style="opacity:${faded ? 0.35 : 1}">${pre ? E(mid(c) - 11, y + 20, pre, 17).replace('<use', `<use data-key="${key}"`) : ''}<text x="${mid(c) + (pre ? 9 : 0)}" y="${y + 21}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${pre ? v + '\u200b'.repeat(key + 1) : v}</text></g>`
           + (note ? T(mid(c), y + 34, note + '\u200b'.repeat(key + 1), tone ? `var(--text-${tone})` : 'var(--text-muted)', 10) : '');
         const filled = () => value(r.a[q], look, `${k}-${q}`);
         if (look.id === undefined) { boxes += box(look); values += end ? T(mid(c), y + 24, 'end', 'var(--text-muted)', 11) : filled(); }

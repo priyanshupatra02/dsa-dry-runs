@@ -26,8 +26,8 @@
   const FADE = { duration: 240, easing: 'ease-out' };
   const PULSE = { duration: 650, easing: 'ease-out' };
   const FOUND = { duration: 560, delay: 180, easing: 'ease-in-out' };
-  const SHAPES = 'rect, circle, line, text, polygon, path, g';
-  const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], text: ['x', 'y'], line: ['x1', 'y1', 'x2', 'y2'] };
+  const SHAPES = 'rect, circle, line, text, polygon, path, g, use'; // use: a drawing from shared/sprites.js
+  const GEO = { rect: ['x', 'y', 'width', 'height'], circle: ['cx', 'cy', 'r'], text: ['x', 'y'], use: ['x', 'y'], line: ['x1', 'y1', 'x2', 'y2'] };
   const SVG_STYLE = ['fill', 'stroke', 'opacity', 'fillOpacity', 'strokeWidth'];
   const HTML_STYLE = ['backgroundColor', 'color', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'opacity'];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -47,7 +47,7 @@
   function readSvg(svg) {
     return [...svg.querySelectorAll(SHAPES)].filter(n => !n.closest('defs, [data-own]')).map(n => {
       const tag = n.localName, cs = getComputedStyle(n);
-      return { n, tag, geo: geometry(n, tag), text: tag === 'text' ? n.textContent.trim() : '', style: pick(cs, SVG_STYLE), dash: cs.strokeDasharray };
+      return { n, tag, geo: geometry(n, tag), text: tag === 'text' ? n.textContent.trim() : tag === 'use' ? n.getAttribute('href') + (n.dataset.key || n.dataset.b || '') : '', style: pick(cs, SVG_STYLE), dash: cs.strokeDasharray };
     });
   }
 
@@ -96,10 +96,10 @@
     const label = t => t.replace(/[-\d.,\s]+/g, ' ').trim();
     const look = (a, b) => a.dash === b.dash && sameStyle(a.style, b.style);
     match((a, b) => same(a.geo, b.geo) && a.text === b.text && look(a, b)); // unchanged
-    match((a, b) => b.tag === 'text' && label(b.text) !== '' && a.text === b.text); // same label, moved
+    match((a, b) => (b.tag === 'use' || b.tag === 'text' && label(b.text) !== '') && a.text === b.text); // same label or drawing, moved
     match((a, b) => b.tag === 'text' && label(b.text) !== '' && label(a.text) === label(b.text)); // "mid 4" -> "mid 7"
     match((a, b) => same(a.geo, b.geo)); // same place, new colour or text
-    match((a, b) => b.tag !== 'text' && b.tag !== 'g' && look(a, b)); // same look, moved or resized
+    match((a, b) => b.tag !== 'text' && b.tag !== 'use' && b.tag !== 'g' && look(a, b)); // same look, moved or resized
 
     const lit = [];
     let dropped = 0;

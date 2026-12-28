@@ -17,6 +17,7 @@
 .ob-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .ob-cases button{font-size:13px}
 .ob-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
+.ob-svg [data-h]{transform-box:fill-box;transform-origin:center}
 .ob-svg [data-k]{cursor:pointer;outline:none}
 .ob-svg [data-k]:hover rect,.ob-svg [data-k]:focus-visible rect{stroke:var(--text-accent)!important;stroke-width:2}
 .ob-obs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}

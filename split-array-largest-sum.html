@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Split array - largest sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Split array - largest sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -100,7 +100,7 @@ function dry(c){use(c);const S=[],st={known:4};
  return S}
 function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?parts(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=k;
  const row=V.piles({sizes:a,groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`a[${i}]=${a[i]}`,unit:'🍬',size:.66,max:34});
- let g=T(10,12,'candy','',12,0,'start')+(x?T(AX+AW,12,`limit ${x} · one outline = one child = one subarray`,AMB,12,1,'end'):'')+row.svg;
+ let g=T(10,V.TOP,'candy','',12,0,'start')+(x?T(AX+AW,V.TOP,`limit ${x} · one outline = one child = one subarray`,AMB,12,1,'end'):'')+row.svg;
  g+=V.slots({label:'sums',items:team.map(p=>p.sum),limit:k,name:`k = ${k}`,w:44,kind:i=>i>=k?'danger':fits&&!counting?'success':'warning',
   sum:team.length?counting?`${kids(team.length)} so far`:`${kids(team.length)}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
  g+=V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:v=>need(v)<=k,words:['too low','high enough'],hint:'click a limit to try it',aria:v=>`Try limit ${v}`});

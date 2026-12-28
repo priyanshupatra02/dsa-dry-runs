@@ -22,6 +22,8 @@
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
 //
+// Things and actors are named by emoji and drawn by shared/sprites.js.
+// V.TOP is the baseline of a heading above the actor's head; the drawing starts a little above y = 0.
 // Actor: { at: resting place, faces: [walking, acting, resting], stops: [{ at, take, into, show, slot }], grow, from, size, mirror, slide }.
 // At each stop the emoji walks to `at`, the shapes with data-b in `take` fly to `into` (default: the
 // actor), the ones in `show` pop up where they are, and the shape with data-h = `slot` appears. The svg always holds the finished step, so an
@@ -29,10 +31,21 @@
 // `from` is where a new actor starts, `size` its font size, and mirror: [1, 1, 0] makes the first two faces look the other way.
 // slide: [{ id, by: [dx, dy] }] moves shapes with data-b to their place, from where they were a step ago.
 window.Observe = (() => {
-  const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42, ROW_MAX = 25, SVG_H = 372;
+  const AX = 54, AW = 612, AMB = '#BA7517', SLOT_Y = 172, ROW_Y = 262, ROW_H = 42, ROW_MAX = 25, SVG_H = 372, HEAD = 18;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const text = (x, y, t, color, size, bold, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${color || 'var(--text-secondary)'};font-size:${size || 12}px;font-weight:${bold ? 500 : 400}">${t}</text>`;
-  const emoji = (x, y, t, size, id, opacity) => `<text${id === undefined ? '' : ` data-b="${id}"`} x="${x}" y="${y}" text-anchor="middle" style="transform-box:fill-box;transform-origin:50% 80%;font-size:${size}px;opacity:${opacity === undefined ? 1 : opacity}">${t}</text>`;
+  // Emoji only name a thing: shared/sprites.js has our own drawing for each of them.
+  const drawn = t => window.Sprites && Sprites.has(t);
+  const plain = (x, y, t, color, size, bold, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'middle'}" style="fill:${color || 'var(--text-secondary)'};font-size:${size || 12}px;font-weight:${bold ? 500 : 400}">${t}</text>`;
+  // The font is monospaced, so an emoji inside a label leaves a gap of two characters and its drawing goes there.
+  const text = (x, y, t, color, size = 12, bold, anchor = 'middle') => {
+    if (drawn(t)) return Sprites.object(t, x + (anchor === 'start' ? 0.6 : anchor === 'end' ? -0.6 : 0) * size, y, size);
+    if (!window.Sprites || String(t).search(Sprites.known) < 0) return plain(x, y, t, color, size, bold, anchor);
+    const found = [], line = String(t).replace(Sprites.known, e => (found.push(e), '\u0001')).replace(/\u0001/g, '\u00A0\u0001'), CH = size * 0.6;
+    const from = x - (anchor === 'middle' ? 0.5 : anchor === 'end' ? 1 : 0) * line.length * CH;
+    return plain(x, y, line.replace(/\u0001/g, '\u00A0'), color, size, bold, anchor) + [...line.matchAll(/\u0001/g)].map((m, i) => Sprites.object(found[i], from + m.index * CH, y, size)).join('');
+  };
+  const emoji = (x, y, t, size, id, opacity) => drawn(t) ? Sprites.object(t, x, y, size, id, opacity) : `<text${id === undefined ? '' : ` data-b="${id}"`} x="${x}" y="${y}" text-anchor="middle" style="transform-box:fill-box;transform-origin:50% 80%;font-size:${size}px;opacity:${opacity === undefined ? 1 : opacity}">${t}</text>`;
+  const inline = html => window.Sprites ? Sprites.inline(html) : html;
   const pill = (t, c) => `<span class="${c || ''}">${t}</span>`;
   const tone = c => `fill:var(--bg-${c});stroke:var(--border-${c})`;
   // Colour key under a drawing: [[colour name, or '' for a plain cell, or css, text], ...].
@@ -45,9 +58,9 @@ window.Observe = (() => {
     for (let i = 0; i < count; i++) {
       const box = style => `<rect x="${X(i) + 1}" y="${y}" width="${w - 2}" height="24" rx="4" style="${style}"/>`;
       if (i < o.limit) g += box('fill:none;stroke:var(--border-strong);stroke-dasharray:3 3');
-      if (i < used) g += `<g data-h="${i}">${box(tone(o.kind(i)))}${w > 16 ? text(X(i) + w / 2, y + 16, o.items[i], `var(--text-${o.kind(i)})`, 11) : ''}</g>`;
+      if (i < used) g += `<g data-h="${i}"${i >= o.limit ? ' data-over' : ''}>${box(tone(o.kind(i)))}${w > 16 ? text(X(i) + w / 2, y + 16, o.items[i], `var(--text-${o.kind(i)})`, 11) : ''}</g>`;
     }
-    g += `<line x1="${X(o.limit)}" y1="${y - 8}" x2="${X(o.limit)}" y2="${y + 32}" style="stroke:var(--text-pro);stroke-width:2"/>` + text(X(o.limit), y - 13, o.name, 'var(--text-pro)', 12, 1);
+    g += `<line data-limit x1="${X(o.limit)}" y1="${y - 8}" x2="${X(o.limit)}" y2="${y + 32}" style="stroke:var(--text-pro);stroke-width:2"/>` + text(X(o.limit), y - 13, o.name, 'var(--text-pro)', 12, 1);
     if (o.sum) g += `<g data-sum>${text(AX, y + 44, o.sum, o.sumColor, 13, 1, 'start')}</g>`;
     return g;
   }
@@ -103,7 +116,7 @@ window.Observe = (() => {
 <span id="${p}-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
 <div id="${p}-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:92px;line-height:1.6">Loading</div>
-<svg id="${p}-svg" class="ob-svg" viewBox="0 0 680 ${H}" width="100%" style="display:block;margin-bottom:10px"></svg>
+<svg id="${p}-svg" class="ob-svg" viewBox="0 -${HEAD} 680 ${H + HEAD}" width="100%" style="display:block;margin-bottom:10px"></svg>
 <div class="ob-cond" id="${p}-cond"></div>
 <div class="ob-obs" id="${p}-obs" role="group" aria-label="Observations"></div>
 <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
@@ -133,8 +146,8 @@ window.Observe = (() => {
       return $('code').appendChild(d);
     });
 
-    let steps, view, cur = 0, timer = null, picked, extra = 0, found = 0, still = false, spot = null;
-    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, AX, AW, AMB };
+    let steps, view, cur = 0, timer = null, picked, extra = 0, found = 0, still = false, spot = null, entering = false;
+    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, TOP: -5, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
@@ -184,22 +197,34 @@ window.Observe = (() => {
     }
 
     // The actor lives in a data-own layer, which shared/motion.js leaves alone.
-    function act({ at: rest, faces, stops = [], grow = [], slide = [], from: home, size: font = 22, mirror = [] }) {
+    function act({ party, enter, at: rest, faces, stops = [], grow = [], slide = [], from: home, size: font = 22, mirror = [] }) {
       const own = svg.lastElementChild, from = home || spot || rest, put = ([x, y]) => ({ transform: `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)` });
       spot = rest;
-      const face = (i, opacity) => `<text text-anchor="middle" y="${Math.round(font * 0.36)}" style="font-size:${font}px;opacity:${opacity}${mirror[i] ? ';transform:scaleX(-1)' : ''}">${faces[i]}</text>`;
+      // The three faces are moods of one character. A shrug or closed eyes means it did not work out.
+      const who = faces[0], MOOD = { '🤷': 'sad', '🙈': 'sad', '⏰': 'sad', '🥳': 'happy', '😋': 'happy' }, own3 = i => !MOOD[faces[i]] && faces[i] !== '🙊' && faces[i] !== who;
+      const mood = i => i === 0 ? 'walk' : i === 1 ? 'act' : MOOD[faces[2]] || (party ? 'happy' : '');
+      const face = (i, opacity) => drawn(who) ? `<g style="opacity:${opacity}${mirror[i] ? ';transform:scaleX(-1)' : ''}">${Sprites.actor(own3(i) ? faces[i] : who, mood(i), font)}</g>` : `<text text-anchor="middle" y="${Math.round(font * 0.36)}" style="font-size:${font}px;opacity:${opacity}${mirror[i] ? ';transform:scaleX(-1)' : ''}">${faces[i]}</text>`;
       own.innerHTML = `<g style="transform:${put(rest).transform}"><g>${face(0, 0)}${face(1, 0)}${face(2, 1)}</g></g>`;
       if (still || calm.matches || !own.animate) return;
       // Shared motion reacts to the redraw in a microtask of its own; start after it.
       queueMicrotask(() => {
         if (!own.isConnected) return;
+        stage(party, enter, stops.length ? 300 + Math.min(430, (free() ? 2600 : 1000) / stops.length) * stops.length : 0);
         const body = own.firstChild, [walking, acting, resting] = body.firstChild.children;
         grow.forEach((id, i) => {
           // Only animate here. Changing a style would look like a new step to shared/motion.js.
           svg.querySelector(`[data-b="${id}"]`).animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 340, delay: i * 25, fill: 'backwards', easing: 'ease-out' });
         });
         for (const { id, by } of slide) svg.querySelector(`[data-b="${id}"]`).animate([{ transform: `translate(${by[0]}px, ${by[1]}px)` }, { transform: 'translate(0px, 0px)' }], { duration: 650, easing: 'ease-in-out' });
-        if (!stops.length) { if (from.some((v, i) => v !== rest[i])) body.animate([put(from), put(rest)], { duration: 350, easing: 'ease-in-out' }); return; }
+        if (!stops.length) {
+          // Nothing to fetch: walk to the new place, or nod so that every step has some life.
+          if (from.some((v, i) => Math.abs(v - rest[i]) > 1)) {
+            body.animate([put(from), put(rest)], { duration: 420, easing: 'ease-in-out' });
+            walking.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 420 });
+            resting.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 420 });
+          } else body.firstChild.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-4px)' }, { transform: 'translateY(0px)' }], { duration: 300, easing: 'ease-out' });
+          return;
+        }
         const wait = 300, per = Math.min(430, (free() ? 2600 : 1000) / stops.length), last = wait + per * stops.length, total = last + 250;
         // Frames are [time, style, easing until the next frame].
         const play = (n, frames) => n.animate(frames.map(([t, style, easing]) => ({ ...style, offset: Math.min(1, t / total), easing: easing || 'linear' })), { duration: total, fill: 'backwards' });
@@ -215,7 +240,7 @@ window.Observe = (() => {
             squash.push([t0 + per * 0.4, size(1, 1)], [bite, size(1.12, 0.86)], [bite + per * 0.14, size(0.94, 1.08)], [bite + per * 0.28, size(1.08, 0.92)], [done, size(1, 1)]);
           }
           take.forEach((id, j) => {
-            const n = svg.querySelector(`[data-b="${id}"]`), go = t0 + per * (0.25 + 0.3 * j / take.length), dx = into[0] - n.getAttribute('x'), dy = into[1] - n.getAttribute('y'), after = see(n.style.opacity);
+            const n = svg.querySelector(`[data-b="${id}"]`), go = t0 + per * (0.25 + 0.3 * j / take.length), dx = into[0] - (n.dataset.x || n.getAttribute('x')), dy = into[1] - (n.dataset.y || n.getAttribute('y')), after = see(n.style.opacity);
             const twin = n.cloneNode(true);
             play(n, [[0, see(1), hold], [go, after], [total, after]]);
             twin.removeAttribute('data-b');
@@ -229,6 +254,8 @@ window.Observe = (() => {
             play(svg.querySelector(`[data-b="${id}"]`), [[0, small, hold], [go, small, 'ease-out'], [go + per * 0.2, full], [total, full]]);
           });
           for (const id of [].concat(stop.slot === undefined ? [] : stop.slot)) play(svg.querySelector(`[data-h="${id}"]`), [[0, see(0), hold], [bite, see(0)], [done, see(1)], [total, see(1)]]);
+          // What arrives lands with a small squash.
+          for (const id of [].concat(stop.slot === undefined ? [] : stop.slot)) svg.querySelector(`[data-h="${id}"]`)?.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.14, .84)', offset: 0.45 }, { transform: 'scale(.95, 1.08)', offset: 0.72 }, { transform: 'scale(1)' }], { duration: 300, delay: bite, easing: 'ease-out' });
         });
         play(body, [...walk, [last, walk[walk.length - 1][1], 'ease-in-out'], [total, put(rest)]]);
         play(body.firstChild, [...squash, [total, size(1, 1)]]);
@@ -237,6 +264,33 @@ window.Observe = (() => {
         play(resting, [[0, see(0), hold], [last, see(1), hold], [total, see(1)]]);
         const sum = svg.querySelector('[data-sum]');
         if (sum) play(sum, [[0, see(0), hold], [last - per * 0.1, see(0)], [total, see(1)]]);
+      });
+    }
+
+    // The scene around the actor. enter: a view opens, so its things drop in. party: the answer is found.
+    // Afterwards whatever is over the limit shakes, and the limit flashes.
+    function stage(party, enter, last) {
+      const things = [...svg.querySelectorAll('[data-b], use')].filter(n => !own().contains(n) && !n.parentNode.closest('[data-b]'));
+      if (enter) things.forEach((n, i) => {
+        const o = n.style.opacity || 1;
+        n.animate([{ transform: 'translateY(-46px)', opacity: 0 }, { transform: 'translateY(0px) scale(1.12, .8)', opacity: o, offset: 0.62 }, { transform: 'translateY(0px) scale(.96, 1.08)', opacity: o, offset: 0.82 }, { transform: 'none', opacity: o }], { duration: 430, delay: i * Math.min(70, 620 / things.length), fill: 'backwards', easing: 'ease-in' });
+      });
+      const over = svg.querySelectorAll('[data-over]');
+      if (over.length) {
+        over.forEach(n => n.animate([0, 4, -4, 3, -3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380, delay: last }));
+        svg.querySelector('[data-limit]')?.animate([{ stroke: 'var(--text-danger)', strokeWidth: 4 }, { stroke: 'var(--text-danger)', strokeWidth: 4 }], { duration: 420, delay: last });
+      }
+      if (!party) return;
+      if (things.length <= 80) things.filter(n => (n.style.opacity || 1) > 0.5).forEach((n, i, all) => n.animate([{ transform: 'translateY(0px)' }, { transform: 'translateY(-6px)' }, { transform: 'translateY(0px) scale(1.08, .88)' }, { transform: 'none' }], { duration: 380, delay: last + i * Math.min(60, 700 / all.length), easing: 'ease-out' }));
+      confetti(own(), last);
+    }
+    const own = () => svg.lastElementChild;
+    function confetti(layer, delay = 0, count = 36) {
+      const COLOR = ['#3B82D6', '#2E9E6B', '#D9534F', '#E08A2B', '#8B62C9', '#2AA3A3'];
+      layer.insertAdjacentHTML('beforeend', `<g>${Array.from({ length: count }, (_, i) => `<rect x="-3" y="-2" width="6" height="4" rx="1" fill="${COLOR[i % 6]}" opacity="0"/>`).join('')}</g>`);
+      [...layer.lastElementChild.children].forEach((n, i) => {
+        const x = AX + i * 137 % AW, sway = (i % 5 - 2) * 14, at = (dx, y, turn, opacity, offset) => ({ transform: `translate(${x + dx}px,${y}px) rotate(${turn}deg)`, opacity, ...(offset ? { offset } : {}) });
+        n.animate([at(0, -30, 0, 1), at(sway, 170, 220 + i * 20, 1, 0.6), at(0, 310, 420 + i * 30, 0)], { duration: 1500, delay: delay + i * 23, fill: 'backwards' });
       });
     }
 
@@ -252,24 +306,26 @@ window.Observe = (() => {
       // A candidate the reader clicked replaces the guided one until the next step.
       if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found, s.known || 0) };
       const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
-      $('msg').textContent = s.msg;
+      $('msg').innerHTML = inline(s.msg.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
       $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
       lineEls.forEach((d, i) => d.classList.toggle('on', !free() && s.lines.includes(i)));
       // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
-      cards.innerHTML = (o.observations || []).map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${b.t}</b>${b.d}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
+      cards.innerHTML = (o.observations || []).map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${inline(b.t)}</b>${inline(b.d)}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
       if (card !== undefined && found > card) cards.children[card].focus({ preventScroll: true });
       const c = ok ? 'success' : 'warning';
-      $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : v}</b></div>`).join('')
+      $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : inline(v)}</b></div>`).join('')
         + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
       extra = 0;
       const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor, play } = o.draw(s);
-      svg.setAttribute('viewBox', `0 0 680 ${H + extra}`);
+      svg.setAttribute('viewBox', `0 -${HEAD} 680 ${H + extra + HEAD}`);
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
-      if (actor) act(actor);
+      const enter = entering;
+      entering = false;
+      if (actor) act({ ...actor, enter, party: s.done && ok });
       if (play && !still && !calm.matches && svg.animate) play(svg);
-      $('cond').innerHTML = s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, ok ? 't' : 'w') : o.cond(s);
+      $('cond').innerHTML = inline(s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, ok ? 't' : 'w') : o.cond(s));
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }
@@ -285,6 +341,7 @@ window.Observe = (() => {
       slider.max = steps.length - 1;
       $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));
       history.replaceState(null, '', view === first ? location.pathname + location.search : '#' + view.key);
+      entering = at !== 'end';
       go(at === 'end' ? steps.length - 1 : 0);
     }
     function start() { show(location.hash.slice(1)); }

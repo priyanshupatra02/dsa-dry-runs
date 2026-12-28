@@ -21,7 +21,7 @@ function ghostStreet({ arr, k }) {
   function draw(V, { i, from = i, counted, walkOn, jump, idle = 1, done }) {
     const { text: T, AX, AW, AMB } = V, CW = AW / line.length, X = v => AX + (v - 1) * CW, C = v => X(v) + CW / 2, on = i !== undefined, spot = on && counted && from >= 0 ? from : i;
     const base = counted ? miss(from) : 0, got = walkOn ? k : base, stand = walkOn ? ghosts[k - 1] : counted ? arr[from] : idle;
-    let g = T(10, 12, 'line', '', 12, 0, 'start') + (on ? T(AX + AW, 12, `arr[${spot}] = ${arr[spot]}, with nothing missing it would be ${spot + 1}`, AMB, 12, 1, 'end') : '');
+    let g = T(10, V.TOP, 'line', '', 12, 0, 'start') + (on ? T(AX + AW, V.TOP, `arr[${spot}] = ${arr[spot]}, with nothing missing it would be ${spot + 1}`, AMB, 12, 1, 'end') : '');
     const EY = 54;
     line.forEach(v => {
       const a = arr.indexOf(v), house = a >= 0, q = ghosts.indexOf(v), hit = walkOn && v === ghosts[k - 1], here = on && a === spot;

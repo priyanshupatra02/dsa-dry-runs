@@ -89,9 +89,10 @@ shared/dry-run.js              Shared page behaviour: back link, approach tabs, 
 shared/motion.js               Step animations for every page: compares each redraw with the last one and animates the changes
 shared/debug.js                Debug logger, loaded only with ?debug: logs each step and warns about drawing bugs
 shared/logo.svg                Site logo (array with lo / mid / hi pointers): home page mark and tab icon on every page
-shared/book-shelf.{js,css}     Animated books, desks and limit strip of the book allocation problem, used by both of its pages
+shared/sprites.{js,css}        The site's own drawings: objects and characters with moods. Pages name them by emoji, nothing is shown as emoji
+shared/book-shelf.js           Animated books, desks and limit strip of the book allocation problem, used by both of its pages
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
-shared/observe.{js,css}        Observe view, four observations and emoji animation, with the dry run around it
+shared/observe.{js,css}        Observe view, four observations and animated characters, with the dry run around it
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
 shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
 shared/two-arrays.js           Two arrays under each other with their pointers, used by set difference, intersection and merge
