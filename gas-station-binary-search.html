@@ -78,7 +78,7 @@ function dry(c,full){const {arr,k}=c,n=arr.length,S=[],plain=arr.slice(1).map((v
  st.high=0;P([L('long double high = 0;')],'high starts at 0 and becomes the largest gap.',{act:'honk'});
  const tapes=[];
  for(let i=0;i<n-1;i++){Object.assign(st,{i,car:{gap:i}});P([L('for (int i = 0;')],`i = ${i}: ${i} < ${n-1} is true.`,{gap:i,tapes:tapes.map(t=>({...t}))});
-  const o=st.high;st.high=Math.max(o,plain[i]);if(st.high>o)tapes.forEach(t=>{t.tone=''});tapes.push({id:i,gap:i,len:plain[i],text:st.high>o?fmt(plain[i]):`${plain[i]} ≤ ${o}`,tone:st.high>o?'long':'bad'});
+  const o=st.high;st.high=Math.max(o,plain[i]);if(st.high>o)tapes.forEach(t=>{t.tone=''});tapes.push({id:i,gap:i,len:plain[i],text:st.high>o?fmt(plain[i]):`${fmt(plain[i])} > ${fmt(o)} ✗`,tone:st.high>o?'long':'bad'});
   P([L('high = max(high')],`Gap ${arr[i]} to ${arr[i+1]} is ${plain[i]}. high = ${fmt(st.high)}.`,{gap:i,tapes:tapes.map(t=>({...t})),c:p(`max(${o}, ${plain[i]}) = ${st.high}`,st.high>o?'t':'')})}
  Object.assign(st,{i:undefined,car:{}});
  P([L('for (int i = 0;')],`i = ${n-1}: ${n-1} < ${n-1} is false. high = ${st.high}, the answer if we added no stations.`,{i:n-1});
