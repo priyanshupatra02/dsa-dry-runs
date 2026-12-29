@@ -7,12 +7,13 @@
 //     observations: [{ t, d }],  // leave out on a page without an Observe view. Four cards; a step with known: n has unlocked the first n, now: i marks card i
 //     views: [{ key, tab, build, pace }], // the first is Observe; the others get #key in the URL
 //     probe: (v, found, known) => step fields for a candidate the reader clicked; found counts the cards
-//                                 unlocked so far, known those of the step on screen
+//                                 unlocked so far, known those of the step on screen. V.picks lists all clicks since the step was opened
 //     draw: s => ({ svg, actor }),  // the page's drawing; build it from V.text, V.piles, V.slots, V.legend and V.row.
 //                                 // Instead of an actor it may return play: svg => void, which animates a data-own layer of its own
-//     height: 372,              // height of the drawing, when it needs more room
+//     height: 372,              // height of the drawing, when it needs more room; draw may return its own, for a view of another height
 //     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
+//     skip: { text: 'Skip iteration', to: s => bool }, // a button that jumps to the next step for which `to` is true, not in Observe
 //     result: 'nums',           // for a void function: the last step shows `nums = res` instead of `return res`
 //   });
 //   V.start();                   // opens the view named in the URL
@@ -111,7 +112,8 @@ window.Observe = (() => {
 <button id="${p}-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
 <button id="${p}-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
 <button id="${p}-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="${p}-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-forward" aria-hidden="true"></i></button>
+` : ''}<button id="${p}-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
 <input type="range" id="${p}-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
 <span id="${p}-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
 </div>
@@ -146,10 +148,10 @@ window.Observe = (() => {
       return $('code').appendChild(d);
     });
 
-    let steps, view, cur = 0, timer = null, picked, extra = 0, found = 0, still = false, spot = null, entering = false;
+    let steps, view, cur = 0, timer = null, picked, picks = [], extra = 0, found = 0, still = false, spot = null, entering = false;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, TOP: -5, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
-    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, playing: { get: () => !!timer }, tried: { get: () => tried } });
+    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
@@ -309,8 +311,8 @@ window.Observe = (() => {
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : inline(v)}</b></div>`).join('')
         + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
       extra = 0;
-      const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor, play } = o.draw(s);
-      svg.setAttribute('viewBox', `0 -${HEAD} 680 ${H + extra + HEAD}`);
+      const pick = svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-k') : null, { svg: g, actor, play, height = H } = o.draw(s);
+      svg.setAttribute('viewBox', `0 -${HEAD} 680 ${height + extra + HEAD}`);
       svg.innerHTML = g + '<g data-own aria-hidden="true" style="pointer-events:none"></g>';
       if (pick) svg.querySelector(`[data-k="${pick}"]`)?.focus({ preventScroll: true });
       const enter = entering;
@@ -323,12 +325,13 @@ window.Observe = (() => {
     }
 
     function stop() { clearInterval(timer); timer = null; $('play').innerHTML = '<i class="ti ti-player-play" aria-hidden="true"></i> Play'; }
-    function go(i) { picked = undefined; cur = i; render(); }
+    function go(i) { picked = undefined; picks = []; cur = i; render(); }
     function show(key, at) {
       stop();
       view = o.views.find(v => v.key === key) || first;
       // Observe is about the problem, not the code: observe.css hides the code panel there.
       root.classList.toggle('ob-observing', free());
+      if (o.skip) $('skip').style.display = free() ? 'none' : '';
       steps = view.build();
       slider.max = steps.length - 1;
       $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));
@@ -343,6 +346,7 @@ window.Observe = (() => {
       if (!c) return false;
       stop();
       picked = +c.dataset.k;
+      picks.push(picked);
       tried.add(picked);
       render();
       return true;
@@ -361,6 +365,7 @@ window.Observe = (() => {
     $('next').onclick = () => { stop(); if (cur < steps.length - 1) go(cur + 1); else if (free()) show(o.views[1].key); };
     $('prev').onclick = () => { stop(); if (cur > 0) go(cur - 1); else if (o.observations && view === o.views[1]) show(first.key, 'end'); };
     $('reset').onclick = () => { stop(); tried.clear(); found = 0; go(0); };
+    if (o.skip) $('skip').onclick = () => { stop(); const i = steps.findIndex((s, j) => j > cur && o.skip.to(s)); go(i < 0 ? steps.length - 1 : i); };
     slider.oninput = () => { stop(); still = true; go(+slider.value); still = false; };
     $('play').onclick = () => {
       if (timer) { stop(); return; }

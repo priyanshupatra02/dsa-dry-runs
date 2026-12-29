@@ -1,126 +1,166 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Minimise max distance to gas station</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/gas-road.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.gs{padding:1rem 0;font-size:14px}
-.gs-code div{font-family:var(--font-mono);font-size:12px;padding:1px 10px;white-space:pre;border-radius:4px;color:var(--text-primary);line-height:1.65}
-.gs-code div.cm{color:var(--text-muted);font-style:italic}
-.gs-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.gs-code span.ic{color:var(--text-muted);font-style:italic}
-.gs-code div.on span.ic{color:var(--text-accent)}
-.gs-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px;min-width:0}
-.gs-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.gs-var b{font-weight:500;font-size:13px}
-</style>
-<div class="gs" data-dry-run="gas-station" data-prefix="gs">
-<h2 class="sr-only">Dry run with commented code and a zooming number line for binary search on the answer in minimise max distance to gas station, input 1 to 5 with k equals 5.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-<button id="gs-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="gs-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="gs-skip">Skip iteration <i class="ti ti-player-skip-forward" aria-hidden="true"></i></button>
-<button id="gs-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<button id="gs-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-</div>
-<div id="gs-count" style="font-size:13px;color:var(--text-secondary);margin-bottom:8px"></div>
-<div id="gs-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6"></div>
-<svg id="gs-svg" viewBox="0 0 680 246" width="100%" style="display:block;margin-bottom:10px"><g id="gs-g"></g></svg>
-<div id="gs-vars" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:10px"></div>
-<div class="gs-code" id="gs-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="gas-station" data-prefix="gs">
+<h2 class="sr-only">Minimise max distance to gas station with binary search on the answer, stations at 1 to 5 with k = 5 new ones, answer 0.5. First an observation view: try limits for the longest piece, see how many new stations each one needs, and find why binary search on the limit works. Then a line-by-line dry run of the code with a number line that zooms in, the two examples of the problem, answers 0.5 and 2, and the road 1, 13, 17, 23, answer 3.</h2>
 </div>
 <script>
-const arr=[1,2,3,4,5],K=5;
-const fmt=v=>{if(v===undefined)return'–';if(Number.isInteger(v))return String(v);return v.toFixed(7).replace(/0+$/,'')};
-const fmtW=w=>w<0.001?w.toExponential(2):fmt(w);
-const code=[["// How many new stations so that every piece is at most dist?"],["int numberOfGasStationsRequired(long double dist, vector<int> &arr) {"],["  int cnt = 0;"],["  for (int i = 1; i < arr.size(); i++) {"],["    // how many stations fit in this gap at spacing dist"],["    int numberInBetween = ((arr[i] - arr[i-1]) / dist);"],["    // exact fit: the last one would sit on arr[i], so drop it"],["    if ((arr[i] - arr[i-1]) == numberInBetween * dist) {"],["      numberInBetween--;"],["    }"],["    cnt += numberInBetween;"],["  }"],["  return cnt;"],["}"],["long double minimiseMaxDistance(vector<int> &arr, int k) {"],["  int n = arr.size();"],["  long double low = 0;"],["  long double high = 0;"],["  // high = largest existing gap (the answer with 0 new stations)"],["  for (int i = 0; i < n - 1; i++) {"],["    high = max(high, (long double)(arr[i+1] - arr[i]));"],["  }"],["  long double diff = 1e-6;","   // required precision"],["  // keep halving [low, high] until it is narrower than 1e-6"],["  while (high - low > diff) {"],["    long double mid = (low + high) / (2.0);"],["    int cnt = numberOfGasStationsRequired(mid, arr);"],["    if (cnt > k) {"],["      low = mid;","    // too many stations needed: mid is too small"],["    }"],["    else {"],["      high = mid;","   // fits in k stations: try a smaller distance"],["    }"],["  }"],["  return high;"],["}"]];
-const S=[];const st={};
-const P=(line,msg,x)=>S.push(Object.assign({},st,{gc:st.gc?[...st.gc]:undefined,line,msg},x||{}));
-P(15,"n = 5. The stations are 1 apart, so there are 4 gaps of length 1.");
-st.low=0;P(16,"low = 0, the smallest possible answer.");
-st.high=0;P(17,"high starts at 0 and becomes the largest gap.");
-for(let i=0;i<4;i++){P(19,`i = ${i}: ${i} < 4 is true.`,{hp:i});st.high=Math.max(st.high,arr[i+1]-arr[i]);P(20,`Gap ${arr[i]} to ${arr[i+1]} is 1. high = ${fmt(st.high)}.`,{hp:i})}
-P(19,"i = 4: 4 < 4 is false. high = 1, the answer if we added no stations.");
-P(22,"diff = 1e-6 = 0.000001. The search stops once low and high are closer than this.");
-let it=0;
-while(true){const w=st.high-st.low,c=w>1e-6;
-P(24,`high - low = ${fmtW(w)}. Is it bigger than 0.000001? ${c?'Yes, so keep searching.':'No, precision reached, so stop.'}`,{loopTop:true});
-if(!c)break;it++;st.it=it;
-st.mid=(st.low+st.high)/2;st.cntMain=undefined;st.gc=undefined;st.cf=undefined;st.i=undefined;st.nib=undefined;
-P(25,`Iteration ${it}: mid = (${fmt(st.low)} + ${fmt(st.high)}) / 2 = ${fmt(st.mid)}. Can every piece be at most ${fmt(st.mid)}?`);
-st.fn=true;st.gc=[undefined,undefined,undefined,undefined];
-P(26,`Ask the helper: how many stations do we need so no piece is longer than ${fmt(st.mid)}?`);
-st.cf=0;P(2,"Inside the helper: cnt = 0.");
-for(let i=1;i<5;i++){st.i=i;st.nib=undefined;P(3,`i = ${i}: look at the gap ${arr[i-1]} to ${arr[i]}.`,{pi:i});
-const g=arr[i]-arr[i-1],q=g/st.mid,nib=Math.trunc(q);st.nib=nib;
-P(5,`${g} / ${fmt(st.mid)} = ${fmt(q)}, so numberInBetween = ${nib}.`,{pi:i});
-const r=nib*st.mid,cond=g===r;
-P(7,`Is ${g} == ${nib} × ${fmt(st.mid)} = ${fmt(r)}? ${cond?'Yes, an exact fit.':'No.'}`,{pi:i});
-if(cond){st.nib--;P(8,`The last station would land on ${arr[i]}, which already exists. numberInBetween = ${st.nib}.`,{pi:i})}
-st.cf+=st.nib;st.gc[i-1]=st.nib;P(10,`This gap needs ${st.nib} station(s). cnt = ${st.cf}.`,{pi:i})}
-st.i=5;P(3,"i = 5: all 4 gaps counted.");
-P(12,`The helper returns ${st.cf}.`);
-st.fn=false;st.cntMain=st.cf;st.i=undefined;st.nib=undefined;
-P(26,`cnt = ${st.cntMain}.`);
-const big=st.cntMain>K;P(27,`Is ${st.cntMain} > 5? ${big?'Yes.':'No.'}`);
-if(big){st.low=st.mid;P(28,`${st.cntMain} stations is more than 5, so ${fmt(st.mid)} is too small. low = ${fmt(st.low)}. Watch the axis zoom in on the new range.`)}
-else{st.high=st.mid;P(31,`${st.cntMain} stations is enough, so try something smaller. high = ${fmt(st.high)}. Watch the axis zoom in on the new range.`)}}
-st.mid=undefined;st.cntMain=undefined;
-P(34,`return high = ${fmt(st.high)}. The smallest possible maximum distance is 0.5: one new station in the middle of each gap (4 used, within 5).`,{done:true,ret:st.high});
-const total=it;
-const codeEl=document.getElementById('gs-code');
-code.forEach(([t,c])=>{const d=document.createElement('div');if(t.trim().startsWith('//'))d.className='cm';d.textContent=t;if(c){const s=document.createElement('span');s.className='ic';s.textContent=c;d.appendChild(s)}codeEl.appendChild(d)});
-const DEF=[-0.05,1.05];let vw=[...DEF],anim=null;
-const AX=v=>100+(v-vw[0])/(vw[1]-vw[0])*540,X2=v=>80+(v-1)*135;
-function target(s){if(!(s.line>=22||s.line<14))return[...DEF];const w=s.high-s.low;if(w<=0)return[...DEF];const p=w*0.4;let a=s.low-p,b=s.high+p;if(a<DEF[0])a=DEF[0];if(b>DEF[1])b=DEF[1];return[a,b]}
-function ticks(){const w=vw[1]-vw[0];const raw=w/5;const e=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/e;const stp=(m<1.5?1:m<3.5?2:m<7.5?5:10)*e;const dec=Math.max(0,-Math.floor(Math.log10(stp)+1e-9));const out=[];for(let v=Math.ceil(vw[0]/stp)*stp;v<=vw[1]+1e-15;v+=stp){if(v>=-1e-12&&v<=1+1e-12)out.push([v,Math.abs(v)<1e-12?'0':v.toFixed(dec)])}return out}
-function down(x,yl,yt,lab,c,anc){const tx=anc==='end'?x-5:anc==='start'?x+5:x;return `<text x="${tx}" y="${yl}" text-anchor="${anc||'middle'}" style="fill:${c};font-size:12px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+4}" x2="${x}" y2="${yt-7}" style="stroke:${c};stroke-width:2"/><polygon points="${x-5},${yt-8} ${x+5},${yt-8} ${x},${yt}" style="fill:${c}"/>`}
-function draw(s){let h=`<defs><clipPath id="gsclip"><rect x="96" y="0" width="548" height="90"/></clipPath></defs><text x="10" y="66" style="fill:var(--text-secondary);font-size:13px">answer</text>`;
-h+=`<g clip-path="url(#gsclip)"><line x1="${Math.max(AX(0),96)}" y1="62" x2="${Math.min(AX(1),644)}" y2="62" style="stroke:var(--border-strong);stroke-width:2"/>`;
-const show=s.line>=22||s.line<14;
-if(show)h+=`<rect x="${AX(s.low)}" y="56" width="${Math.max(AX(s.high)-AX(s.low),2)}" height="12" rx="2" style="fill:var(--bg-accent)"/>`;
-ticks().forEach(([v,l])=>{h+=`<line x1="${AX(v)}" y1="58" x2="${AX(v)}" y2="66" style="stroke:var(--text-secondary)"/><text x="${AX(v)}" y="82" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">${l}</text>`});
-h+=`</g>`;
-if(show){h+=down(AX(s.low),36,56,'low','var(--text-accent)','end')+down(AX(s.high),36,56,'high','#7F77DD','start');
-if(s.mid!==undefined)h+=down(AX(s.mid),14,56,'mid','#BA7517');
-h+=`<text x="100" y="106" style="fill:var(--text-secondary);font-size:12px">high − low = ${fmtW(s.high-s.low)}</text>`}
-const z=(DEF[1]-DEF[0])/(vw[1]-vw[0]);
-const mx=v=>470+v*170;h+=`<text x="462" y="106" text-anchor="end" style="fill:var(--text-secondary);font-size:11px">zoom ×${Math.round(z).toLocaleString()}</text><line x1="${mx(0)}" y1="102" x2="${mx(1)}" y2="102" style="stroke:var(--border-strong);stroke-width:2"/><text x="${mx(0)}" y="118" text-anchor="middle" style="fill:var(--text-secondary);font-size:10px">0</text><text x="${mx(1)}" y="118" text-anchor="middle" style="fill:var(--text-secondary);font-size:10px">1</text>`;
-const a=mx(Math.max(vw[0],0)),b=mx(Math.min(vw[1],1));h+=`<rect x="${a-1}" y="96" width="${Math.max(b-a,2)+2}" height="12" rx="2" style="fill:none;stroke:var(--text-accent);stroke-width:1.5"/>`;
-h+=`<line x1="10" y1="128" x2="670" y2="128" style="stroke:var(--border);stroke-width:1"/><text x="10" y="190" style="fill:var(--text-secondary);font-size:13px">stations</text><line x1="${X2(1)}" y1="186" x2="${X2(5)}" y2="186" style="stroke:var(--border-strong);stroke-width:2"/>`;
-for(let j=0;j<4;j++){const a=X2(arr[j]),b=X2(arr[j+1]);const c=s.gc?s.gc[j]:undefined;
-if((s.fn&&s.pi===j+1)||s.hp===j)h+=`<rect x="${a}" y="172" width="${b-a}" height="28" rx="4" style="fill:var(--bg-accent)"/>`;
-if(c!==undefined){for(let q=1;q<=c;q++)h+=Sprites.object('⛽+',a+(b-a)*q/(c+1),190,Math.min(17,(b-a)/(c+1)*.7));
-h+=`<text x="${(a+b)/2}" y="162" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">+${c} station${c===1?'':'s'}</text>`}}
-arr.forEach(v=>{h+=Sprites.object('⛽',X2(v),190,19)+`<text x="${X2(v)}" y="212" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
-if(s.gc&&s.gc.every(c=>c!==undefined)){const tot=s.gc.reduce((a,b)=>a+b,0);h+=`<text x="80" y="238" style="fill:${tot>K?'var(--text-danger)':'var(--text-success)'};font-size:13px;font-weight:500">total ${tot} new station${tot===1?'':'s'} for pieces ≤ mid: ${tot>K?'more than k = 5':'fits in k = 5'}</text>`}
-document.getElementById('gs-g').innerHTML=h}
-// The zoom redraws gs-g many times; the car has a layer of its own and moves once per step.
-function drive(s){const gap=s.fn&&s.pi?s.pi-1:s.hp,over=s.gc&&s.gc.every(c=>c!==undefined)&&s.gc.reduce((a,b)=>a+b,0)>K;
-cast('gs',document.getElementById('gs-svg'),{actors:[{who:'🚗',feet:[gap===undefined||gap>3?(over||s.done?X2(5)-40:X2(1)+40):(X2(arr[gap])+X2(arr[gap+1]))/2,218],size:20,mood:over?'sad':s.done?'happy':'',act:!!s.fn}],party:s.done})}
-let cur=0,timer=null;
-function zoomTo(t,s){cancelAnimationFrame(anim);const f=[...vw];const fc=(f[0]+f[1])/2,fw=f[1]-f[0],tc=(t[0]+t[1])/2,tw=t[1]-t[0];
-if(Math.abs(fw-tw)/tw<1e-6&&Math.abs(fc-tc)<tw*1e-6){vw=t;draw(s);return}
-const t0=performance.now(),D=550;
-const step=now=>{let p=Math.min(1,(now-t0)/D);p=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const w=fw*Math.pow(tw/fw,p),c=fc+(tc-fc)*p;vw=[c-w/2,c+w/2];draw(s);if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-function render(){const s=S[cur];const m=document.getElementById('gs-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));
-const iv=s.fn?s.i:s.hp;
-const v=[["low",fmt(s.low)],["high",fmt(s.high)],["mid",fmt(s.mid)],["i",fmt(iv)],["numberInBetween",s.fn?fmt(s.nib):'–'],["cnt",s.fn?fmt(s.cf):(s.ret!==undefined?'–':fmt(s.cntMain))]];
-document.getElementById('gs-vars').innerHTML=v.map(([k,x])=>`<div${s.done&&k==='high'?' data-answer':''} class="gs-var"><span>${k}</span><b>${x}</b></div>`).join('');
-zoomTo(target(s),s);drive(s);
-document.getElementById('gs-count').textContent=(s.it?`Iteration ${s.it} of ${total} · `:'')+`Step ${cur+1} of ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('gs-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('gs-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('gs-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('gs-reset').onclick=()=>{stop();cur=0;render()};
-document.getElementById('gs-skip').onclick=()=>{stop();let j=cur+1;while(j<S.length-1&&!S[j].loopTop)j++;cur=Math.min(j,S.length-1);render()};
-document.getElementById('gs-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},800)};
-render();
+const code=`// How many new stations so that every piece is at most dist?
+int numberOfGasStationsRequired(long double dist, vector<int> &arr) {
+  int cnt = 0;
+  for (int i = 1; i < arr.size(); i++) {
+    // how many stations fit in this gap at spacing dist
+    int numberInBetween = ((arr[i] - arr[i-1]) / dist);
+    // exact fit: the last one would sit on arr[i], so drop it
+    if ((arr[i] - arr[i-1]) == numberInBetween * dist) {
+      numberInBetween--;
+    }
+    cnt += numberInBetween;
+  }
+  return cnt;
+}
+long double minimiseMaxDistance(vector<int> &arr, int k) {
+  int n = arr.size();
+  long double low = 0;
+  long double high = 0;
+  // high = largest existing gap (the answer with 0 new stations)
+  for (int i = 0; i < n - 1; i++) {
+    high = max(high, (long double)(arr[i+1] - arr[i]));
+  }
+  long double diff = 1e-6;   // required precision
+  // keep halving [low, high] until it is narrower than 1e-6
+  while (high - low > diff) {
+    long double mid = (low + high) / (2.0);
+    int cnt = numberOfGasStationsRequired(mid, arr);
+    if (cnt > k) {
+      low = mid;    // too many stations needed: mid is too small
+    }
+    else {
+      high = mid;   // fits in k stations: try a smaller distance
+    }
+  }
+  return high;
+}`;
+const {and,sum,ROAD,EX1,EX2}=gasRoad,MAIN={arr:[1,2,3,4,5],k:5};
+const fmt=v=>gasRoad.fmt(v,7),width=w=>w<0.001?w.toExponential(2):fmt(w),s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,over=(c,k)=>c>k?`${c-k} too many`:'enough';
+// New stations per gap for a limit, as numberOfGasStationsRequired counts them.
+const counts=(arr,dist)=>arr.slice(1).map((v,i)=>{const g=v-arr[i],c=Math.trunc(g/dist);return g===c*dist?c-1:c}),spread=list=>list.flatMap((c,i)=>Array(c).fill(i));
+const OBS=[
+ {t:'A limit is easy to test',d:'Say no piece may be longer than the limit. Drive along the road and build a station whenever that length is used up. Count them.'},
+ {t:'From 0 to the longest gap',d:'At the longest gap no new station is needed. Toward 0 the number of stations grows without end.'},
+ {t:'The row flips only once',d:'A shorter limit never needs fewer stations: too many first, then few enough from there on.'},
+ {t:'So one test drops half',d:'Limits can be any decimal, so keep halving the range until it is shorter than the precision you need.'},
+];
+// Limits in tenths, so that they are whole numbers for the row of candidates.
+const LIMITS=[1,2,3,4,5,6,7,8,9,10],tenth=x=>counts(MAIN.arr.map(v=>v*10),x),need=x=>sum(tenth(x));
+function observe(){const S=[],{arr,k}=MAIN;
+ const O=(x,msg,y)=>S.push({k:x,lines:[],msg,known:S.length?S[S.length-1].known:0,...y});
+ O(undefined,`${arr.length} gas stations stand on a road, at ${and(arr)}. We may build k = ${k} new ones anywhere on it, also at a place like 1.5. The longest piece of road between two neighbouring stations should be as short as possible. How short can it get? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
+ O(4,`Turn the question around: say no piece may be longer than 0.4, like a car whose tank lasts for 0.4. Wherever the tank runs dry, it needs a station. That is 2 in every gap and ${need(4)} in total, but we only have ${k}. Observation 1: for a fixed limit, one drive along the road counts the stations.`,{known:1,now:0});
+ O(10,'Now limit 1, the longest gap: the tank runs dry exactly where the next station stands. No new station is needed, and a longer limit changes nothing. So the answer is at most 1.');
+ O(1,`And the other way: 0.1 already needs ${need(1)}, and 0.01 would need 396. The closer to 0, the more. Observation 2: the answer is somewhere between 0 and the longest gap.`,{known:2,now:1});
+ O(undefined,`Fill in the whole row: ${LIMITS.map(need).join(', ')}. The number never goes up again, because stations that are close enough for a short limit are close enough for a longer one too. Observation 3: 0.1 to 0.4 need too many, 0.5 to 1 need at most ${k}. There is one flip, and we look for it.`,{known:3,now:2,all:true});
+ O(5,`Test the middle of 0 to 1 first. 0.5 needs ${need(5)}, and that is enough, so every longer limit works too: drop them and look below 0.5. Observation 4: each test drops half.`,{known:4,now:3,all:true});
+ O(5,'There is one difference to a search over whole numbers: between 0.4 and 0.5 there is always another limit, 0.45 or 0.499. So the search never runs out of limits, and stops when its range is shorter than the precision asked for, here 0.000001. Even 0.499 still needs 8 stations, so the best limit is 0.5. Press Next to watch the code find it.',{known:4,now:3,all:true,end:true});
+ return S}
+// full: iterations whose helper call is shown gap by gap. After that the call takes one step.
+function dry(c,full){const {arr,k}=c,n=arr.length,S=[],plain=arr.slice(1).map((v,i)=>v-arr[i]),p=V.pill,st={known:4,arr,k,gaps:[],ghosts:[],car:{}},same=plain.every(g=>g===plain[0]);
+ const P=(lines,msg,x)=>S.push({...st,msg,lines,...x});
+ const stick=i=>[{id:'mid',gap:i,len:st.mid,text:`mid = ${fmt(st.mid)}`,tone:'long',y:118,drop:st.mid<plain[i]}];
+ P([M],`arr = [${arr.join(', ')}], k = ${k}. We look for the shortest limit for a piece of road that ${s_(k,'new station')} can keep.`,{act:'drop'});
+ P([L('int n = arr.size();')],`n = ${n}. ${n===2?`There is one gap, ${plain[0]} long.`:same?`The stations are ${plain[0]} apart, so there are ${n-1} gaps of length ${plain[0]}.`:`There are ${n-1} gaps: ${and(plain)}.`}`,{act:'wave'});
+ st.low=0;P([L('long double low = 0;')],'low = 0, the smallest possible answer.',{act:'honk'});
+ st.high=0;P([L('long double high = 0;')],'high starts at 0 and becomes the largest gap.',{act:'honk'});
+ const tapes=[];
+ for(let i=0;i<n-1;i++){Object.assign(st,{i,car:{gap:i}});P([L('for (int i = 0;')],`i = ${i}: ${i} < ${n-1} is true.`,{gap:i,tapes:tapes.map(t=>({...t}))});
+  const o=st.high;st.high=Math.max(o,plain[i]);if(st.high>o)tapes.forEach(t=>{t.tone=''});tapes.push({id:i,gap:i,len:plain[i],text:st.high>o?fmt(plain[i]):`${plain[i]} ≤ ${o}`,tone:st.high>o?'long':'bad'});
+  P([L('high = max(high')],`Gap ${arr[i]} to ${arr[i+1]} is ${plain[i]}. high = ${fmt(st.high)}.`,{gap:i,tapes:tapes.map(t=>({...t})),c:p(`max(${o}, ${plain[i]}) = ${st.high}`,st.high>o?'t':'')})}
+ Object.assign(st,{i:undefined,car:{}});
+ P([L('for (int i = 0;')],`i = ${n-1}: ${n-1} < ${n-1} is false. high = ${st.high}, the answer if we added no stations.`,{i:n-1});
+ st.search=true;P([L('long double diff = 1e-6;')],'diff = 1e-6 = 0.000001. The search stops once low and high are closer than this.',{act:'honk'});
+ let it=0;
+ while(true){const w=st.high-st.low,go=w>1e-6;
+  P([L('while (high - low > diff)')],`high - low = ${width(w)}. Is it bigger than 0.000001? ${go?'Yes, so keep searching.':'No, precision reached, so stop.'}`,{top:true,loop:[[`high - low &gt; diff → ${width(w)} &gt; 0.000001`,go]]});
+  if(!go)break;it++;
+  Object.assign(st,{it,mid:(st.low+st.high)/2,cnt:undefined,cf:undefined,nib:undefined,gaps:[],ghosts:[],car:{}});const mid=st.mid,C=counts(arr,mid);
+  st.tapes=stick(0);
+  P([L('long double mid =')],`Iteration ${it}: mid = (${fmt(st.low)} + ${fmt(st.high)}) / 2 = ${fmt(mid)}. Can every piece be at most ${fmt(mid)}?`,{c:p(`(${fmt(st.low)} + ${fmt(st.high)}) / 2 = ${fmt(mid)}`,'a')});
+  if(it<=full){
+   st.fn=true;P([L('int cnt = numberOfGasStationsRequired')],`Ask the helper: how many stations do we need so no piece is longer than ${fmt(mid)}?`,{act:'honk'});
+   st.cf=0;P([H('int cnt = 0;')],'Inside the helper: cnt = 0.');
+   for(let i=1;i<n;i++){Object.assign(st,{i,nib:undefined,car:{gap:i-1,at:'start'},tapes:stick(i-1)});
+    P([H('for (int i = 1;')],`i = ${i}: look at the gap ${arr[i-1]} to ${arr[i]}.`,{gap:i-1});
+    const g=plain[i-1],q=g/mid,nib=Math.trunc(q),r=nib*mid,hit=g===r,was=st.gaps,sign=`${nib} × ${fmt(mid)} = ${fmt(r)}`;
+    // They land as the car passes, one for every length of the stick.
+    Object.assign(st,{nib,gaps:[...was,...Array(nib).fill(i-1)],car:{gap:i-1,at:'end'}});const roof=hit&&nib>0;
+    P([H('int numberInBetween =')],`${g} / ${fmt(mid)} = ${fmt(q)}, so numberInBetween = ${nib}.`,{gap:i-1,roof,sweep:nib?'gap':undefined,walk:nib,c:p(`${g} / ${fmt(mid)} = ${fmt(q)}`,'a')+`<i>→ whole part</i>`+p(nib,'t')});
+    P([H('if ((arr[i] - arr[i-1]) ==')],`Is ${g} == ${sign}? ${hit?'Yes, an exact fit.':'No.'}`,{gap:i-1,roof,ghosts:hit?[...st.ghosts,{gap:i-1,text:sign,here:true}]:st.ghosts,act:hit?undefined:'honk',c:p(`${g} == ${sign}`,hit?'d':'w')+`<i>→ ${hit?'true: one too many':'false'}</i>`});
+    if(hit){st.nib--;st.gaps=[...was,...Array(nib-1).fill(i-1)];st.ghosts=[...st.ghosts,{gap:i-1,text:sign}];P([H('numberInBetween--;')],`The last station would land on ${arr[i]}, which already exists. numberInBetween = ${st.nib}.`,{gap:i-1,c:p(`numberInBetween = ${st.nib}`,'t')})}
+    st.cf+=st.nib;P([H('cnt += numberInBetween;')],`This gap needs ${s_(st.nib,'station')}. cnt = ${st.cf}.`,{gap:i-1,act:'honk',c:p(`cnt = ${st.cf-st.nib} + ${st.nib} = ${st.cf}`,'t')})}
+   Object.assign(st,{i:undefined,car:{}});
+   P([H('for (int i = 1;')],`i = ${n}: ${n===2?'the only gap is':`all ${n-1} gaps are`} counted.`,{i:n});
+   P([H('return cnt;')],`The helper returns ${st.cf}.`,{act:'count'});
+   Object.assign(st,{fn:false,cnt:st.cf,cf:undefined,nib:undefined});
+   P([L('int cnt = numberOfGasStationsRequired')],`cnt = ${st.cnt}.`,{act:'honk'});
+  }else{
+   Object.assign(st,{cnt:sum(C),gaps:spread(C)});
+   P([L('int cnt = numberOfGasStationsRequired'),H('for (int i = 1;'),H('int numberInBetween ='),H('if ((arr[i] - arr[i-1]) =='),H('cnt += numberInBetween;'),H('return cnt;')],`The helper drives along the road once: ${n===2?'':`${C.join(' + ')} = `}${s_(st.cnt,'station')} for a limit of ${fmt(mid)}.${it===full+1?' It works as before, so from here each call takes one step.':''}`,{sweep:'road'});
+  }
+  const big=st.cnt>k;P([L('if (cnt > k)')],`Is ${st.cnt} > ${k}? ${big?'Yes.':'No.'}`,{act:big?'shrug':'cheer',c:p(`cnt &gt; k → ${st.cnt} &gt; ${k}`,big?'d':'t')+`<i>→ ${big?'true: mid is too short':'false: mid works'}</i>`});
+  if(big){st.low=mid;P([L('low = mid;')],`${s_(st.cnt,'station')} is more than ${k}, so ${fmt(mid)} is too small. low = ${fmt(st.low)}. Watch the axis zoom in on the new range.`)}
+  else{st.high=mid;P([L('else {'),L('high = mid;')],`${s_(st.cnt,'station')} ${st.cnt===1?'is':'are'} enough, so try something smaller. high = ${fmt(st.high)}. Watch the axis zoom in on the new range.`)}}
+ // The best answer, by serving the longest piece k times.
+ const h=plain.map(()=>0);for(let s=0;s<k;s++){const q=gasRoad.pieces(arr,h);h[q.indexOf(Math.max(...q))]++}const best=Math.max(...gasRoad.pieces(arr,h)),C=counts(arr,st.high),exact=st.high===best;
+ Object.assign(st,{mid:undefined,cnt:undefined,tapes:[],gaps:spread(C),ghosts:[],car:{end:true},far:st.high});
+ P([L('return high;')],`return high = ${fmt(st.high)}. ${exact?`The smallest possible maximum distance is ${fmt(best)}`:`That is within 0.000001 of the smallest possible maximum distance, ${fmt(best)}`}: ${n===2?'':C.join(' + ')+' = '}${s_(sum(C),'new station')}, and k = ${k}. ${it} tests, each with one drive past all n stations: O(n log(range / 0.000001)) time, O(1) extra space.`,{done:true,res:fmt(st.high),act:'party'});
+ st.total=it;S.forEach(s=>{s.total=it});
+ return S}
+// The number line of answers. It shows [low, high] and a little around it, so it zooms in as the range shrinks.
+const AY=290,LEFT=96,RIGHT=650;let shown=null,frame=0,ends=null;
+const wide=top=>[-0.05*top,1.05*top];
+function windowOf(s){const top=Math.max(s.high||0,...s.arr.slice(1).map((v,i)=>v-s.arr[i])),all=wide(top);s.axis=top;
+ if(!s.search||s.high-s.low<=0)return all;const pad=(s.high-s.low)*.4;return [Math.max(all[0],s.low-pad),Math.min(all[1],s.high+pad)]}
+function ticks([a,b],top){const raw=(b-a)/(b-a<1e-3?3:5),e=10**Math.floor(Math.log10(raw)),m=raw/e,step=(m<1.5?1:m<3.5?2:m<7.5?5:10)*e,dec=Math.max(0,-Math.floor(Math.log10(step)+1e-9)),out=[];
+ for(let v=Math.ceil(a/step)*step;v<=b+1e-15;v+=step)if(v>=-1e-12&&v<=top+1e-12)out.push([v,Math.abs(v)<1e-12?'0':v.toFixed(dec)]);return out}
+function axis(s,win,low,high){const T=V.text,X=v=>LEFT+(v-win[0])/(win[1]-win[0])*(RIGHT-LEFT),A='var(--text-accent)',PRO='var(--text-pro)',y=AY+56,line=(a,b,yy,st)=>`<line x1="${a}" y1="${yy}" x2="${b}" y2="${yy}" style="stroke:var(--border-strong);stroke-width:${st}"/>`;
+ const point=(v,t,c,h,side)=>{const x=Math.max(LEFT-4,Math.min(RIGHT+4,X(v)));return T(x+(side==='end'?-6:side==='start'?6:0),y-h,t,c,12,1,side)+`<path d="M${x} ${y-h+4}V${y-12}" style="stroke:${c};stroke-width:2"/><path d="M${x-5} ${y-14}h10l-5 8z" style="fill:${c}"/>`};
+ let g=T(10,y+4,'answer','',12,0,'start')+`<clipPath id="gs-clip"><rect x="${LEFT-5}" y="${y-10}" width="${RIGHT-LEFT+10}" height="20"/></clipPath><g clip-path="url(#gs-clip)">${line(Math.max(X(0),LEFT-5),Math.min(X(s.axis),RIGHT+5),y,2)}`;
+ if(high!==undefined)g+=`<rect x="${X(low)}" y="${y-6}" width="${Math.max(X(high)-X(low),2)}" height="12" rx="2" style="fill:var(--bg-accent);stroke:var(--border-accent)"/>`;
+ const marks=ticks(win,s.axis);g+=marks.map(([v])=>`<line x1="${X(v)}" y1="${y-4}" x2="${X(v)}" y2="${y+4}" style="stroke:var(--text-secondary)"/>`).join('')+'</g>'+marks.map(([v,t])=>T(X(v),y+20,t,'',11)).join('');
+ if(low!==undefined)g+=point(low,'low',A,26,'end');if(high!==undefined)g+=point(high,'high',PRO,26,'start');if(s.mid!==undefined)g+=point(s.mid,'mid',V.AMB,42,'middle');
+ if(high!==undefined)g+=T(LEFT,y+44,`high - low = ${width(s.high-s.low)}`,'',12,0,'start');
+ const zoom=(wide(s.axis)[1]-wide(s.axis)[0])/(win[1]-win[0]),m=v=>500+v/s.axis*150,a=m(Math.max(win[0],0)),b=m(Math.min(win[1],s.axis));
+ return g+T(488,y+44,`zoom ×${Math.round(zoom).toLocaleString('en-US')}`,'',11,0,'end')+line(500,650,y+40,2)+`<rect x="${a-1}" y="${y+34}" width="${Math.max(b-a,2)+2}" height="12" rx="2" style="fill:none;stroke:${A};stroke-width:1.5"/>`+T(500,y+58,'0','',10)+T(650,y+58,s.axis,'',10)}
+// low or high slides to its new place first, then the line zooms in on what is left.
+function zoom(svg,s,from,to,was){cancelAnimationFrame(frame);const g=svg.querySelector('.gs-axis'),ease=p=>p<.5?2*p*p:1-(2-2*p)**2/2,t0=performance.now(),slide=was&&was.high!==undefined&&(was.low!==s.low||was.high!==s.high)?320:0,turn=Math.abs((from[1]-from[0])/(to[1]-to[0])-1)>1e-6?560:0;
+ if(!slide&&!turn)return;const mix=(a,b,p)=>a+(b-a)*p;
+ const step=now=>{if(!g.isConnected)return;const t=Math.max(0,now-t0),p=slide?ease(Math.min(1,t/slide)):1,q=turn?ease(Math.max(0,Math.min(1,(t-slide)/turn))):1,f=from[1]-from[0],e=to[1]-to[0],w=f*(e/f)**q,c=mix((from[0]+from[1])/2,(to[0]+to[1])/2,q);
+  g.innerHTML=axis(s,q===1?to:[c-w/2,c+w/2],slide?mix(was.low,s.low,p):s.low,slide?mix(was.high,s.high,p):s.high);if(t<slide+turn)frame=requestAnimationFrame(step)};
+ step(t0)}
+function draw(s){const T=V.text;
+ if(V.free){const {arr,k}=MAIN,x=s.k,c=x?tenth(x):[],total=sum(c),bad=x&&total>k,note=x?[`limit ${x/10}: ${s_(total,'new station')}, ${over(total,k)}`,bad?'var(--text-danger)':'var(--text-success)']:undefined;
+  const v=G.scene({arr,k,gaps:spread(c),dist:x?x/10:undefined,values:true,note,reason:bad?`${total} > ${k}`:undefined,car:x&&!bad?{end:true}:bad?{gap:arr.length-2}:{},sweep:x?'road':undefined,act:!V.cur&&!x?'drop':s.end&&V.picked===undefined?'party':bad?'shrug':x?'cheer':undefined,
+   tapes:x?[{id:'mid',gap:0,len:x/10,text:`limit ${x/10}`,tone:'long',y:118,drop:x<10}]:[]});
+  return {...v,svg:v.svg+`<g transform="translate(0 44)">${V.row(s,{label:'limit',sub:'need',values:LIMITS,name:q=>q/10,val:need,unit:'',good:q=>need(q)<=k,words:['too many stations','enough'],hint:'click a limit to try it',aria:q=>`Try limit ${q/10}`,legend:[['danger','too many'],['success',`at most k = ${k}`],['','not known yet']]})}</g>`,height:420}}
+ const {arr,k}=s,used=s.fn?s.cf:s.cnt,bad=used>k,win=windowOf(s),from=shown&&shown.arr===arr?shown.win:win,was=shown&&shown.arr===arr&&s.search?shown:null;
+ const v=G.scene({...s,dist:s.done?s.far:s.mid,values:true,light:s.gap===undefined?{}:{[s.gap]:'accent'},reason:bad?`${used} > ${k}`:undefined,
+  tapes:(s.tapes||[]).map(t=>({...t,walk:s.walk})),note:s.done?undefined:s.it?[(used===undefined?'':`cnt = ${used} · `)+`iteration ${s.it} of ${s.total}`,used===undefined?V.AMB:bad?'var(--text-danger)':V.AMB]:undefined});
+ shown={arr,win,low:s.low,high:s.high};
+ return {...v,svg:v.svg+`<g data-own class="gs-axis">${axis(s,win,s.low,s.high)}</g>`+(s.done?G.answer(`longest piece = ${s.res}`):''),height:408,play:svg=>{v.play(svg);zoom(svg,s,from,win,was)}}}
+function cond(s){
+ if(V.free){const x=s.k;if(!x)return '<i>stations for a limit: drive, and build one whenever the limit is used up</i>';const c=need(x);return V.pill(s_(c,'new station'),'a')+'<i>&lt;=</i>'+V.pill(`k = ${MAIN.k}`,'p')+'<i>→</i>'+V.pill(c<=MAIN.k?'true: enough':'false: too many',c<=MAIN.k?'t':'d')}
+ return s.c||'<i>a limit works when it needs at most k new stations</i>'}
+const V=Observe.create({prefix:'gs',code,observations:OBS,draw,cond,skip:{text:'Skip iteration',to:s=>s.top},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN,99),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry(EX1,2),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2,2),pace:1700},{key:'road',tab:'Same road as the other pages',build:()=>dry(ROAD,3),pace:1700}],
+ probe:x=>{const c=need(x),{k}=MAIN;return {end:false,msg:`Limit ${x/10}: ${tenth(x).join(' + ')} = ${s_(c,'new station')}, and we have ${k}. ${c>k?'Too many. Try a longer limit.':x===5?'That works. A little less, 0.499, needs 8, so nothing below 0.5 works.':'That works. Is there a shorter limit that works too?'}`}},
+ vars:s=>V.free?[['limit',s.k&&s.k/10],['stations needed',s.k?need(s.k):undefined],['k',MAIN.k]]:[['low',fmt(s.low)],['high',fmt(s.high)],['mid',fmt(s.mid)],['i',s.i],['numberInBetween',s.nib],['cnt',s.fn?s.cf:s.cnt]]});
+const H=V.line,M=H('long double minimiseMaxDistance'),L=t=>H(t,M),G=gasRoad(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

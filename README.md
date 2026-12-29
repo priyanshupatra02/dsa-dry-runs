@@ -54,7 +54,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Find peak element | `arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0]` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element-brute-force.html), O(n)<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-peak-element.html), O(log n) |
 | Median of two sorted arrays | Odd: `A = [2, 4], B = [1, 3, 4]`<br>Even: `A = [7, 12, 14, 15], B = [1, 2, 3, 4, 9, 11]` | [Binary search](https://priyanshupatra02.github.io/dsa-dry-runs/median-two-sorted-arrays.html) |
 | Kth element of two sorted arrays | Ex 1: `a = [2, 3, 6, 7, 9], b = [1, 4, 8, 10], k = 5`<br>Ex 2: `a = [100, 112, 256, 349, 770], b = [72, 86, 113, 119, 265, 445, 892], k = 7` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-element-two-sorted-arrays.html), O(log min(k, n1)) |
-| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n)<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n)<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-binary-search.html), O(n log(range / ε)), on `arr = [1, 2, 3, 4, 5], k = 5` |
+| Minimise max distance to gas station | `arr = [1, 13, 17, 23], k = 5`<br>Ex 1: `arr = [1, 2, 3, 4, 5], k = 4`<br>Ex 2: `arr = [2, 12], k = 4` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-brute.html), O(k·n), with an Observe view<br>2. [Better Approach (Priority Queue)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-priority-queue.html), O(n log n + k log n), with an Observe view<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/gas-station-binary-search.html), O(n log(range / ε)), on `arr = [1, 2, 3, 4, 5], k = 5`, with an Observe view |
 
 ### Binary Search: 2D Arrays
 
@@ -93,6 +93,8 @@ shared/sprites.{js,css}        The site's own drawings: objects and characters w
 shared/cast.js                 Characters and props on top of the svg of pages that don't use observe.js: they walk, carry, shake and cheer between steps
 shared/mountain.js             The array as a mountain range with a goat and flags, used by both Find peak element pages
 shared/book-shelf.js           Animated books, desks and limit strip of the book allocation problem, used by both of its pages
+shared/gas-road.js             Animated road, stations, car and measuring tapes of the gas station problem, used by its three pages
+shared/track.js                Flights, landings, shakes and hops for the animated scenes: used by book-shelf.js and gas-road.js
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
 shared/observe.{js,css}        Observe view, four observations and animated characters, with the dry run around it
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug

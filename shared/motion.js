@@ -55,7 +55,7 @@
   function snapshot(root) {
     const html = new Map(), svgs = new Map(), paths = new Map();
     const walk = (n, path) => {
-      if (n.matches('button, input, script, style, .dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]')) return;
+      if (n.matches('button, input, script, style, .dr-nav, .dr-controls, .dr-grip, .dr-code-bar, [data-own]')) return;
       if (n.localName === 'svg') { svgs.set(path, readSvg(n)); paths.set(path, n); return; }
       html.set(path, { n, tag: n.localName, text: ownText(n), style: pick(getComputedStyle(n), HTML_STYLE) });
       [...n.children].forEach((c, i) => walk(c, `${path}/${i}`));
@@ -224,7 +224,7 @@
     const settle = () => {
       root.querySelectorAll('.dr-glide').forEach(bar => bar.remove());
       for (const a of root.getAnimations({ subtree: true })) {
-        if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]')) a.cancel();
+        if (!a.effect.target.closest('button, .dr-nav, .dr-controls, .dr-grip, .dr-code-bar, [data-own]')) a.cancel();
       }
     };
     let last = snapshot(root), lastRuns = runs(code), lastTime = 0, scrubbing = false, answered = answers(root).length > 0;
@@ -234,7 +234,7 @@
       setTimeout(() => { scrubbing = false; });
     }, true);
     new MutationObserver(records => {
-      const chrome = '.dr-nav, .dr-controls, .dr-grip, .dr-copy-bar, [data-own]';
+      const chrome = '.dr-nav, .dr-controls, .dr-grip, .dr-code-bar, [data-own]';
       if (records.every(r => r.target === root || r.target.classList?.contains('dr-side') || (r.target.nodeType === 1 ? r.target : r.target.parentElement)?.closest(chrome))) return;
       // A page that redraws only its svg frame after frame is running its own animation (gas station
       // binary search zooms its axis). Keep the snapshot current and leave the drawing alone.

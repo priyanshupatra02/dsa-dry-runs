@@ -1,108 +1,98 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Minimise max distance to gas station, priority queue</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/gas-road.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.pq{padding:1rem 0;font-size:14px}
-.pq-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.pq-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.pq-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.pq-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.pq-var b{font-weight:500;font-size:14px}
-</style>
-<div class="pq" data-dry-run="gas-station" data-prefix="pq">
-<h2 class="sr-only">Single-line-per-step dry run of the priority queue approach for minimise max distance to gas station on 1, 13, 17, 23 with k 5.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="pq-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="pq-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="pq-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="pq-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="pq-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="pq-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="pq-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="pq-svg" viewBox="0 0 680 335" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="pq-code" id="pq-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px" id="pq-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="gas-station" data-prefix="pq">
+<h2 class="sr-only">Minimise max distance to gas station with a priority queue, stations at 1, 13, 17 and 23 with k = 5 new ones, answer 3. First an observation view: build stations in the gaps, and line the gaps up with the longest piece in front. Then a line-by-line dry run of the code, and the two examples of the problem, answers 0.5 and 2.</h2>
 </div>
 <script>
-const arr=[1,13,17,23],K=5;
-const code=["long double minimiseMaxDistance(vector<int> &arr, int k) {","  int n = arr.size();","  vector<int> howMany(n - 1, 0);","  priority_queue<pair<long double, int>> pq;","  for (int i = 0; i < n - 1; i++)","    pq.push({arr[i + 1] - arr[i], i});","  for (int s = 1; s <= k; s++) {","    auto tp = pq.top(); pq.pop();","    int secInd = tp.second;","    howMany[secInd]++;","    long double diff = arr[secInd + 1] - arr[secInd];","    long double newLen = diff / (howMany[secInd] + 1);","    pq.push({newLen, secInd});","  }","  return pq.top().first;","}"];
-const f=x=>x===undefined?'–':(Number.isInteger(x)?String(x):x.toFixed(2));
-const pr=e=>`{${f(e[0])}, ${e[1]}}`;
-const srt=q=>q.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
-const S=[];const st={};const P=(line,msg,x)=>S.push(Object.assign({},st,{hm:st.hm?[...st.hm]:undefined,pq:st.pq?st.pq.map(e=>[...e]):undefined},{line,msg},x||{}));
-st.n=4;P(1,"n = arr.size() = 4, so there are n - 1 = 3 gaps: 12, 4 and 6.");
-st.hm=[0,0,0];P(2,"howMany = [0, 0, 0]. No new stations placed yet.");
-st.pq=[];P(3,"Create an empty max-heap of {section length, gap index}. The largest section always sits on top.");
-for(let i=0;i<3;i++){st.i=i;P(4,`i = ${i}: ${i} < 3 is true.`,{ai:i});
-const d=arr[i+1]-arr[i];st.pq.push([d,i]);srt(st.pq);
-P(5,`push {${d}, ${i}}: gap ${i} (${arr[i]} to ${arr[i+1]}) has length ${arr[i+1]} - ${arr[i]} = ${d}. The heap re-orders, and the top is ${pr(st.pq[0])}.`,{ai:i,pushed:`${d},${i}`})}
-st.i=3;P(4,"i = 3: 3 < 3 is false. The heap is built.");st.i=undefined;
-for(let s=1;s<=K;s++){st.s=s;st.tp=st.secInd=st.diff=st.newLen=undefined;
-P(6,`s = ${s}: ${s} <= 5 is true. Place station ${s}.`);
-const tp=st.pq.shift();st.tp=tp;const nx=st.pq[0];
-P(7,`tp = pq.top() = ${pr(tp)}, then pop it. No scan needed: the largest section is already on top.`+(nx&&nx[0]===tp[0]?` It ties with ${pr(nx)} on length, so pair compares the index next and the larger index (${tp[1]}) wins.`:""),{popped:true});
-st.secInd=tp[1];P(8,`secInd = tp.second = ${st.secInd}. That's the gap with the largest section.`,{hi:st.secInd});
-st.hm[st.secInd]++;P(9,`howMany[${st.secInd}]++ → howMany = [${st.hm.join(", ")}]. Station ${s} goes into gap ${st.secInd}.`,{hi:st.secInd,placed:st.secInd});
-const si=st.secInd;st.diff=arr[si+1]-arr[si];P(10,`diff = arr[${si+1}] - arr[${si}] = ${arr[si+1]} - ${arr[si]} = ${st.diff}.`,{hi:si,sa:si});
-st.newLen=st.diff/(st.hm[si]+1);P(11,`newLen = ${st.diff} / (howMany[${si}] + 1) = ${st.diff} / ${st.hm[si]+1} = ${f(st.newLen)}. Gap ${si} is now ${st.hm[si]+1} pieces of ${f(st.newLen)}.`,{hi:si,sa:si});
-st.pq.push([st.newLen,si]);srt(st.pq);
-P(12,`push {${f(st.newLen)}, ${si}} back. The heap re-orders, and the new top is ${pr(st.pq[0])}.`,{hi:si,pushed:`${st.newLen},${si}`})}
-st.s=6;st.tp=undefined;P(6,"s = 6: 6 <= 5 is false. All 5 stations placed.");
-P(14,`return pq.top().first = ${f(st.pq[0][0])}. The top is the largest section left, so it's the answer. No final scan needed.`,{done:true,ret:st.pq[0][0]});
-const codeEl=document.getElementById('pq-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});
-const sl=document.getElementById('pq-slider');sl.max=S.length-1;
-const AC=[90,190,290,390],HC=[140,240,340];
-function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:12px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function cell(cx,y,v,fl,stc){return `<rect x="${cx-30}" y="${y}" width="60" height="40" rx="6" style="fill:${fl};stroke:${stc};stroke-width:1"/><text x="${cx}" y="${y+26}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
-function draw(s){let h=`<text x="10" y="70" style="fill:var(--text-secondary);font-size:13px">arr</text>`;
-const a=s.ai!==undefined?s.ai:s.sa;const lab=s.ai!==undefined?['i','i + 1']:['secInd','secInd + 1'];
-arr.forEach((v,j)=>{const on=a!==undefined&&(j===a||j===a+1);h+=cell(AC[j],44,v,on?'var(--bg-accent)':'var(--surface-2)',on?'var(--border-accent)':'var(--border-strong)')+`<text x="${AC[j]}" y="98" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
-if(a!==undefined){h+=down(AC[a],16,44,lab[0],'var(--text-accent)')+down(AC[a+1],16,44,lab[1],'#7F77DD');
-h+=`<path d="M${AC[a]} 106 L${AC[a]} 112 L${AC[a+1]} 112 L${AC[a+1]} 106" style="fill:none;stroke:var(--border-stronger);stroke-width:1"/><text x="${HC[a]}" y="127" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">diff = ${arr[a+1]-arr[a]}</text>`}
-if(s.hm){h+=`<text x="10" y="196" style="fill:var(--text-secondary);font-size:13px">howMany</text>`;
-s.hm.forEach((v,j)=>{let fl='var(--surface-2)',sc='var(--border-strong)';if(s.placed===j){fl='var(--bg-success)';sc='var(--border-success)'}else if(s.hi===j||s.ai===j){fl='var(--bg-accent)';sc='var(--border-accent)'}
-h+=cell(HC[j],172,v,fl,sc)+`<text x="${HC[j]}" y="226" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
-if(s.hi!==undefined)h+=down(HC[s.hi],146,172,'secInd','var(--text-success)');
-else if(s.ai!==undefined)h+=down(HC[s.ai],146,172,'i','var(--text-accent)')}
-h+=`<rect x="445" y="8" width="225" height="230" rx="12" style="fill:none;stroke:var(--border);stroke-width:1"/><text x="460" y="30" style="fill:var(--text-primary);font-size:13px;font-weight:500">pq (max-heap)</text><text x="460" y="46" style="fill:var(--text-secondary);font-size:11px">{length, gap}, largest first</text>`;
-if(!s.pq)h+=`<text x="460" y="80" style="fill:var(--text-secondary);font-size:12px">not created yet</text>`;
-else if(!s.pq.length)h+=`<text x="460" y="80" style="fill:var(--text-secondary);font-size:12px">empty</text>`;
-else s.pq.forEach((e,q)=>{const y=56+q*36;const pu=s.pushed===`${e[0]},${e[1]}`;
-h+=`<rect${s.done&&q===0?' data-answer':''} x="500" y="${y}" width="155" height="30" rx="6" style="fill:${pu?'var(--bg-success)':'var(--surface-2)'};stroke:${q===0?'var(--text-accent)':'var(--border-strong)'};stroke-width:${q===0?2:1}"/><text x="577" y="${y+20}" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:500">${pr(e)}</text>`;
-if(q===0)h+=`<text x="462" y="${y+20}" style="fill:var(--text-accent);font-size:12px;font-weight:500">top →</text>`});
-if(s.tp){h+=`<line x1="460" y1="176" x2="655" y2="176" style="stroke:var(--border);stroke-width:1"/><text x="460" y="200" style="fill:var(--text-secondary);font-size:12px">tp (popped)</text><rect x="545" y="184" width="110" height="30" rx="6" style="fill:${s.popped?'var(--bg-warning)':'var(--bg-neutral)'};stroke:var(--border-strong);stroke-width:1"/><text x="600" y="204" text-anchor="middle" style="fill:var(--text-primary);font-size:14px;font-weight:500">${pr(s.tp)}</text>`}
-if(s.done)h+=`<text x="460" y="225" style="fill:var(--text-success);font-size:13px;font-weight:500">answer = top.first = ${f(s.ret)}</text>`;
-const things=[];const X=v=>60+(v-1)*(580/22);const hm=s.hm||[0,0,0];
-h+=`<line x1="10" y1="246" x2="670" y2="246" style="stroke:var(--border);stroke-width:1"/><line x1="${X(1)}" y1="292" x2="${X(23)}" y2="292" style="stroke:var(--border-strong);stroke-width:2"/>`;
-for(let i=0;i<3;i++){const L=(arr[i+1]-arr[i])/(hm[i]+1);const x1=X(arr[i]),x2=X(arr[i+1]);
-if(s.placed===i||s.hi===i)h+=`<rect x="${x1}" y="276" width="${x2-x1}" height="32" rx="4" style="fill:var(--bg-success)"/>`;
-h+=`<text x="${(x1+x2)/2}" y="268" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">piece ${f(L)}</text>`;
-for(let j=1;j<=hm[i];j++){const p=arr[i]+(arr[i+1]-arr[i])*j/(hm[i]+1);things.push({id:`n${i}-${j}`,t:'⛽+',at:[X(p),296],size:17});h+=`<text x="${X(p)}" y="324" text-anchor="middle" style="fill:var(--text-accent);font-size:11px">${f(p)}</text>`}}
-arr.forEach(v=>{things.push({id:`o${v}`,t:'⛽',at:[X(v),296],size:19});h+=`<text x="${X(v)}" y="324" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
-const svg=document.getElementById('pq-svg'),gap=s.placed??s.hi??s.ai;svg.innerHTML=h;
-cast('pq',svg,{things,actors:[{who:'🚗',feet:[gap===undefined?s.done?650:32:X(arr[gap])+24,298],size:20,mood:s.done||s.placed!==undefined?'happy':'',act:s.placed!==undefined}],party:s.done})}
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('pq-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));
-const v=[["n",s.n],["i",s.i],["s",s.s],["tp",s.tp?pr(s.tp):undefined],["secInd",s.secInd],["diff",s.diff],["newLen",s.newLen],["return",s.ret]];
-document.getElementById('pq-vars').innerHTML=v.map(([k,x])=>`<div class="pq-var"><span>${k}</span><b>${typeof x==='string'?x:f(x)}</b></div>`).join('');
-draw(s);sl.value=cur;document.getElementById('pq-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('pq-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('pq-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('pq-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('pq-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('pq-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1300)};
-render();
+const code=`long double minimiseMaxDistance(vector<int> &arr, int k) {
+  int n = arr.size();
+  vector<int> howMany(n - 1, 0);
+  priority_queue<pair<long double, int>> pq;
+  for (int i = 0; i < n - 1; i++)
+    pq.push({arr[i + 1] - arr[i], i});
+  for (int s = 1; s <= k; s++) {
+    auto tp = pq.top(); pq.pop();
+    int secInd = tp.second;
+    howMany[secInd]++;
+    long double diff = arr[secInd + 1] - arr[secInd];
+    long double newLen = diff / (howMany[secInd] + 1);
+    pq.push({newLen, secInd});
+  }
+  return pq.top().first;
+}`;
+const {fmt,and,ROAD,EX1,EX2}=gasRoad;
+const OBS=[
+ {t:'Always serve the longest piece',d:'A new station only shortens the pieces of its own gap. So it goes to the gap that has the longest piece.'},
+ {t:'One station changes one gap',d:'All other gaps keep their pieces. Looking at all of them again for every station is wasted work.'},
+ {t:'Line the gaps up, longest first',d:'Then nobody has to search: the gap to serve next always stands in front.'},
+ {t:'Serve the front, put it back',d:'Its pieces are shorter now, so it finds a new place in the line. At the end, the front piece is the answer.'},
+];
+function observe(){const S=[],{k}=ROAD;
+ const O=(gaps,msg,x)=>S.push({gaps,lines:[],msg,known:S.length?S[S.length-1].known:0,line:S.length?S[S.length-1].line:false,...x});
+ O([],G.watch.task);
+ O([0],'The flag 🚩 marks the longest piece, the 12 between 1 and 13. In any other gap a station would leave that 12 as it is. In the middle of this one it leaves two pieces of 6. Observation 1: always serve the gap with the longest piece, and keep its pieces equal.',{k:0,known:1,now:0});
+ O([0],'To place the next station we need the longest piece again. Do we have to measure every gap again? 13 to 17 still has its 4, and 17 to 23 its 6. Only the gap that got the station has changed. Observation 2: one station changes one gap. With 10,000 gaps, measuring all of them each time would be a lot of work for nothing.',{known:2,now:1});
+ O([0],'So let the gaps stand in a line, the longest piece in front: 6, 6, 4. Two have the same length, and either of them may go first. Observation 3: the gap to serve next is always the first one in the line.',{line:true,known:3,now:2});
+ O([0,2],'Serve the front, 17 to 23. Its pieces are now 3 long, so it goes back into the line behind the 4. The other two only move up. Observation 4: serve the front, put it back where it belongs.',{k:2,known:4,now:3});
+ O([0,2,0],'Again: 1 to 13 stands in front with 6. A second station makes three pieces of 4, and it goes back into the line.',{k:0});
+ O([0,2,0,1,0],'Two more times: 13 to 17 gets its first station, then 1 to 13 its third. All '+k+' are used. The piece in front is 3 long, and nothing in the line is longer, so 3 is the answer. A heap is such a line: the longest is always on top, and putting a gap back takes only about log2(n) moves. Press Next to watch the code do it.',{end:true});
+ return S}
+const pr=e=>`{${fmt(e[0])}, ${e[1]}}`;
+function dry(c){const {arr,k}=c,n=arr.length,S=[],st={known:4,arr,k,gaps:[],car:{}},hm=arr.slice(1).map(()=>0),plain=arr.slice(1).map((v,i)=>v-arr[i]),p=V.pill,Q=[];
+ // The longest piece is on top. pair compares the index next, and the larger index wins.
+ const sort=()=>Q.sort((a,b)=>b[0]-a[0]||b[1]-a[1]),P=(lines,msg,x)=>S.push({...st,hm:st.hm&&[...hm],pq:st.pq&&Q.map(e=>[...e]),msg,lines,...x});
+ const loop=(name,a,b,ok)=>p(`${name} → ${a} ${name.includes('=')?'&lt;=':'&lt;'} ${b}`,ok?'t':'w')+`<i>→ ${ok?'true':'false, exit loop'}</i>`;
+ P([L('long double minimiseMaxDistance')],`arr = [${arr.join(', ')}], k = ${k}. Build ${k} new stations so that the longest piece of road between two neighbours is as short as possible.`,{act:'drop'});
+ st.n=n;P([L('int n = arr.size();')],`n = arr.size() = ${n}, so there ${n===2?`is n - 1 = 1 gap, ${plain[0]} long`:`are n - 1 = ${n-1} gaps: ${and(plain)}`}.`,{act:'wave',tapes:plain.map((v,i)=>({id:i,gap:i,len:v,text:fmt(v)})),pull:110});
+ st.hm=true;P([L('vector<int> howMany')],`howMany = [${hm.join(', ')}]. No new stations placed yet.`,{act:'honk'});
+ st.pq=true;P([L('priority_queue<')],'Create an empty max-heap of {section length, gap index}. The largest section always sits on top.',{act:'honk'});
+ for(let i=0;i<n-1;i++){Object.assign(st,{i,car:{gap:i}});
+  P([L('for (int i = 0;')],`i = ${i}: ${i} < ${n-1} is true.`,{ai:i,c:loop('i &lt; n - 1',i,n-1,true)});
+  const d=plain[i];Q.push([d,i]);sort();
+  P([L('pq.push({arr[i + 1]')],`push {${d}, ${i}}: gap ${i} (${arr[i]} to ${arr[i+1]}) has length ${arr[i+1]} - ${arr[i]} = ${d}. The heap re-orders, and the top is ${pr(Q[0])}.`,{ai:i,pushed:i,tapes:[{id:i,gap:i,len:d,text:fmt(d),tone:'long'}],c:p(`push ${pr([d,i])}`,'t')})}
+ st.i=n-1;st.car={};P([L('for (int i = 0;')],`i = ${n-1}: ${n-1} < ${n-1} is false. The heap is built.`,{c:loop('i &lt; n - 1',n-1,n-1,false)});st.i=undefined;
+ for(let s=1;s<=k;s++){Object.assign(st,{s,tp:undefined,secInd:undefined,diff:undefined,newLen:undefined,cur:s-1});
+  P([L('for (int s = 1;')],`s = ${s}: ${s} <= ${k} is true. Place station ${s}.`,{act:'ready',c:loop('s &lt;= k',s,k,true)});
+  const tp=Q.shift(),nx=Q[0];st.tp=tp;const g=tp[1];
+  P([L('auto tp = pq.top();')],`tp = pq.top() = ${pr(tp)}, then pop it. No scan needed: the largest section is already on top.`+(nx&&nx[0]===tp[0]?` It ties with ${pr(nx)} on length, so pair compares the index next and the larger index (${g}) wins.`:''),{popped:true,c:p(`tp = ${pr(tp)}`,'a')});
+  Object.assign(st,{secInd:g,car:{gap:g}});P([L('int secInd = tp.second;')],`secInd = tp.second = ${g}. That's the gap with the largest section.`,{flag:g,c:p(`secInd = ${g}`,'a')});
+  hm[g]++;st.gaps=[...st.gaps,g];st.cur=undefined;P([L('howMany[secInd]++;')],`howMany[${g}]++ → howMany = [${hm.join(', ')}]. Station ${s} goes into gap ${g}.`,{placed:g,flag:undefined,c:p(`howMany[${g}] = ${hm[g]}`,'t')});
+  st.diff=plain[g];P([L('long double diff =')],`diff = arr[${g+1}] - arr[${g}] = ${arr[g+1]} - ${arr[g]} = ${st.diff}.`,{sa:g,tapes:[{id:'diff',gap:g,len:st.diff,text:`diff = ${st.diff}`}],c:p(`${arr[g+1]} - ${arr[g]} = ${st.diff}`,'a')});
+  st.newLen=st.diff/(hm[g]+1);const tape=[{id:'new',gap:g,len:st.newLen,text:fmt(st.newLen),tone:'long'}];
+  P([L('long double newLen =')],`newLen = ${st.diff} / (howMany[${g}] + 1) = ${st.diff} / ${hm[g]+1} = ${fmt(st.newLen)}. Gap ${g} is now ${hm[g]+1} pieces of ${fmt(st.newLen)}.`,{sa:g,tapes:tape,c:p(`${st.diff} / ${hm[g]+1} = ${fmt(st.newLen)}`,'a')});
+  Q.push([st.newLen,g]);sort();
+  P([L('pq.push({newLen, secInd});')],`push ${pr([st.newLen,g])} back. The heap re-orders, and the new top is ${pr(Q[0])}.`,{pushed:g,tapes:tape,c:p(`push ${pr([st.newLen,g])}`,'t')})}
+ Object.assign(st,{s:k+1,tp:undefined,secInd:undefined,diff:undefined,newLen:undefined,car:{}});
+ P([L('for (int s = 1;')],`s = ${k+1}: ${k+1} <= ${k} is false. All ${k} stations placed.`,{act:'count',c:loop('s &lt;= k',k+1,k,false)});
+ st.car={end:true};const top=Q[0][0];
+ P([L('return pq.top().first;')],`return pq.top().first = ${fmt(top)}. The top is the largest section left, so it's the answer. No final scan needed. Building the heap and k times a pop and a push: O(n log n + k log n) time, O(n) space.`,{done:true,res:fmt(top),act:'party',tapes:hm.map((h,i)=>({id:i,gap:i,len:plain[i]/(h+1),text:fmt(plain[i]/(h+1)),tone:plain[i]/(h+1)===top?'good':''}))});
+ return S}
+const HEAP=437;
+function draw(s){
+ if(V.free)return G.watch.draw(s);
+ const {arr,k}=s,A='var(--text-accent)',T=V.text,tone={},g=s.ai??s.sa??s.placed??(s.secInd!==undefined&&!s.placed?s.secInd:undefined),slots=arr.length-1,w=Math.min(150,V.AW/slots);
+ if(s.ai!==undefined||s.sa!==undefined)Object.assign(tone,{['arr'+g]:'accent',['arr'+(g+1)]:'accent'});if(g!==undefined&&s.hm)tone['many'+g]=s.placed!==undefined?'success':'accent';
+ const from=i=>({x:74+(((arr[i]+arr[i+1])/2-arr[0])/(arr[slots]-arr[0]))*572,y:150}),one=(e,x,y,more)=>({id:`g${e[1]}`,x,y,w:Math.min(112,w-6),h:30,lines:[[pr(e),13,1]],...more});
+ const cards=(s.pq||[]).map((e,q)=>one(e,V.AX+w*(q+.5),HEAP,{from:from(e[1]),mark:q?undefined:V.AMB,tone:s.done&&!q?'success':s.pushed===e[1]?'success':''}));
+ // The popped pair waits at the top right. When it is pushed back, the card itself returns to the heap.
+ if(s.tp&&s.pushed===undefined)cards.push(one(s.tp,604,47,{w:112,tone:'warning'}));
+ const v=G.scene({...s,cards,many:s.hm,places:true,legend:true,light:s.placed!==undefined?{[g]:'success'}:g!==undefined?{[g]:'accent'}:{},note:s.done||!s.s||s.s>k?undefined:[`station ${s.s} of ${k}`,V.AMB]});
+ const tags=s.ai!==undefined?[['i','arr',g,A],['i + 1','arr',g+1,'var(--text-pro)'],['i','many',g,A]]:s.sa!==undefined?[['secInd','arr',g,A],['+ 1','arr',g+1,'var(--text-pro)'],['secInd','many',g,A]]:s.secInd!==undefined?[['secInd','many',s.secInd,A]]:[];
+ let line='';if(s.pq){line=T(10,HEAP+4,'pq','',12,0,'start')+`<rect x="${V.AX-2}" y="${HEAP-20}" width="${w*slots+4}" height="40" rx="8" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/>`+(s.pq.length?T(V.AX+w/2,HEAP+36,'↑ top',V.AMB,12,1):T(V.AX+w*slots/2,HEAP+4,'empty','var(--text-muted)',12))+T(V.AX+V.AW,HEAP+36,'{piece length, gap}, longest first','var(--text-muted)',11,0,'end')}
+ return {...v,svg:G.arrays({arr,many:s.hm,tone,tags})+line+(s.tp&&s.pushed===undefined?T(540,51,'tp','',12,0,'end'):'')+v.svg+(s.done?G.answer(`longest piece = ${s.res}`):''),height:480}}
+const V=Observe.create({prefix:'pq',code,observations:OBS,draw,
+ cond:s=>V.free?G.watch.cond(s):s.c||'<i>the heap keeps the longest piece on top</i>',
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(ROAD),pace:1900},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1900},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1900}],
+ probe:i=>G.watch.probe(i),
+ vars:s=>V.free?G.watch.vars(s):[['n',s.n],['k',s.k],['i',s.i],['s',s.s],['tp',s.tp&&pr(s.tp)],['secInd',s.secInd],['diff',s.diff],['newLen',fmt(s.newLen)],['pq.top()',s.pq&&s.pq.length?pr(s.pq[0]):undefined]]});
+const L=V.line,G=gasRoad(V);G.watch=G.greedy(ROAD);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

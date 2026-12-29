@@ -1,105 +1,103 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Minimise max distance to gas station, brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/gas-road.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.gp{padding:1rem 0;font-size:14px}
-.gp-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.gp-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.gp-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.gp-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.gp-var b{font-weight:500;font-size:15px}
-</style>
-<div class="gp" data-dry-run="gas-station" data-prefix="gp">
-<h2 class="sr-only">Interactive dry run of the brute force minimise max distance code for arr 1, 13, 17, 23 and k 5, with arrow pointers on active indexes.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="gp-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="gp-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="gp-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="gp-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="gp-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="gp-count" style="font-size:13px;color:var(--text-secondary);min-width:74px;text-align:right">Step 1</span>
-</div>
-<div id="gp-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="gp-arr" viewBox="0 0 680 285" width="100%" style="display:block"></svg>
-<svg id="gp-line" viewBox="0 0 680 92" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="gp-code" id="gp-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px" id="gp-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="gas-station" data-prefix="gp">
+<h2 class="sr-only">Minimise max distance to gas station, brute force, stations at 1, 13, 17 and 23 with k = 5 new ones, answer 3. First an observation view: build stations in the gaps and see what happens to the longest piece of road. Then a line-by-line dry run of the code, and the two examples of the problem, answers 0.5 and 2.</h2>
 </div>
 <script>
-const arr=[1,13,17,23],K=5,N=4;
-const fmt=x=>x===undefined?'–':(Number.isInteger(x)?String(x):x.toFixed(2));
-const code=["long double minimiseMaxDistance(arr, k) {","  int n = arr.size();","  if (n < 2) return 0;","  vector<int> howMany(n - 1, 0);","  for (int s = 1; s <= k; s++) {","    long double maxSection = -1;","    int maxInd = -1;","    for (int i = 0; i < n - 1; i++) {","      long double diff = arr[i + 1] - arr[i];","      long double section = diff / (howMany[i] + 1);","      if (section > maxSection) {","        maxSection = section;","        maxInd = i;","      }","    }","    howMany[maxInd]++;","  }","  long double ans = 0;","  for (int i = 0; i < n - 1; i++) {","    long double diff = arr[i + 1] - arr[i];","    ans = max(ans, diff / (howMany[i] + 1));","  }","  return ans;","}"];
-const S=[];let hm=[0,0,0];
-S.push({lines:[1],n:4,msg:"n = arr.size() = 4."});
-S.push({lines:[2],n:4,msg:"n < 2 is false, so we continue."});
-S.push({lines:[3],n:4,hm:[...hm],msg:"howMany has n - 1 = 3 slots, one per gap: [0, 0, 0]. Gaps are 12, 4 and 6."});
-for(let s=1;s<=K;s++){let ms=-1,mi=-1;
-S.push({lines:[4,5,6],n:4,s,ms,mi,hm:[...hm],msg:`s = ${s}: placing station ${s} of ${K}. maxSection = -1, maxInd = -1.`});
-for(let i=0;i<N-1;i++){const d=arr[i+1]-arr[i],sec=d/(hm[i]+1),b=sec>ms;
-let m=`i = ${i}: diff = arr[${i+1}] - arr[${i}] = ${arr[i+1]} - ${arr[i]} = ${d}. section = ${d} / (howMany[${i}] + 1) = ${d} / ${hm[i]+1} = ${fmt(sec)}. `;
-const pm=ms;if(b){ms=sec;mi=i;m+=`${fmt(sec)} > ${fmt(pm)} is true, so maxSection = ${fmt(sec)}, maxInd = ${i}.`}
-else m+=`${fmt(sec)} > ${fmt(pm)} is false, so maxInd stays ${mi}.`+(sec===pm?" It's a tie, and strict > keeps the earlier gap.":"");
-S.push({lines:b?[7,8,9,10,11,12]:[7,8,9,10],n:4,s,i,d,sec,ms,mi,hm:[...hm],msg:m});}
-hm[mi]++;
-S.push({lines:[15],n:4,s,ms,mi,hm:[...hm],placed:mi,msg:`howMany[${mi}]++ puts station ${s} in gap ${mi}. howMany = [${hm.join(", ")}].`});}
-let ans=0;
-S.push({lines:[17],n:4,hm:[...hm],ans,fin:true,msg:`All ${K} stations placed, howMany = [${hm.join(", ")}]. ans = 0.`});
-for(let i=0;i<N-1;i++){const d=arr[i+1]-arr[i],sec=d/(hm[i]+1),o=ans;ans=Math.max(ans,sec);
-S.push({lines:[18,19,20],n:4,i,d,sec,ans,hm:[...hm],fin:true,msg:`i = ${i}: diff = ${d}, piece = ${d} / (${hm[i]} + 1) = ${fmt(sec)}. ans = max(${fmt(o)}, ${fmt(sec)}) = ${fmt(ans)}.`});}
-S.push({lines:[22],n:4,ans,hm:[...hm],fin:true,done:true,msg:`return ${fmt(ans)}. The minimised maximum distance between gas stations is ${fmt(ans)}.`});
-const codeEl=document.getElementById('gp-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});
-const sl=document.getElementById('gp-slider');sl.max=S.length-1;
-const AC=[145,245,345,445],HC=[195,295,395],CW=64;
-const I='var(--text-accent)',I1='#7F77DD',MX='var(--text-success)';
-function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function up(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl-15}" x2="${x}" y2="${yt+8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt+9} ${x+6},${yt+9} ${x},${yt}" style="fill:${c}"/>`}
-function cell(cx,y,v,fill,stroke){return `<rect x="${cx-CW/2}" y="${y}" width="${CW}" height="40" rx="6" style="fill:${fill};stroke:${stroke};stroke-width:1"/><text x="${cx}" y="${y+26}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
-function drawArr(s){let h='';const act=s.i!==undefined;
-h+=`<text x="20" y="75" style="fill:var(--text-secondary);font-size:13px">arr</text><text x="20" y="205" style="fill:var(--text-secondary);font-size:13px">howMany</text>`;
-arr.forEach((v,j)=>{const on=act&&(j===s.i||j===s.i+1);h+=cell(AC[j],50,v,on?'var(--bg-accent)':'var(--surface-2)',on?'var(--border-accent)':'var(--border-strong)');h+=`<text x="${AC[j]}" y="104" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
-if(act){h+=down(AC[s.i],18,50,'i',I)+down(AC[s.i+1],18,50,'i + 1',I1);
-const a=AC[s.i],b=AC[s.i+1];h+=`<path d="M${a} 110 L${a} 116 L${b} 116 L${b} 110" style="fill:none;stroke:var(--border-stronger);stroke-width:1"/><text x="${(a+b)/2}" y="131" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">diff = ${s.d}</text>`}
-for(let j=0;j<3;j++){const v=s.hm?s.hm[j]:'–';let f='var(--surface-2)',st='var(--border-strong)';
-if(s.placed===j){f='var(--bg-success)';st='var(--border-success)'}else if(act&&j===s.i){f='var(--bg-accent)';st='var(--border-accent)'}
-h+=cell(HC[j],180,v,f,st);h+=`<text x="${HC[j]+CW/2+6}" y="196" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`}
-if(act)h+=down(HC[s.i],150,180,'i',I);
-if(!s.fin&&s.mi!==undefined&&s.mi>=0)h+=up(HC[s.mi],276,222,'maxInd',MX);
-if(!s.fin&&s.mi===-1)h+=`<text x="480" y="252" style="fill:var(--text-secondary);font-size:12px">maxInd = -1 (no gap yet)</text>`;
-if(s.sec!==undefined)h+=`<text x="490" y="200" style="fill:var(--text-secondary);font-size:12px">${s.fin?'piece':'section'} = ${s.d} / ${s.hm[s.i]+1} = ${fmt(s.sec)}</text>`;
-document.getElementById('gp-arr').innerHTML=h}
-const X=v=>40+(v-1)*(600/22);
-function drawLine(s){const hmv=s.hm||[0,0,0],things=[];let h=`<line x1="${X(1)}" y1="40" x2="${X(23)}" y2="40" style="stroke:var(--border-strong);stroke-width:2"/>`;
-for(let i=0;i<3;i++){const a=X(arr[i]),b=X(arr[i+1]),L=(arr[i+1]-arr[i])/(hmv[i]+1);
-if(s.i===i)h+=`<rect x="${a}" y="26" width="${b-a}" height="28" rx="4" style="fill:var(--bg-accent)"/>`;
-if(s.placed===i)h+=`<rect x="${a}" y="26" width="${b-a}" height="28" rx="4" style="fill:var(--bg-success)"/>`;
-h+=`<text x="${(a+b)/2}" y="16" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">piece ${fmt(L)}</text>`;
-for(let j=1;j<=hmv[i];j++){const p=arr[i]+(arr[i+1]-arr[i])*j/(hmv[i]+1);things.push({id:`n${i}-${j}`,t:'⛽+',at:[X(p),44],size:17});h+=`<text x="${X(p)}" y="70" text-anchor="middle" style="fill:var(--text-accent);font-size:11px">${fmt(p)}</text>`}}
-arr.forEach(v=>{things.push({id:`o${v}`,t:'⛽',at:[X(v),44],size:19});h+=`<text x="${X(v)}" y="70" text-anchor="middle" style="fill:var(--text-primary);font-size:12px;font-weight:500">${v}</text>`});
-h+=`${Sprites.object('⛽',45,89,12)}<text x="54" y="88" style="fill:var(--text-secondary);font-size:11px">original station</text>${Sprites.object('⛽+',180,89,12)}<text x="191" y="88" style="fill:var(--text-secondary);font-size:11px">new station</text>`;
-const svg=document.getElementById('gp-line'),gap=s.placed??s.i;svg.innerHTML=h;
-cast('gp',svg,{things,actors:[{who:'🚗',feet:[gap===undefined?s.done?X(23)+22:16:X(arr[gap])+24,46],size:20,mood:s.done||s.placed!==undefined?'happy':'',act:s.placed!==undefined}],party:s.done})}
-let cur=0,timer=null;
-function render(){const s=S[cur];
-const m=document.getElementById('gp-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
-const v=[["n",s.n],["s",s.s],["i",s.i],["diff",s.d],["section",s.sec],["maxSection",s.ms],["maxInd",s.mi],["ans",s.ans]];
-document.getElementById('gp-vars').innerHTML=v.map(([k,x])=>`<div${s.done&&k==='ans'?' data-answer':''} class="gp-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
-drawArr(s);drawLine(s);sl.value=cur;document.getElementById('gp-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('gp-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('gp-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('gp-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('gp-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('gp-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+const code=`long double minimiseMaxDistance(arr, k) {
+  int n = arr.size();
+  if (n < 2) return 0;
+  vector<int> howMany(n - 1, 0);
+  for (int s = 1; s <= k; s++) {
+    long double maxSection = -1;
+    int maxInd = -1;
+    for (int i = 0; i < n - 1; i++) {
+      long double diff = arr[i + 1] - arr[i];
+      long double section = diff / (howMany[i] + 1);
+      if (section > maxSection) {
+        maxSection = section;
+        maxInd = i;
+      }
+    }
+    howMany[maxInd]++;
+  }
+  long double ans = 0;
+  for (int i = 0; i < n - 1; i++) {
+    long double diff = arr[i + 1] - arr[i];
+    ans = max(ans, diff / (howMany[i] + 1));
+  }
+  return ans;
+}`;
+const {fmt,and,pieces,ROAD,EX1,EX2}=gasRoad;
+const OBS=[
+ {t:'Only the longest piece counts',d:'The answer is the longest piece of road between two neighbouring stations. So that is the one to shorten.'},
+ {t:'A station helps one gap',d:'Build it in any other gap, and the longest piece stays as long as it was.'},
+ {t:'Space them evenly',d:'c new stations cut a gap into c + 1 pieces. The longest of them is shortest when all are equal: length / (c + 1).'},
+ {t:'So serve the longest piece, k times',d:'Look at every gap, find the longest piece, build one station there. Then look again.'},
+];
+function observe(){const S=[],{k}=ROAD;
+ const O=(gaps,msg,x)=>S.push({gaps,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O([],G.watch.task);
+ O([],'The three gaps are 12, 4 and 6 long. Think of a car that has to get from one station to the next: the piece of 12 is its problem, not the 4 or the 6. The flag 🚩 marks the longest piece. Observation 1: only the longest piece counts.',{known:1,now:0});
+ O([1],'Build the first station between 13 and 17. That gap now has two pieces of 2, but the piece of 12 is still there: nothing gained. Observation 2: a station only helps its own gap, so it belongs where the longest piece is.',{k:1,known:2,now:1});
+ O([0],'So take it to the gap 1 to 13. At 4 it would leave pieces of 3 and 9. In the middle, at 7, it leaves 6 and 6, and that is the best one station can do here. Observation 3: equal pieces are best, so c new stations turn a gap into c + 1 equal pieces.',{k:0,known:3,now:2});
+ O([0,0],'Now the pieces are 6, 4 and 6. Two gaps share the longest piece, so both need a station and either can go first. Serve 1 to 13 again: two stations, three pieces of 4. The one that was there moves over, because this is still a plan and nothing is built yet.',{k:0});
+ O([0,0,2],'The longest piece is now the 6 between 17 and 23. The third station cuts it into 3 and 3.',{k:2});
+ O([0,0,2,0,1],`Serve the longest piece two more times: 1 to 13 gets its third station, and 13 to 17 its first. All ${k} are used and no piece is longer than 3. Observation 4: serve the longest piece, ${k} times.`,{known:4,now:3});
+ O([0,0,2,0,1],'Can another plan beat 3? To get every piece below 3, the three gaps need at least 4, 1 and 2 new stations. That is 7, and we have 5. So 3 is the best possible. The code does the same: for each new station it looks at every gap once. Press Next to watch it.',{end:true,known:4,now:3});
+ return S}
+// gaps: the gap of every station that is built. tapes: the pieces measured in this round.
+function dry(c){const {arr,k}=c,n=arr.length,S=[],st={known:4,arr,k,gaps:[],car:{}},hm=arr.slice(1).map(()=>0),plain=arr.slice(1).map((v,i)=>v-arr[i]),p=V.pill;
+ const P=(lines,msg,x)=>S.push({...st,hm:st.hm&&[...hm],msg,lines,...x});
+ const all=(good,m)=>pieces(arr,hm).map((v,i)=>({id:i,gap:i,len:v,text:fmt(v),tone:good&&v===m?'good':''}));
+ P([L('long double minimiseMaxDistance')],`arr = [${arr.join(', ')}], k = ${k}. Build ${k} new stations so that the longest piece of road between two neighbours is as short as possible.`,{act:'drop'});
+ st.n=n;P([L('int n = arr.size();')],`n = arr.size() = ${n}.`,{act:'wave'});
+ P([L('if (n < 2) return 0;')],'n < 2 is false, so we continue.',{act:'honk',c:p(`n &lt; 2 → ${n} &lt; 2`,'w')+'<i>→ false</i>'});
+ st.hm=true;P([L('vector<int> howMany')],n===2?`howMany has n - 1 = 1 slot, for the only gap: [0]. That gap is ${plain[0]} long.`:`howMany has n - 1 = ${n-1} slots, one per gap: [${hm.join(', ')}]. Gaps are ${and(plain)}.`,{tapes:all(),pull:110});
+ for(let s=1;s<=k;s++){let ms=-1,mi=-1;const seen=[];
+  Object.assign(st,{s,ms,mi,flag:-1,cur:s-1,i:undefined,d:undefined,sec:undefined,car:{}});
+  P([L('for (int s = 1;'),L('long double maxSection = -1;'),L('int maxInd = -1;')],`s = ${s}: placing station ${s} of ${k}. maxSection = -1, maxInd = -1.`,{act:'ready',c:p(`s &lt;= k → ${s} &lt;= ${k}`,'t')+'<i>→ true</i>'});
+  for(let i=0;i<n-1;i++){const d=plain[i],sec=d/(hm[i]+1),b=sec>ms,pm=ms;
+   let m=`i = ${i}: diff = arr[${i+1}] - arr[${i}] = ${arr[i+1]} - ${arr[i]} = ${d}. section = ${d} / (howMany[${i}] + 1) = ${d} / ${hm[i]+1} = ${fmt(sec)}. `;
+   if(b){ms=sec;mi=i;m+=`${fmt(sec)} > ${fmt(pm)} is true, so maxSection = ${fmt(sec)}, maxInd = ${i}.`}
+   else m+=`${fmt(sec)} > ${fmt(pm)} is false, so maxInd stays ${mi}.`+(sec===pm?" It's a tie, and strict > keeps the earlier gap.":'');
+   if(b)seen.forEach(t=>{if(t.tone==='long')t.tone=''});
+   seen.push({id:i,gap:i,len:sec,text:b?fmt(sec):`${fmt(sec)} ≤ ${fmt(pm)}`,tone:b?'long':'bad'});
+   Object.assign(st,{i,d,sec,ms,mi,flag:mi,car:{gap:i}});
+   P([L('for (int i = 0;'),L('long double diff ='),L('long double section ='),L('if (section > maxSection)'),...(b?[L('maxSection = section;'),L('maxInd = i;')]:[])],m,{tapes:seen.map(t=>({...t})),c:p(`section = ${d} / ${hm[i]+1} = ${fmt(sec)}`,'a')+p(`section &gt; maxSection → ${fmt(sec)} &gt; ${fmt(pm)}`,b?'t':'d')+`<i>→ ${b?'true: new longest piece':'false'}</i>`})}
+  hm[mi]++;st.gaps=[...st.gaps,mi];
+  Object.assign(st,{i:undefined,d:undefined,sec:undefined,car:{gap:mi},cur:undefined});
+  P([L('howMany[maxInd]++;')],`howMany[${mi}]++ puts station ${s} in gap ${mi}. howMany = [${hm.join(', ')}].`,{placed:mi,c:p(`howMany[${mi}] = ${hm[mi]}`,'t')+`<i>${hm[mi]+1} equal pieces of ${fmt(plain[mi]/(hm[mi]+1))}</i>`})}
+ let ans=0;Object.assign(st,{s:undefined,ms:undefined,mi:undefined,flag:undefined,ans,car:{}});
+ P([L('long double ans = 0;')],`All ${k} stations placed, howMany = [${hm.join(', ')}]. ans = 0.`,{act:'count'});
+ const seen=[];
+ for(let i=0;i<n-1;i++){const d=plain[i],sec=d/(hm[i]+1),o=ans;ans=Math.max(ans,sec);
+  if(ans>o)seen.forEach(t=>{t.tone=''});seen.push({id:i,gap:i,len:sec,text:fmt(sec),tone:sec===ans?'long':''});
+  Object.assign(st,{i,d,sec,ans,car:{gap:i}});
+  P([L('for (int i = 0;',END),L('long double diff =',END),L('ans = max(')],`i = ${i}: diff = ${d}, piece = ${d} / (${hm[i]} + 1) = ${fmt(sec)}. ans = max(${fmt(o)}, ${fmt(sec)}) = ${fmt(ans)}.`,{tapes:seen.map(t=>({...t})),c:p(`${d} / ${hm[i]+1} = ${fmt(sec)}`,'a')+p(`ans = max(${fmt(o)}, ${fmt(sec)}) = ${fmt(ans)}`,ans>o?'t':'')})}
+ Object.assign(st,{i:undefined,d:undefined,sec:undefined,car:{end:true}});
+ P([L('return ans;')],`return ${fmt(ans)}. The minimised maximum distance between gas stations is ${fmt(ans)}. ${k} stations with ${n-1} gap${n===2?'':'s'} to look at each time: O(k * n) time, and O(n) space for howMany.`,{done:true,res:fmt(ans),act:'party',tapes:all(true,ans)});
+ return S}
+function draw(s){
+ if(V.free)return G.watch.draw(s);
+ const {arr,k,i}=s,A='var(--text-accent)',tone={};
+ if(i!==undefined)Object.assign(tone,{['arr'+i]:'accent',['arr'+(i+1)]:'accent',['many'+i]:'accent'});if(s.placed!==undefined)tone['many'+s.placed]='success';
+ const v=G.scene({...s,many:s.hm,places:true,legend:true,light:s.placed!==undefined?{[s.placed]:'success'}:i!==undefined?{[i]:'accent'}:{},note:s.done?undefined:s.s?[`station ${s.s} of ${k}`,V.AMB]:undefined});
+ const tags=i===undefined?[]:[['i','arr',i,A],['i + 1','arr',i+1,'var(--text-pro)'],['i','many',i,A]];if(s.mi>=0)tags.push(['maxInd','many',s.mi,V.AMB]);
+ return {...v,svg:G.arrays({arr,many:s.hm,tone,tags})+v.svg+(s.done?G.answer(`longest piece = ${s.res}`):''),height:408}}
+const V=Observe.create({prefix:'gp',code,observations:OBS,draw,
+ cond:s=>V.free?G.watch.cond(s):s.c||'<i>section = gap / (new stations in it + 1): one of its equal pieces</i>',
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(ROAD),pace:2000},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:2000},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:2000}],
+ probe:i=>G.watch.probe(i),
+ vars:s=>V.free?G.watch.vars(s):[['n',s.n],['k',s.k],['s',s.s],['i',s.i],['diff',s.d],['section',fmt(s.sec)],['maxSection',fmt(s.ms)],['maxInd',s.mi],['ans',fmt(s.ans)]]});
+const L=V.line,END=L('long double ans = 0;'),G=gasRoad(V);G.watch=G.greedy(ROAD);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

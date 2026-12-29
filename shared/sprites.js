@@ -6,6 +6,7 @@
 //   Sprites.actor('🧑‍🎨', mood, size)               a character around (0, 0). Moods: '' (resting), 'walk',
 //                                                  'act' (reaching or eating), 'happy', 'sad', 'asleep'
 //   Sprites.person({ look, hat, mood, ... })       the skeleton most characters share: feet at (0, 0), 50 high
+//   Sprites.livelyPump('⛽', mood)                 a pump around (0, 0) that can look worried while it moves
 //   Sprites.inline(html)                           a sentence with drawings in place of its emoji
 //   Sprites.confetti(layer, { x, y, w, h, delay })  one fall of confetti
 //   Sprites.has(emoji)
@@ -72,9 +73,11 @@ window.Sprites = (() => {
     '🕳': () => O(0, 3, 11, 5, '#15181F', line('#6E7687', 1.4)) + O(0, 4.4, 8, 2.8, '#000'),
   };
   // A pump; '⛽+' is one that was added.
-  const pump = (c, edge) => R(-8, -10, 12, 20.6, 1.8, c, line(edge)) + R(-9.6, 9.4, 15.2, 2.4, 1, edge) + R(-6, -8, 8, 5, 1, '#E6F7FF') + cute(-2, 1, 0.72) + L('M4 -4h2.6v9q0 2.4 2 2.4t2 -2.4v-9l-3 -3', edge, 1.6);
-  THINGS['⛽'] = () => pump('#E5484D', '#8E2328');
-  THINGS['⛽+'] = () => pump('#4C8DF0', '#2557A8');
+  const pump = (c, edge, look = cute(-2, 1, 0.72)) => R(-8, -10, 12, 20.6, 1.8, c, line(edge)) + R(-9.6, 9.4, 15.2, 2.4, 1, edge) + R(-6, -8, 8, 5, 1, '#E6F7FF') + look + L('M4 -4h2.6v9q0 2.4 2 2.4t2 -2.4v-9l-3 -3', edge, 1.6);
+  const PUMP = { '⛽': ['#E5484D', '#8E2328'], '⛽+': ['#4C8DF0', '#2557A8'] };
+  for (const t in PUMP) THINGS[t] = () => pump(...PUMP[t]);
+  // A pump with a mood, for a scene that moves it with shared/track.js: a shake swaps its two faces.
+  const livelyPump = (t, mood) => { const sad = mood === 'sad', side = (name, m, on) => `<g class="tk-${name}" opacity="${on ? 1 : 0}">${face(m, { white: true })}</g>`; return pump(...PUMP[t], G('translate(-2 1) scale(.72)', side('smile', sad ? '' : mood, !sad) + side('worry', 'sad', sad))); };
   THINGS['🪙'] = () => C(0, 0, 10, '#FFC93C', line('#A9781A', 1.2)) + C(0, 0, 7.4, '#FFDC73', line('#D9A62E', 0.8)) + cute(0, -0.6, 0.85, { white: false });
   // A fish swims to the left. It is its own character too, see BODIES.
   const fish = mood => `<g class="sp-tail" style="transform-origin:5px 0px">${P('M5 0l6.6 -5.4q-1.6 5.4 0 10.8z', '#F28A3C', line('#B3561A', 0.8))}</g>` + P('M-11.4 .6q3.4 -7.4 10.4 -7.4q6.4 0 8.4 6.8q-2 6.8 -8.4 6.8q-7 0 -10.4 -6.2z', '#FFA94D', line('#B3561A', 0.8)) + P('M-2 -6.6q3.4 -4 6.6 -2.4l-1.4 4z', '#F28A3C') + L('M-3.6 -4.4q2.4 4.4 0 9.2', '#F28A3C', 1.2) + P('M0 1q4 .4 3.4 3.4q-3.4 0 -3.4 -3.4z', '#F28A3C')
@@ -179,5 +182,5 @@ window.Sprites = (() => {
       n.animate([at(0, -14, 0, 1), at((i % 5 - 2) * 14, h * 0.5, 220 + i * 20, 1, 0.6), at(0, h * 0.85, 420 + i * 30, 0)], { duration: 1500, delay: delay + i * 23, fill: 'backwards' });
     });
   }
-  return { has, object, confetti, actor, person, face, inline, known };
+  return { has, object, livelyPump, confetti, actor, person, face, inline, known };
 })();

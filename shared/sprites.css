@@ -11,7 +11,8 @@
 .sp-walk g+g>.sp-leg{animation-direction:alternate-reverse}
 .sp-walk .sp-arm{animation:sp-arm .26s ease-in-out infinite alternate}
 .sp-chew{animation:sp-chew .2s ease-in-out infinite alternate}
-.sp-walk .sp-wheel{animation:sp-roll .35s linear infinite;transform-box:fill-box;transform-origin:center}
+.sp-wheel{transform-box:fill-box;transform-origin:center}
+.sp-walk .sp-wheel{animation:sp-roll .35s linear infinite}
 .sp-claw{animation:sp-tail .9s ease-in-out infinite alternate}
 .sp-act .sp-claw,.sp-happy .sp-claw{animation-duration:.18s}
 .sp-happy .sp-arm{animation:sp-wave .3s ease-in-out infinite alternate}

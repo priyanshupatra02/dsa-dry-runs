@@ -1,5 +1,5 @@
-// Book allocation as an animated scene, used by both of its pages. Load in <head> after observe.js
-// and sprites.js, and call it with the page's V: const B = bookShelf(V).
+// Book allocation as an animated scene, used by both of its pages. Load in <head> after observe.js,
+// sprites.js and track.js, and call it with the page's V: const B = bookShelf(V).
 //
 // Books and students are drawn here, not emoji. A book has a face, its page count, and is as thick as its
 // pages. A student sleeps until it is their turn, reaches for a book, shakes their head when it does not fit.
@@ -24,7 +24,7 @@ function bookShelf(V) {
   const { text: T, AX, AW, AMB } = V;
   const SHELF = 104, DESK = 302, TALL = 160, DEPTH = 6;
   const COLOR = ['#3B82D6', '#2E9E6B', '#D9534F', '#E08A2B', '#8B62C9', '#2AA3A3'], CREAM = '#FFF4DC', WOOD = '#9A6A43';
-  const tr = (x, y) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`, rot = r => `rotate(${r.toFixed(1)}deg)`;
+  const { tr, rot, show, appear, hop } = Track;
   // Arm poses as [shoulder, elbow] in degrees, for the left arm. The right arm is its mirror image.
   const ARM = { rest: [14, 6], up: [142, 14], shrug: [38, 92], reach: [88, 26] };
   let last = null, LONG = 80; // LONG: height of a standing book
@@ -32,17 +32,17 @@ function bookShelf(V) {
   // A book around (0, 0), standing up. Its spine is `t` wide. Rotated by -90 degrees it lies on its side;
   // face and number turn back by the same angle, so they can always be read.
   function book(i, pages, t, pose, { mark, mood }) {
-    const h = LONG / 2, w = t / 2, c = COLOR[i % COLOR.length], turned = g => `<g class="bs-un" style="transform:${rot(-pose.r)}">${g}</g>`;
+    const h = LONG / 2, w = t / 2, c = COLOR[i % COLOR.length], turned = g => `<g class="tk-un" style="transform:${rot(-pose.r)}">${g}</g>`;
     const eye = x => `<circle cx="${x}" cy="0" r="2.7" fill="#fff"/><circle cx="${x + 0.5}" cy="0.4" r="1.4" fill="#1b1b1b"/>`;
     const smile = mood === 'happy' ? '<path d="M-3.2 4.2h6.4q-.6 4-3.2 4t-3.2-4z" fill="#5b1a1a"/>' : '<path d="M-3 4.6q3 3.2 6 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>';
     const worry = '<path d="M-3 7.4q3 -3.4 6 0" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M-6 -4.4l3.4 -1.4M6 -4.4l-3.4 -1.4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>';
     const sad = mood === 'sad';
-    return `<g class="bs-book" data-book="${i}" style="transform:${tr(pose.x, pose.y)}"><g class="bs-squash"><g class="bs-turn" style="transform:${rot(pose.r)}">`
+    return `<g class="bs-book" data-book="${i}" style="transform:${tr(pose.x, pose.y)}"><g class="tk-squash"><g class="tk-turn" style="transform:${rot(pose.r)}">`
       + `<path d="M${-w + 1} ${-h}L${-w + DEPTH} ${-h - DEPTH}H${w + DEPTH - 1}L${w} ${-h}z" fill="${CREAM}"/><path d="M${-w + 3} ${-h - 1.8}H${w + 1.5}M${-w + 4.5} ${-h - 3.5}H${w + 3}" stroke="#c9b68c" stroke-width=".7"/>`
       + `<path d="M${w - 1} ${-h}L${w + DEPTH - 1} ${-h - DEPTH}V${h - DEPTH}L${w - 1} ${h}z" fill="${c}"/><path d="M${w - 1} ${-h}L${w + DEPTH - 1} ${-h - DEPTH}V${h - DEPTH}L${w - 1} ${h}z" fill="#000" opacity=".35"/>`
       + `<rect x="${-w}" y="${-h}" width="${t}" height="${LONG}" rx="3" fill="${c}"${mark ? ` stroke="${mark}" stroke-width="2.5"` : ''}/><rect x="${-w + 1.5}" y="${-h + 2}" width="2.5" height="${LONG - 4}" rx="1.2" fill="#fff" opacity=".28"/>`
       + `<path d="M${-w} ${-h + 6}h${t}M${-w} ${h - 6}h${t}" stroke="#F3D27A" stroke-width="2"/>`
-      + `<g style="transform:translate(0px,-17px) scale(1.2)">${turned(`<g class="sp-eyes">${eye(-3.9)}${eye(3.9)}</g><g class="bs-smile" opacity="${sad ? 0 : 1}">${smile}</g><g class="bs-worry" opacity="${sad ? 1 : 0}">${worry}</g>`)}</g>`
+      + `<g style="transform:translate(0px,-17px) scale(1.2)">${turned(`<g class="sp-eyes">${eye(-3.9)}${eye(3.9)}</g><g class="tk-smile" opacity="${sad ? 0 : 1}">${smile}</g><g class="tk-worry" opacity="${sad ? 1 : 0}">${worry}</g>`)}</g>`
       + `<g style="transform:translate(0px,14px) scale(1.2)">${turned(`<rect x="-8.5" y="-6.5" width="17" height="13" rx="2.5" fill="${CREAM}"/><text y="4" text-anchor="middle" style="fill:#3b2f1e;font-size:11px;font-weight:600">${pages}</text>`)}</g>`
       + '</g></g></g>';
   }
@@ -93,9 +93,6 @@ function bookShelf(V) {
   // The motion of one step. A track is a list of moments { t, x, y, r, sx, sy } for one book.
   function play(svg, o) {
     const root = svg.querySelector('.bs'), at = q => root.querySelector(q), same = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.r - b.r) < 1;
-    const show = (n, frames, options) => n && n.animate(frames, { fill: 'backwards', ...options });
-    const appear = (n, delay) => show(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, delay });
-    const hop = (n, delay, high = 7) => show(n, [{ transform: 'translateY(0px)' }, { transform: `translateY(${-high}px)`, easing: 'ease-in' }, { transform: 'translateY(0px)' }], { duration: 300, delay, easing: 'ease-out' });
     const part = (j, name) => [...root.querySelectorAll(`[data-desk="${j}"] .${name === 'student' ? 'bs' : 'sp'}-${name}`)], student = j => part(j, 'student')[0];
     // Move the arms to a pose and back to where they are at the end of the step. side: 0 left, 1 right.
     const arms = (j, name, delay, ms, side) => ['arm', 'fore'].forEach((q, k) => part(j, q).forEach((n, s) => {
@@ -105,34 +102,7 @@ function bookShelf(V) {
     }));
     const swing = (nodes, deg, delay, ms) => nodes.forEach((n, s) => show(n, [0, 1, -1, 1, -1, 0].map(k => ({ transform: `rotate(${k * deg * (s ? -1 : 1)}deg)` })), { duration: ms, delay, fill: 'none' }));
 
-    function track(i, from) {
-      const f = [{ t: 0, ...from }], end = () => f[f.length - 1], worried = [];
-      const me = {
-        now: () => end().t,
-        wait(t) { if (t > end().t) f.push({ ...end(), t }); return me; },
-        // An arc, sampled finely enough to look round. The book turns on the way.
-        fly(to, ms, lift) {
-          const a = end(), k = 14;
-          for (let q = 1; q <= k; q++) { const u = q / k, p = u * u * (3 - 2 * u); f.push({ t: a.t + ms * u, x: a.x + (to.x - a.x) * p, y: a.y + (to.y - a.y) * p - lift * 4 * p * (1 - p), r: a.r + (to.r - a.r) * p }); }
-          return me;
-        },
-        land(ms = 170) { const a = end(); f.push({ ...a, t: a.t + ms * 0.3, sx: 1.1, sy: 0.8 }, { ...a, t: a.t + ms * 0.65, sx: 0.96, sy: 1.08 }, { ...a, t: a.t + ms, sx: 1, sy: 1 }); return me; },
-        shake(ms) { const a = end(); [5, -5, 4, -4, 0].forEach((dx, q) => f.push({ ...a, x: a.x + dx, t: a.t + ms * (q + 1) / 5 })); worried.push([a.t, a.t + ms * 1.7]); return me; },
-        run() {
-          const total = end().t; if (!total) return;
-          const n = at(`[data-book="${i}"]`), go = (node, style) => node.animate(f.map(q => ({ ...style(q), offset: q.t / total })), { duration: total, fill: 'backwards' });
-          go(n, q => ({ transform: tr(q.x, q.y) }));
-          go(n.querySelector('.bs-squash'), q => ({ transform: `scale(${q.sx || 1}, ${q.sy || 1})` }));
-          go(n.querySelector('.bs-turn'), q => ({ transform: rot(q.r) }));
-          n.querySelectorAll('.bs-un').forEach(u => go(u, q => ({ transform: rot(-q.r) })));
-          for (const [a, b] of worried) {
-            show(n.querySelector('.bs-worry'), [{ opacity: 1 }, { opacity: 1 }], { duration: b - a, delay: a, fill: 'none' });
-            show(n.querySelector('.bs-smile'), [{ opacity: 0 }, { opacity: 0 }], { duration: b - a, delay: a, fill: 'none' });
-          }
-        },
-      };
-      return me;
-    }
+    const track = (i, from) => Track(at(`[data-book="${i}"]`), from);
 
     // The limit slides to its new height.
     if (o.limit && o.before.limit && o.before.limit !== o.limit) show(at('.bs-limit'), [{ transform: `translateY(${((o.limit - o.before.limit) * o.U).toFixed(1)}px)` }, { transform: 'translateY(0px)' }], { duration: 380, easing: 'ease-in-out' });
@@ -177,7 +147,7 @@ function bookShelf(V) {
         hop(student(pile), t, 4);
         appear(at(`[data-sum-of="${pile}"]`), t);
         const p = o.piles[pile];
-        for (const q of p.slice(0, p.indexOf(i))) show(at(`[data-book="${q}"] .bs-squash`), [{ transform: 'translateY(0px)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0px)' }], { duration: 190, delay: t, fill: 'none' });
+        for (const q of p.slice(0, p.indexOf(i))) show(at(`[data-book="${q}"] .tk-squash`), [{ transform: 'translateY(0px)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0px)' }], { duration: 190, delay: t, fill: 'none' });
       }
     });
     if (o.act === 'count') o.piles.forEach((_, j) => { hop(student(j), j * 170, 6); arms(j, 'up', j * 170, 420, 0); show(at(`[data-sum-of="${j}"]`), [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], { duration: 300, delay: j * 170 }); });
