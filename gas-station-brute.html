@@ -77,7 +77,7 @@ function dry(c){const {arr,k}=c,n=arr.length,S=[],st={known:4,arr,k,gaps:[],car:
    if(b){ms=sec;mi=i;m+=`${fmt(sec)} > ${fmt(pm)} is true, so maxSection = ${fmt(sec)}, maxInd = ${i}.`}
    else m+=`${fmt(sec)} > ${fmt(pm)} is false, so maxInd stays ${mi}.`+(sec===pm?" It's a tie, and strict > keeps the earlier gap.":'');
    if(b)seen.forEach(t=>{if(t.tone==='long')t.tone=''});
-   seen.push({id:i,gap:i,len:sec,text:b?fmt(sec):`${fmt(sec)} ≤ ${fmt(pm)}`,tone:b?'long':'bad'});
+   seen.push({id:i,gap:i,len:sec,text:b?fmt(sec):`${fmt(sec)} > ${fmt(pm)} ✗`,tone:b?'long':'bad'});
    Object.assign(st,{i,d,sec,ms,mi,flag:mi,car:{gap:i}});
    P([L('for (int i = 0;'),L('long double diff ='),L('long double section ='),L('if (section > maxSection)'),...(b?[L('maxSection = section;'),L('maxInd = i;')]:[])],m,{tapes:seen.map(t=>({...t})),c:p(`section = ${d} / ${hm[i]+1} = ${fmt(sec)}`,'a')+p(`section &gt; maxSection → ${fmt(sec)} &gt; ${fmt(pm)}`,b?'t':'d')+`<i>→ ${b?'true: new longest piece':'false'}</i>`})}
   hm[mi]++;st.gaps=[...st.gaps,mi];
