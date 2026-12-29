@@ -1,55 +1,15 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find out how many times the array is rotated</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find out how many times the array is rotated</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.kr{padding:1rem 0;font-size:14px}
-.kr-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.kr-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.kr-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.kr-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.kr-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.kr-var b{font-weight:500;font-size:14px}
-.kr-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.kr-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.kr-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.kr-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.kr-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.kr-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
-.kr-cond i{font-style:normal;color:var(--text-muted)}
-.kr-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.kr-cases button{font-size:13px}
-.kr-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="kr" data-dry-run="array-rotation-count" data-prefix="kr">
-<h2 class="sr-only">Line-by-line dry run of counting how many times a sorted array of distinct values was right rotated, by finding the index of its minimum with binary search. [4, 5, 6, 7, 0, 1, 2, 3] gives 4, [3, 4, 5, 1, 2] gives 3, [4, 5, 1, 2] gives 2. Extra case: [5, 1, 2, 3, 4] gives 1 and uses the right-half-sorted branch.</h2>
-<div class="kr-cases" id="kr-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="kr-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="kr-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="kr-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="kr-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="kr-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="kr-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="kr-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="kr-svg" viewBox="0 0 680 296" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="kr-cond" id="kr-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="kr-code" id="kr-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="kr-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-out-how-many-times-the-array-is-rotated" data-prefix="kr">
+<h2 class="sr-only">Count how many times a sorted array was rotated: the index of its smallest value. First an observation view that rotates a row and lets a penguin look for the smallest number. Then a line-by-line dry run of the binary search on four inputs.</h2>
 </div>
 <script>
-const CASES={
- ex1:{tab:'Example 1',nums:[4,5,6,7,0,1,2,3]},
- ex2:{tab:'Example 2',nums:[3,4,5,1,2]},
- ex3:{tab:'Your turn',nums:[4,5,1,2]},
- right:{tab:'Extra: right half sorted',nums:[5,1,2,3,4]},
-};
 const code=`//OPTIMAL APPROACH - Binary Search
 class Solution {
 public:
@@ -79,19 +39,28 @@ public:
         }
         return index;
     }
-};`.split('\n');
-const isCm=code.map(t=>t.trim().startsWith('//'));
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-let nums,n,S,st,which;
-const list=a=>`[${a.join(', ')}]`;
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),elim:st.elim.slice()},x||{}));
-const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)};
-const left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
-const MAX='INT_MAX',lt=v=>st.ans===MAX||v<st.ans;
-function build(key){
- ({nums}=CASES[key]);n=nums.length;S=[];
- st={elim:[],it:0};
+};`;
+const CASES={ex1:[4,5,6,7,0,1,2,3],ex2:[3,4,5,1,2],ex3:[4,5,1,2],right:[5,1,2,3,4]},NUMS=CASES.ex1,MAX='INT_MAX';
+const list=a=>`[${a.join(', ')}]`,turn=(a,r)=>a.map((_,i)=>a[(i-r+a.length)%a.length]);
+const OBS=[
+ {t:'The smallest number tells it',d:'It starts at index 0, and every rotation moves it one place to the right. So the answer is its index.'},
+ {t:'One side always rises',d:'The row falls in only one place, so from anywhere at least one side goes up all the way.'},
+ {t:'A rising side starts with its smallest',d:'So look at its first number only, and write it down when it beats the best so far.'},
+ {t:'So one look drops half',d:'The rising side is done. Anything smaller must be on the other side, so go on there.'},
+];
+const look=(a,i,lo,hi)=>a[lo]<=a[i]?{side:'left',half:[lo,i],min:lo}:{side:'right',half:[i,hi],min:i};
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,a:NUMS,...x}),up=[...NUMS].sort((a,b)=>a-b);
+ O(undefined,'A sorted row: 0 to 7. One rotation takes the last number and puts it in front of all the others. Press Next to see one.',{a:up,r:0});
+ O(undefined,'1 rotation: 7 jumps to the front and everyone else moves one place to the right. The smallest number, 0, went from index 0 to index 1.',{a:turn(up,1),r:1});
+ O(undefined,'4 rotations: 0 is at index 4 now. Observation 1: every rotation moves the smallest number one place, so its index is the number of rotations. Find the smallest number, and you are done.',{r:4,known:1,now:0});
+ O(3,'The penguin 🐧 looks at index 3, a 7. The left side goes from 4 up to 7. The row falls only once, so if the ends are in order, there is no fall in between. Observation 2: one side always rises.',{known:2,now:1,half:true});
+ O(3,'What is the smallest number on the rising left side? Its first one, 4. No need to look at 5, 6 or 7. Plant the flag there. Observation 3: a rising side starts with its smallest number.',{known:3,now:2,half:true,flag:0});
+ O(3,'The left side is done, so drop it. If something is smaller than 4, it is on the right. Observation 4: one look drops half.',{known:4,now:3,half:true,flag:0,drop:[0,3]});
+ O(5,'Look again in the middle of the rest. The left side of it is 0, 1: rising, and it starts with 0. That beats 4, so the flag moves to index 4.',{known:4,now:3,drop:[0,3],sub:[4,7],half:true,flag:4});
+ O(4,'Only 2 and 3 are left, and they start with 2, so nothing beats 0. The smallest number is at index 4: the row was rotated 4 times. Press Next to watch the code.',{known:4,now:3,flag:4,end:true});
+ return S}
+function dry(nums){const S=[],n=nums.length,st={known:4,a:nums,elim:[],it:0},P=(ts,msg,x)=>S.push({...st,elim:[...st.elim],msg,lines:ts.map(t=>typeof t==='number'?t:L(t)),...x});
+ const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)},left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`,lt=v=>st.ans===MAX||v<st.ans;
  P(['int findKRotation('],`nums = ${list(nums)}. Each right rotation moves the last element to the front, so after r rotations the original first element, the minimum, sits at index r. Number of rotations = index of the minimum.`);
  st.n=n;P(['int n = nums.size();'],`n = nums.size() = ${n}.`);
  st.low=0;P(['int low = 0;'],'low = 0: the search range starts at the first index.');
@@ -107,68 +76,37 @@ function build(key){
   if(ls){st.half=[st.low,m];st.side='left'}
   P(['if(nums[low] <= nums[mid])'],ls?`nums[low] = ${a} ≤ nums[mid] = ${v}: true, so the left half [${st.low}..${m}] is sorted. Its smallest value is its first one, nums[low] = ${a}.`:`nums[low] = ${a} ≤ nums[mid] = ${v}: false. The rotation drop is inside the left half, so the right half must be the sorted one.`,{test:'sorted',yes:ls,lv:a});
   if(!ls){st.half=[m,st.high];st.side='right';P(['}else{'],`else: the right half [${m}..${st.high}] is sorted. Its smallest value is its first one, nums[mid] = ${v}.`)}
-  const c=ls?a:v,ci=ls?st.low:m,nm=ls?'low':'mid',at=LN(`if(nums[${nm}] < ans)`),yes=lt(c),old=st.ans;
-  P([at],`Is nums[${nm}] = ${c} smaller than ans = ${old}? ${yes?'Yes, so it is the new minimum.':'No, keep the current minimum.'}`,{test:'min',yes,c,nm,old});
+  const c=ls?a:v,ci=ls?st.low:m,nm=ls?'low':'mid',at=L(`if(nums[${nm}] < ans)`),yes=lt(c),old=st.ans;
+  P([at],`Is nums[${nm}] = ${c} smaller than ans = ${old}? ${yes?'Yes, so it is the new minimum.':'No, keep the current minimum.'}`,{test:'min',yes,v:c,nm,old,at:ci});
   if(yes){
-   const setI=()=>{st.index=ci;P([LN(`index = ${nm};`,at)],`index = ${nm} = ${ci}: the new minimum sits here.`)},setA=()=>{st.ans=c;P([LN(`ans = nums[${nm}];`,at)],`ans = nums[${nm}] = ${c}${old===MAX?'':` (was ${old})`}: smallest value so far.`)};
+   const setI=()=>{st.index=ci;P([L(`index = ${nm};`,at)],`index = ${nm} = ${ci}: the new minimum sits here.`,{at:ci})},setA=()=>{st.ans=c;P([L(`ans = nums[${nm}];`,at)],`ans = nums[${nm}] = ${c}${old===MAX?'':` (was ${old})`}: smallest value so far.`,{at:ci})};
    if(ls){setI();setA()}else{setA();setI()}
   }
-  if(ls){const o=st.low;drop(o,m);st.low=m+1;P([LN('low = mid + 1;')],`low = mid + 1 = ${st.low}: the left half's minimum is already checked, so drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`)}
-  else{const o=st.high;drop(m,o);st.high=m-1;P([LN('high = mid - 1;')],`high = mid - 1 = ${st.high}: the right half's minimum is already checked, so drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`)}
+  if(ls){const o=st.low;drop(o,m);st.low=m+1;P([L('low = mid + 1;')],`low = mid + 1 = ${st.low}: the left half's minimum is already checked, so drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`)}
+  else{const o=st.high;drop(m,o);st.high=m-1;P([L('high = mid - 1;')],`high = mid - 1 = ${st.high}: the right half's minimum is already checked, so drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`)}
  }
  st.res=st.index;P(['return index;'],`return ${st.index}: the minimum ${st.ans} is at index ${st.index}, so the array was rotated ${st.index} time${st.index===1?'':'s'}. ${st.it} iteration${st.it===1?'':'s'}, O(log n) time, O(1) extra space.`,{done:true});
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('kr-code'),lineEls=[],sl=document.getElementById('kr-slider');
-const AMB='#BA7517',CW=64,BW=56,AX=104,AY=130,BASE=AY-10,BX=i=>AX+i*CW,BM=i=>BX(i)+BW/2,H=v=>10+v*9;
-function draw(s){let h='';const on=Math.max(0,Math.min(n-1,s.res??s.mid??s.low??0));const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- const inHalf=i=>s.half&&i>=s.half[0]&&i<=s.half[1];
- h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
- nums.forEach((v,i)=>{const isMid=s.mid===i,isMin=s.index===i,hit=s.res===i,dim=s.elim.includes(i)&&!isMid&&!isMin;
-  const k=hit?'success':isMid?'warning':isMin?'pro':inHalf(i)?'accent':null;
-  const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  // Bar height = value, so a sorted half reads as a rising staircase.
-  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+10}" y="${BASE-H(v)}" width="${BW-20}" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect${s.done&&hit?' data-answer':''} x="${BX(i)}" y="${AY}" width="${BW}" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
- // Smallest value so far: its level across the bars, and a tag on the bar that holds it.
- if(s.ans===MAX)h+=T(AX,-20,'ans = INT_MAX (nothing recorded yet)','var(--text-pro)',12,1,'start');
- else if(s.ans!==undefined){const y=BASE-H(s.ans);h+=`<path d="M${AX} ${y}H${BX(n)-CW+BW}" style="stroke:var(--text-pro);stroke-width:1.5;stroke-dasharray:4 4;fill:none"/>`+T(AX-18,y+4,`ans = ${s.ans}`,'var(--text-pro)',13,1,'end')}
- if(s.index>=0)h+=T(BM(s.index)+(on===s.index?24:0),BASE-H(nums[s.index])-20,'index','var(--text-pro)',12,1);
- const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
- const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+12:BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
- if(s.half){const[a,b]=s.half,y=AY+122;h+=`<path d="M${BX(a)} ${y-5}V${y}H${BX(b)+BW}V${y-5}" style="stroke:var(--text-accent);stroke-width:1.5;fill:none"/>`+T((BX(a)+BX(b)+BW)/2,y+18,`${s.side} half sorted`,'var(--text-accent)',12,1)}
- const svg=document.getElementById('kr-svg');svg.innerHTML=h;
- cast('kr'+which,svg,{room:34,actors:[{who:'🐧',feet:[BM(on),BASE-H(nums[on])],mood:s.done?'happy':s.test==='min'&&s.yes?'happy':''}],things:s.index>=0?[{id:'min',t:'🚩',at:[BM(s.index)+(on===s.index?22:0),BASE-H(nums[s.index])],size:18}]:[],party:s.done&&s.res!==-1&&s.res!==false});
- const cond=document.getElementById('kr-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,c=s.yes?'t':'w';
- if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
- else if(s.test==='sorted')cond.innerHTML=pill(`nums[low] <= nums[mid] → ${s.lv} <= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`;
- else if(s.test==='min')cond.innerHTML=pill(`nums[${s.nm}] < ans → ${s.c} < ${s.old}`,c)+`<i>→ ${s.yes?'true: new minimum':'false: keep ans'}</i>`;
- else if(s.done)cond.innerHTML=pill(`return ${s.res}`,'t');
- else cond.innerHTML='<i>find the sorted half → its first value is its minimum → record it, search the other half</i>'}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('kr-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const at=i=>i===undefined?undefined:nums[i],v=[["low",s.low],["mid",s.mid],["high",s.high],["nums[low]",at(s.low)],["nums[mid]",at(s.mid)],["sorted half",s.side],["ans",s.ans],["index",s.index],["iteration",s.it||undefined]];
- const r='success';
- document.getElementById('kr-vars').innerHTML=v.map(([k,x])=>`<div class="kr-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="kr-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('kr-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('kr-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#kr-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
-document.getElementById('kr-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('kr-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('kr-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('kr-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('kr-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('kr-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+ return S}
+function draw(s){const {text:T,AX,AW,TOP}=V,free=V.free,nums=s.a,n=nums.length,PRO='var(--text-pro)';let o,flag;
+ if(free){const i=s.k,[lo,hi]=s.sub||[0,n-1],r=i===undefined?null:look(nums,i,lo,hi);flag=s.flag;
+  o={on:s.end?flag:i??n-1,mid:s.end?undefined:i,hit:s.end?flag:undefined,mood:s.end||s.flag!==undefined?'happy':'',gone:j=>s.drop&&j!==flag&&j>=s.drop[0]&&j<=s.drop[1],kind:j=>s.half&&j>=r.half[0]&&j<=r.half[1]?'accent':s.r!==undefined&&nums[j]===0?'pro':'',
+   span:s.half?[...r.half,`${r.side} side rises: ${nums[r.half[0]]} to ${nums[r.half[1]]}`]:undefined,pick:j=>`Look at index ${j}`,party:s.end&&V.picked===undefined,ids:nums}}
+ else{const eq=s.test==='min';flag=s.index>=0?s.index:undefined;
+  o={on:Math.max(0,Math.min(n-1,s.res??s.at??s.mid??s.low??0)),low:s.low,high:s.high,mid:s.mid,hit:s.res,mood:s.done||eq&&s.yes?'happy':'',bad:eq&&!s.yes,party:s.done,tags:flag===undefined?[]:[['index',flag,PRO]],
+   say:eq?[s.yes?`${s.v} < ${s.old}`:`${s.v} ≥ ${s.old}`,s.yes?'success':'danger']:undefined,gone:j=>j!==flag&&s.elim.includes(j),kind:j=>j===flag?'pro':s.half&&j>=s.half[0]&&j<=s.half[1]?'accent':'',
+   levels:s.ans===undefined||s.ans===MAX?[]:[[s.ans,`ans = ${s.ans}`,PRO]],span:s.half?[...s.half,`${s.side} half sorted`]:undefined,ids:nums}}
+ const r=R({key:free?'turn':list(nums),nums,who:'🐧',things:g=>flag===undefined?[]:[{id:'flag',x:g.X(flag)+(o.on===flag?20:4),y:g.top(flag),from:[g.X(o.on),g.top(o.on)-20],art:V.emoji(0,0,'🚩',21),lift:26,after:'who'}],...o});
+ const note=free?s.r===undefined?'':`${s.r} rotation${s.r===1?'':'s'}: 0 is at index ${s.r}`:s.ans===MAX?'ans = INT_MAX (nothing recorded yet)':'';
+ return {svg:T(AX+AW,TOP,note,PRO,12,1,'end')+r.svg+(free?T(AX+AW/2,318,'Click an index to look at it','var(--text-muted)',12):'')+V.legend([['accent','rising side'],['warning',free?'the penguin':'mid'],['pro',free?'smallest number':'smallest so far'],['success','answer']],AX,336),play:r.play,height:352}}
+const V=Observe.create({prefix:'kr',code,observations:OBS,draw,skip:{text:'Skip iteration',to:s=>s.chk},
+ cond:s=>{const {pill}=V;if(V.free){const i=s.k;if(i===undefined)return '<i>rotations = index of the smallest number</i>';if(s.end)return pill('smallest number 0','p')+'<i>→</i>'+pill('index 4: 4 rotations','t');const [lo,hi]=s.sub||[0,7],r=look(NUMS,i,lo,hi);return pill(`${r.side} side rises: ${NUMS[r.half[0]]} to ${NUMS[r.half[1]]}`,'a')+'<i>→</i>'+pill(`its smallest is ${NUMS[r.min]}`,'p')+`<i>→ look on the ${r.side==='left'?'right':'left'}</i>`}
+  const v=s.a[s.mid],c=s.yes?'t':'w';
+  return s.test==='sorted'?pill(`nums[low] &lt;= nums[mid] → ${s.lv} &lt;= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`:s.test==='min'?pill(`nums[${s.nm}] &lt; ans → ${s.v} &lt; ${s.old}`,c)+`<i>→ ${s.yes?'true: new minimum':'false: keep ans'}</i>`:'<i>find the sorted half → its first value is its minimum → record it, search the other half</i>'},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.ex1),pace:2000},{key:'ex2',tab:'Example 2',build:()=>dry(CASES.ex2),pace:2000},{key:'ex3',tab:'Your turn',build:()=>dry(CASES.ex3),pace:2000},{key:'right',tab:'Extra: right half sorted',build:()=>dry(CASES.right),pace:2000}],
+ probe:i=>{const r=look(NUMS,i,0,7),m=NUMS[r.min];return {a:NUMS,r:undefined,sub:undefined,end:false,half:true,flag:r.min,drop:r.half,msg:`Index ${i} holds ${NUMS[i]}. The ${r.side} side rises from ${NUMS[r.half[0]]} to ${NUMS[r.half[1]]}, so its smallest number is the first one, ${m} at index ${r.min}. ${r.min===4?'Nothing in the row is smaller, so 4 rotations.':`Anything smaller is on the ${r.side==='left'?'right':'left'}.`}`}},
+ vars:s=>V.free?[['looks at',s.k],['number there',s.a[s.k]],['smallest found',s.a[s.flag]]]:[['low',s.low],['mid',s.mid],['high',s.high],['nums[low]',s.a[s.low]],['nums[mid]',s.a[s.mid]],['sorted half',s.side],['ans',s.ans],['index',s.index],['iteration',s.it||undefined]]});
+const L=V.line,R=stairs(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

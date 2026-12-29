@@ -1,127 +1,102 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script><script src="shared/mountain.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find peak element, brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script><script src="shared/mountain.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.pkb{padding:1rem 0;font-size:14px}
-.pkb-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.pkb-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.pkb-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px;min-width:0}
-.pkb-var span{display:block;font-size:11px;color:var(--text-secondary);font-family:var(--font-mono);white-space:nowrap}
-.pkb-var b{font-weight:500;font-size:15px;font-family:var(--font-mono)}
-.pkb-var.ch{background:var(--bg-warning)}
-.pkb-row{display:flex;gap:4px;margin-bottom:4px}
-.pkb-slot{flex:1 1 0;min-width:0}
-.pkb-ptr{height:30px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px;font-family:var(--font-mono);font-weight:500;line-height:1.1}
-.pkb-cell{height:46px;border:0.5px solid var(--border-strong);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--font-mono);background:var(--surface-2);transition:background .2s,border-color .2s}
-.pkb-cell b{font-size:14px;font-weight:500}
-.pkb-cell small{font-size:10px;color:var(--text-muted)}
-.pkb-cell.ghost{border-style:dashed;background:transparent;color:var(--text-muted)}
-.pkb-cell.oob{border:1.5px dashed var(--border-danger);background:var(--bg-danger);color:var(--text-danger)}
-.pkb-cell.cmp{background:var(--bg-accent);border-color:var(--border-accent)}
-.pkb-cell.cur{outline:2px solid var(--fill-accent);outline-offset:-1px}
-.pkb-cell.peak{background:var(--bg-success);border-color:var(--border-success);color:var(--text-success)}
-.pkb-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
-.pkb-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.pkb-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.pkb-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
-.pkb-cond span.skip{text-decoration:line-through;opacity:.55}
-.pkb-cond i{font-style:normal;color:var(--text-muted)}
-</style>
-<div class="pkb" data-dry-run="find-peak-element" data-prefix="pkb">
-<h2 class="sr-only">Line-by-line dry run of the brute force find peak element code on array 1, 1013, 7, 6, 5, 4, 2, 1, 0, checking each index against both neighbours.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="pkb-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="pkb-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="pkb-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="pkb-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="pkb-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="pkb-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="pkb-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px;min-height:44px;line-height:1.6">Loading</div>
-<div style="border:0.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:var(--surface-2)">
-<svg id="pkb-svg" viewBox="0 0 680 236" width="100%" style="display:block"></svg>
-<div class="pkb-row" id="pkb-arr"></div>
-<div style="font-size:11px;color:var(--text-muted)">Dashed cells sit outside the vector. Red = read out of bounds.</div>
-<div class="pkb-cond" id="pkb-cond"></div>
-</div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="pkb-code" id="pkb-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px" id="pkb-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-peak-element" data-prefix="pkb">
+<h2 class="sr-only">Find an element that is bigger than both neighbours by checking every index. First an observation view: a goat looks for peaks in a mountain range. Then a line-by-line dry run on two inputs, which also shows where the code reads outside the array.</h2>
 </div>
 <script>
-const arr=[1,1013,7,6,5,4,2,1,0],n=arr.length;
-const code=["class Solution {","public:","    int findPeakElement(vector<int> &arr) {","        int n = arr.size();","        bool isChecked = false;","        int ans = 0;","        for(int i = 0; i < n; i++){","            if(arr[i - 1] < arr[i] && arr[i + 1] < arr[i]){","                isChecked = true;","                ans = i;","            }","        }","        if(!isChecked){","            if(arr[0] < arr[n -1]){","                ans = n - 1;","            }","        }","        return ans;","    }","};"];
-// Reads outside the vector are undefined behaviour in C++. Here they count as -Infinity,
-// the problem's convention, so the walk-through can carry on. The page says so when it happens.
-const at=j=>j<0||j>=n?-Infinity:arr[j],show=v=>v===-Infinity?'−∞':String(v);
-const S=[];let st={n:undefined,isChecked:undefined,ans:undefined,i:undefined,L:undefined,R:undefined,oob:[],peaks:[],done:false};
-const P=(line,msg,ex={})=>{st={...st,...ex,oob:ex.oob||[],chg:Object.keys(ex).filter(k=>k!=='L'&&k!=='R'&&k!=='oob')};S.push({...st,line,msg,peaks:[...st.peaks]})};
-P(2,"findPeakElement is called with arr = [1, 1013, 7, 6, 5, 4, 2, 1, 0].");
-P(3,"n = arr.size() = 9.",{n:9});
-P(4,"isChecked = false. It turns true once a peak with two smaller neighbours is found.",{isChecked:false});
-P(5,"ans = 0. Index 0 is the fallback answer.",{ans:0});
-for(let i=0;;i++){
- if(i>=n){P(6,`i = ${i}. Check ${i} < n (9)? No, the loop ends.`,{i,L:undefined,R:undefined});break}
- P(6,`i = ${i}. Check ${i} < n (9)? Yes, enter the loop.`,{i,L:undefined,R:undefined});
- const l=at(i-1),c=arr[i],L=l<c,lo=i-1<0?[i-1]:[];
- const lm=lo.length?`arr[i - 1] = arr[${i-1}] is outside the vector. In C++ this is undefined behaviour: it may read garbage or crash. Here it counts as −∞. `:'';
- P(7,`${lm}Left side: arr[${i-1}] < arr[${i}] → ${show(l)} < ${c} is ${L}.`+(L?' Now check the right side.':' && stops here, so the right side is never evaluated. Not a peak.'),{L,R:undefined,oob:lo});
- if(!L)continue;
- const r=at(i+1),R=r<c,ro=i+1>=n?[i+1]:[];
- const rm=ro.length?`arr[i + 1] = arr[${i+1}] is outside the vector (undefined behaviour). Here it counts as −∞. `:'';
- P(7,`${rm}Right side: arr[${i+1}] < arr[${i}] → ${show(r)} < ${c} is ${R}.`+(R?` Both neighbours are smaller, so arr[${i}] = ${c} is a peak.`:' Not a peak.'),{L,R,oob:ro});
- if(!R)continue;
- P(8,"isChecked = true.",{isChecked:true,L,R});
- st.peaks.push(i);P(9,`ans = i = ${i}. The loop keeps going: a later peak would overwrite ans.`,{ans:i,L,R});
-}
-P(12,`!isChecked → isChecked is ${st.isChecked}, so the condition is ${!st.isChecked}.`+(st.isChecked?' Skip the fallback block.':' Fall back to comparing the ends.'),{});
-if(!st.isChecked){const ok=arr[0]<arr[n-1];P(13,`arr[0] < arr[n - 1] → ${arr[0]} < ${arr[n-1]} is ${ok}.`);if(ok)P(14,`ans = n - 1 = ${n-1}.`,{ans:n-1})}
-P(17,`return ans → ${st.ans}. arr[${st.ans}] = ${arr[st.ans]} is bigger than both neighbours.`,{done:true});
+const code=`class Solution {
+public:
+    int findPeakElement(vector<int> &arr) {
+        int n = arr.size();
+        bool isChecked = false;
+        int ans = 0;
+        for(int i = 0; i < n; i++){
+            if(arr[i - 1] < arr[i] && arr[i + 1] < arr[i]){
+                isChecked = true;
+                ans = i;
+            }
+        }
+        if(!isChecked){
+            if(arr[0] < arr[n -1]){
+                ans = n - 1;
+            }
+        }
+        return ans;
+    }
+};`;
+const EX1=[1,1013,7,6,5,4,2,1,0],EX2=[1,2,1,3,5,6,4],W=EX2,N=W.length,list=a=>`[${a.join(', ')}]`;
+const val=i=>i<0||i>=N?-Infinity:W[i],shown=v=>v===-Infinity?'−∞':v,isPeak=i=>val(i-1)<W[i]&&val(i+1)<W[i],PEAKS=[1,5];
 
-const codeEl=document.getElementById('pkb-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});
-const sl=document.getElementById('pkb-slider');sl.max=S.length-1;
-const fmt=v=>v===undefined?'–':String(v);
-function render(){const s=S[cur];
- const m=document.getElementById('pkb-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':s.oob.length?'var(--border-danger)':'var(--border)';
- [...codeEl.children].forEach((d,ix)=>d.classList.toggle('on',ix===s.line));
- const inCond=s.line===7||s.line===8||s.line===9,cmp=[];
- if(inCond){cmp.push(s.i-1);if(s.L)cmp.push(s.i+1)}
- const ptr={};const add=(j,lab,c)=>(ptr[j]=ptr[j]||[]).push(`<span style="color:${c}">${lab}</span>`);
- if(s.i!==undefined&&!s.done&&s.line!==12&&s.line!==13&&s.line!==14){add(s.i,'i','var(--text-accent)');if(inCond){add(s.i-1,'i - 1','var(--text-secondary)');if(s.L)add(s.i+1,'i + 1','var(--text-secondary)')}}
- if(s.ans!==undefined)add(s.ans,'ans','var(--text-success)');
- let h='';for(let j=-1;j<=n;j++){const real=j>=0&&j<n;
-  const cls=['pkb-cell',!real&&(s.oob.includes(j)?'oob':'ghost'),real&&s.peaks.includes(j)&&'peak',cmp.includes(j)&&real&&'cmp',j===s.i&&inCond&&'cur'].filter(Boolean).join(' ');
-  h+=`<div class="pkb-slot"><div class="pkb-ptr">${(ptr[j]||[]).join('')}</div><div${s.done&&j===s.ans?' data-answer':''} class="${cls}"><b>${real?arr[j]:s.oob.includes(j)?'?':''}</b><small>${j}</small></div></div>`}
- document.getElementById('pkb-arr').innerHTML=h;
- // The same numbers as a mountain range, each above its cell.
- const X=j=>(j+1.5)*680/(n+2),goat=s.done?s.ans:Math.min(s.i??0,n-1),svg=document.getElementById('pkb-svg'),tone={};
- s.peaks.forEach(j=>tone[j]='var(--text-success)');if(inCond)tone[goat]='#BA7517';
- svg.innerHTML=mountain.chart({arr,X,goat,tone,links:cmp.filter(j=>j>=0&&j<n).map(j=>[j,s.i])});
- mountain.cast('pkb',svg,{arr,X,goat,mood:s.done?'happy':s.oob.length?'sad':'',flags:s.peaks,party:s.done});
- const cond=document.getElementById('pkb-cond');
- if(inCond){const i=s.i,c=arr[i];
-  const left=`<span class="${s.L?'t':'f'}">arr[${i-1}] &lt; arr[${i}] → ${show(at(i-1))} &lt; ${c}</span>`;
-  const right=s.L?`<span class="${s.R===undefined?'':s.R?'t':'f'}">arr[${i+1}] &lt; arr[${i}] → ${show(at(i+1))} &lt; ${c}</span>`:`<span class="skip">arr[${i+1}] &lt; arr[${i}]</span><i>not evaluated</i>`;
-  cond.innerHTML=left+'<i>&amp;&amp;</i>'+right}
- else cond.innerHTML=`<i>if(arr[i - 1] &lt; arr[i] &amp;&amp; arr[i + 1] &lt; arr[i])</i>`;
- const v=[["n",s.n],["i",s.done||s.line>=12?undefined:s.i,'i'],["isChecked",s.isChecked,'isChecked'],["ans",s.ans,'ans'],["arr[i - 1]",inCond?show(at(s.i-1)):undefined],["arr[i]",inCond?arr[s.i]:undefined],["arr[i + 1]",inCond&&s.L?show(at(s.i+1)):undefined],["return",s.done?s.ans:undefined]];
- document.getElementById('pkb-vars').innerHTML=v.map(([k,x,key])=>`<div class="pkb-var${key&&s.chg.includes(key)?' ch':''}"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
- sl.value=cur;document.getElementById('pkb-count').textContent=`Step ${cur+1} / ${S.length}`}
-let cur=0,timer=null;
-function stop(){clearInterval(timer);timer=null;document.getElementById('pkb-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('pkb-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('pkb-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('pkb-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('pkb-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+const OBS=[
+ {t:'A peak beats both neighbours',d:'Compare a number with the one on its left and the one on its right. That is the whole test.'},
+ {t:'The row ends in a deep valley',d:'Past both ends counts as minus infinity, so the first and the last number need to beat only one neighbour.'},
+ {t:'Walking once finds them all',d:'Test every number from left to right. With n numbers that is n tests.'},
+ {t:'Any peak is right',d:'There can be several. Keeping the last one found is as good as keeping the first.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,'The goat 🐐 looks for a peak: a number bigger than both of its neighbours. The numbers are not sorted, and no two neighbours are equal. Click a number to send the goat there, or press Next for a guided tour.');
+ O(0,'Start on the left. 1 has 2 on its right, which is bigger, so it is no peak.');
+ O(1,'2 is bigger than the 1 on its left and the 1 on its right: a peak. Observation 1: two comparisons are the whole test.',{known:1,now:0});
+ O(6,'4 is the last number. Past the end there is nothing, and that counts as minus infinity. So 4 only has to beat 6, and it doesn\'t. Observation 2: a number at the end needs to beat just one neighbour.',{known:2,now:1});
+ O(5,'Test all the others too: 1, 3 and 5 have a bigger neighbour, and 6 has none. Observation 3: walking along the row once finds every peak, with one test per number.',{known:3,now:2,all:true});
+ O(5,'There are two peaks, 2 and 6, and both are right answers. If a later one replaces the earlier one, nothing is lost. Observation 4: any peak will do. The other page finds one without testing every number. Press Next to watch the code.',{known:4,now:3,all:true,end:true});
+ return S}
+// Reads outside the vector are undefined behaviour in C++. Here they count as -Infinity, the problem's convention,
+// so the walk-through can carry on. The page says so when it happens.
+function dry(arr){const n=arr.length,at=j=>j<0||j>=n?-Infinity:arr[j],show=v=>v===-Infinity?'−∞':String(v),S=[];let st={known:4,arr,peaks:[]};
+ const P=(line,msg,ex={})=>{st={...st,oob:[],...ex};S.push({...st,line,lines:[line],msg,peaks:[...st.peaks],bad:st.oob.length>0,chk0:line===6})};
+ P(2,`findPeakElement is called with arr = ${list(arr)}.`);
+ P(3,`n = arr.size() = ${n}.`,{n});
+ P(4,'isChecked = false. It turns true once a peak with two smaller neighbours is found.',{isChecked:false});
+ P(5,'ans = 0. Index 0 is the fallback answer.',{ans:0});
+ for(let i=0;;i++){
+  if(i>=n){P(6,`i = ${i}. Check ${i} < n (${n})? No, the loop ends.`,{i,L:undefined,R:undefined});break}
+  P(6,`i = ${i}. Check ${i} < n (${n})? Yes, enter the loop.`,{i,L:undefined,R:undefined});
+  const l=at(i-1),c=arr[i],L=l<c,lo=i-1<0?[i-1]:[];
+  const lm=lo.length?`arr[i - 1] = arr[${i-1}] is outside the vector. In C++ this is undefined behaviour: it may read garbage or crash. Here it counts as −∞. `:'';
+  P(7,`${lm}Left side: arr[${i-1}] < arr[${i}] → ${show(l)} < ${c} is ${L}.`+(L?' Now check the right side.':' && stops here, so the right side is never evaluated. Not a peak.'),{L,R:undefined,oob:lo});
+  if(!L)continue;
+  const r=at(i+1),R=r<c,ro=i+1>=n?[i+1]:[];
+  const rm=ro.length?`arr[i + 1] = arr[${i+1}] is outside the vector (undefined behaviour). Here it counts as −∞. `:'';
+  P(7,`${rm}Right side: arr[${i+1}] < arr[${i}] → ${show(r)} < ${c} is ${R}.`+(R?` Both neighbours are smaller, so arr[${i}] = ${c} is a peak.`:' Not a peak.'),{L,R,oob:ro});
+  if(!R)continue;
+  P(8,'isChecked = true.',{isChecked:true,L,R});
+  const was=st.isChecked&&st.peaks.length?st.ans:undefined;
+  st.peaks=[...st.peaks,i];P(9,`ans = i = ${i}${was===undefined?'':` (was ${was})`}. The loop keeps going: a later peak would overwrite ans.`,{ans:i,L,R});
+ }
+ P(12,`!isChecked → isChecked is ${st.isChecked}, so the condition is ${!st.isChecked}.`+(st.isChecked?' Skip the fallback block.':' Fall back to comparing the ends.'));
+ if(!st.isChecked){const ok=arr[0]<arr[n-1];P(13,`arr[0] < arr[n - 1] → ${arr[0]} < ${arr[n-1]} is ${ok}.`);if(ok)P(14,`ans = n - 1 = ${n-1}.`,{ans:n-1})}
+ P(17,`return ans → ${st.ans}. arr[${st.ans}] = ${arr[st.ans]} is bigger than both neighbours.`,{done:true,res:st.ans});
+ return S}
+const MUTE='var(--text-secondary)';
+function draw(s){const {text:T,AX,AW}=V;let o;
+ if(V.free){const i=s.k,pk=i!==undefined&&isPeak(i),up=i===undefined?0:val(i+1)>W[i]?i+1:i-1,party=s.end&&V.picked===undefined;
+  o={key:'obs',arr:W,goat:i??0,mid:i,hit:pk?i:undefined,mood:pk?'happy':'',bad:i!==undefined&&!pk,flags:PEAKS.filter(j=>s.all||V.seen.has(j)),kind:j=>PEAKS.includes(j)&&(s.all||V.seen.has(j))?'success':'',links:i===undefined?[]:[i-1,i+1].filter(j=>j>=0&&j<N).map(j=>[j,i]),party,
+   say:i===undefined?undefined:pk?['a peak','success']:[`${W[up]} is higher`,'danger'],pick:j=>`Go to index ${j}`}}
+ else{const {arr,i,line,peaks}=s,n=arr.length,inC=line>=7&&line<=9,no=line===7&&(s.L===false||s.R===false),pk=line===7&&s.R||line===8||line===9,near=inC?[i-1,...(s.L?[i+1]:[])].filter(j=>j>=0&&j<n):[],loop=i!==undefined&&!s.done&&line<=9;
+  o={key:'b'+list(arr),arr,goat:s.done?s.ans:Math.min(i??0,n-1),hit:s.done?s.ans:undefined,mood:s.done||pk?'happy':s.oob.length?'sad':'',bad:no,flags:peaks,kind:j=>peaks.includes(j)?'success':inC&&j===i?'warning':near.includes(j)?'accent':'',links:near.map(j=>[j,i]),oob:s.oob,party:s.done,
+   tags:[...(loop?[['i',i,'var(--text-accent)']]:[]),...(inC?[['i - 1',i-1,MUTE],...(s.L?[['i + 1',i+1,MUTE]]:[])]:[]),...(s.ans===undefined?[]:[['ans',s.ans,'var(--text-success)']])],
+   say:no?[`${arr[s.L?i+1:i-1]} is higher`,'danger']:pk?['a peak','success']:undefined}}
+ const m=M({edges:true,...o});
+ return {svg:m.svg+(V.free?T(AX+AW/2,316,'Click a number to send the goat there','var(--text-muted)',12):'')+V.legend([['warning',V.free?'the goat':'arr[i]'],...(V.free?[]:[['accent','compared']]),['success','a peak'],['','the others']],AX,334),play:m.play,height:350}}
+const V=Observe.create({prefix:'pkb',code,observations:OBS,draw,skip:{text:'Next i',to:s=>s.chk0||s.done},
+ cond:s=>{const {pill,both}=V,sh=shown;if(V.free){const i=s.k;if(i===undefined)return '<i>peak = bigger than both neighbours</i>';return both([[`${sh(val(i-1))} &lt; ${W[i]}`,val(i-1)<W[i]],[`${sh(val(i+1))} &lt; ${W[i]}`,val(i+1)<W[i]]],'a peak','no peak')}
+  const {arr:a,i,line,n}=s,at=j=>j<0||j>=n?-Infinity:a[j];
+  if(line===6)return pill(`i &lt; n → ${i} &lt; ${n}`,i<n?'t':'w')+`<i>→ ${i<n?'true':'false, exit loop'}</i>`;
+  if(line===7&&s.L&&s.R===undefined)return pill(`arr[${i-1}] &lt; arr[${i}] → ${sh(at(i-1))} &lt; ${a[i]}`,'t')+'<i>&amp;&amp; → check the right side</i>';
+  if(line>=7&&line<=9)return both([[`arr[${i-1}] &lt; arr[${i}] → ${sh(at(i-1))} &lt; ${a[i]}`,s.L],[`arr[${i+1}] &lt; arr[${i}] → ${sh(at(i+1))} &lt; ${a[i]}`,s.R]],'true','false');
+  return line===12?pill(`!isChecked → ${!s.isChecked}`,s.isChecked?'w':'t'):'<i>arr[i - 1] &lt; arr[i] &amp;&amp; arr[i + 1] &lt; arr[i] → a peak</i>'},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:1600},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1600}],
+ probe:i=>{const pk=isPeak(i),up=val(i+1)>W[i];return {end:false,msg:pk?`${W[i]} is bigger than ${shown(val(i-1))} on its left and ${shown(val(i+1))} on its right: a peak. Index ${i} is a right answer.`:`${W[i]} is no peak: ${up?W[i+1]:W[i-1]} on its ${up?'right':'left'} is bigger.`}},
+ vars:s=>{if(V.free)return [['left',s.k===undefined?undefined:shown(val(s.k-1))],['number',W[s.k]],['right',s.k===undefined?undefined:shown(val(s.k+1))]];const a=s.arr,c=s.line>=7&&s.line<=9,at=j=>j<0||j>=a.length?'−∞':a[j];return [['n',s.n],['i',s.line>=12?undefined:s.i],['isChecked',s.isChecked],['ans',s.ans],['arr[i - 1]',c?at(s.i-1):undefined],['arr[i]',c?a[s.i]:undefined],['arr[i + 1]',c&&s.L?at(s.i+1):undefined]]}});
+const M=mountain(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

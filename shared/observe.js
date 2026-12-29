@@ -19,9 +19,10 @@
 //     table: { head: [text], rows: s => [[cell, or [cell, colour name]], ...], bad: i => bool }, // a history under the variables, not in Observe
 //     result: 'nums',           // for a void function: the last step shows `nums = res` instead of `return res`
 //   });
+//   V.rerun(s => bool)           // the input changed: build the steps again and stay before the first step for which it holds
 //   V.start();                   // opens the view named in the URL
 //
-// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop, bad: red message }.
+// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop, bad: red message, luck: amber although the answer is right }.
 // `lines` light up in the code panel. The Observe view has no code panel, so its steps don't need them.
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
@@ -152,15 +153,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       return $('code').appendChild(d);
     });
 
-    const sw = o.bug && BugSwitch.create({ before: $('msg'), onJump: i => { stop(); go(i); }, onSwitch: () => {
-      stop();
-      const at = Math.min(cur, steps.findIndex(o.bug.from));
-      paint();
-      steps = view.build();
-      slider.max = steps.length - 1;
-      name();
-      go(at);
-    } });
+    const sw = o.bug && BugSwitch.create({ before: $('msg'), onJump: i => { stop(); go(i); }, onSwitch: () => rerun(o.bug.from) });
     // The code panel in the version that runs, with an edge on the lines that differ.
     function paint() {
       code = sw.code(source, o.bug.edits);
@@ -171,10 +164,20 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       if (sw && !free()) sw.hash(sw.bug && view === o.views[1] ? '' : view.key);
       else history.replaceState(null, '', view === first ? location.pathname + location.search : '#' + view.key);
     };
+    // Build the steps again, staying on this one while both runs agree up to there.
+    function rerun(from) {
+      stop();
+      const at = Math.min(cur, steps.findIndex(from));
+      if (sw) paint();
+      steps = view.build();
+      slider.max = steps.length - 1;
+      name();
+      go(Math.max(0, at));
+    }
     if (sw) paint();
 
     let steps, view, cur = 0, timer = null, picked, picks = [], extra = 0, found = 0, still = false, spot = null, entering = false;
-    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, TOP: -5, AX, AW, AMB };
+    const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, rerun, TOP: -5, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
     Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, bug: { get: () => !!sw && sw.bug }, seen: { get: () => tested() }, tried: { get: () => tried } });
 
@@ -328,9 +331,9 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       found = Math.max(found, s.known || 0);
       // A candidate the reader clicked replaces the guided one until the next step.
       if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found, s.known || 0) };
-      const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
+      const ok = s.res !== undefined && s.res !== -1 && s.res !== false, c = s.done && s.bad ? 'danger' : ok && !s.luck ? 'success' : 'warning';
       $('msg').innerHTML = inline(s.msg.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
-      $('msg').style.borderColor = s.bad ? 'var(--border-danger)' : s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
+      $('msg').style.borderColor = s.bad ? 'var(--border-danger)' : s.done ? `var(--border-${c})` : 'var(--border)';
       if (sw && !free()) sw.show({ cur, ...(sw.bug && o.bug.show(steps)) });
       if (o.table && !free()) record(s);
       lineEls.forEach((d, i) => d.classList.toggle('on', !free() && s.lines.includes(i)));
@@ -338,7 +341,6 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
       cards.innerHTML = (o.observations || []).map((b, i) => i < found ? `<button data-o="${i}" class="${s.now === i ? 'now' : ''}"><b>${i + 1}. ${inline(b.t)}</b>${inline(b.d)}</button>` : `<button disabled><b>${i + 1}. ?</b>Not found yet</button>`).join('');
       if (card !== undefined && found > card) cards.children[card].focus({ preventScroll: true });
-      const c = ok ? 'success' : 'warning';
       $('vars').innerHTML = o.vars(s).map(([a, v]) => `<div class="ob-var"><span>${a}</span><b>${v === undefined ? '–' : inline(v)}</b></div>`).join('')
         + (s.res === undefined ? '' : `<div class="ob-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${o.result || 'return'}</span><b style="color:var(--text-${c})">${s.res}</b></div>`);
       extra = 0;
@@ -350,7 +352,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       entering = false;
       if (actor) act({ ...actor, enter, party: s.done && ok });
       if (play && !still && !calm.matches && svg.animate) play(svg);
-      $('cond').innerHTML = inline(s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, s.bad ? 'd' : ok ? 't' : 'w') + (s.bad && s.cp || '') : o.cond(s));
+      $('cond').innerHTML = inline(s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, c[0] === 's' ? 't' : c[0]) + ((s.bad || s.luck) && s.cp || '') : o.cond(s));
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }

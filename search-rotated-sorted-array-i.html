@@ -1,54 +1,15 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in rotated sorted array - I</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Search in rotated sorted array - I</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.rs{padding:1rem 0;font-size:14px}
-.rs-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.rs-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.rs-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.rs-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.rs-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.rs-var b{font-weight:500;font-size:14px}
-.rs-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.rs-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.rs-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.rs-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.rs-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.rs-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
-.rs-cond i{font-style:normal;color:var(--text-muted)}
-.rs-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.rs-cases button{font-size:13px}
-.rs-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="rs" data-dry-run="search-rotated-sorted-array-i" data-prefix="rs">
-<h2 class="sr-only">Line-by-line dry run of searching for k in a rotated sorted array of distinct values with binary search. Example 1: nums = [4, 5, 6, 7, 0, 1, 2], k = 0 returns 4. Example 2: same nums, k = 3 returns -1. Example 3: nums = [2, 3, 4, 5, 6, 7, 1], k = 1 returns 6.</h2>
-<div class="rs-cases" id="rs-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="rs-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="rs-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="rs-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="rs-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="rs-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="rs-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="rs-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="rs-svg" viewBox="0 0 680 296" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="rs-cond" id="rs-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="rs-code" id="rs-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="rs-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="search-rotated-sorted-array-i" data-prefix="rs">
+<h2 class="sr-only">Find k in a sorted array that was rotated. First an observation view: a fox looks for a number on a staircase that was cut once, and one look drops half of it. Then a line-by-line dry run of the binary search on three inputs.</h2>
 </div>
 <script>
-const CASES={
- ex1:{tab:'Example 1: k = 0',nums:[4,5,6,7,0,1,2],k:0},
- ex2:{tab:'Example 2: k = 3',nums:[4,5,6,7,0,1,2],k:3},
- ex3:{tab:'Example 3: k = 1',nums:[2,3,4,5,6,7,1],k:1},
-};
 const code=`class Solution {
 public:
     int search(vector<int> &nums, int k) {
@@ -82,23 +43,31 @@ public:
 
         return -1;
     }
-};`.split('\n');
-const isCm=code.map(t=>t.trim().startsWith('//'));
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const L_IN=LN('if(nums[low] <= k'),R_ELSE=LN('else{',LN('low = mid + 1;')+1),R_IN=LN('if(nums[mid] <= k');
-let nums,K,n,S,st,which;
+};`;
+const CASES={ex1:{nums:[4,5,6,7,0,1,2],k:0},ex2:{nums:[4,5,6,7,0,1,2],k:3},ex3:{nums:[2,3,4,5,6,7,1],k:1}},NUMS=CASES.ex1.nums,KEY=0;
 const list=a=>`[${a.join(', ')}]`;
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),elim:st.elim.slice()},x||{}));
-const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)};
-const left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
-function build(key){
- ({nums,k:K}=CASES[key]);n=nums.length;S=[];
- st={elim:[],it:0};
+const OBS=[
+ {t:'Two rising runs',d:'A sorted row that was rotated falls in only one place. Everywhere else it rises.'},
+ {t:'One side always rises',d:'Stand anywhere: the one fall can\'t be on both sides. The side whose ends are in order has no fall.'},
+ {t:'A rising side is easy to judge',d:'k can only be in there when it lies between the two ends. No need to look inside.'},
+ {t:'So one look drops half',d:'Keep the side that can hold k, drop the other one, and look again.'},
+];
+// What one look at index i tells: which side rises, and where k must be.
+function look(nums,k,i,a,b){const v=nums[i],left=nums[a]<=v,half=left?[a,i]:[i,b],[lo,hi]=half.map(j=>nums[j]),inn=lo<=k&&k<=hi;return {v,side:left?'left':'right',half,lo,hi,yes:inn,out:left===inn?[i,b]:[a,i]}}
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`These numbers were sorted. Then the row was cut once and the front part moved to the back: ${list(NUMS)}. The fox 🦊 looks for the step with the number ${KEY}. Checking every step works, but how few looks are enough? Click a step to look at it, or press Next for a guided tour.`);
+ O(3,'Climb from the left: 4, 5, 6, 7, and then the steps fall to 0 and rise again. Observation 1: there are two rising runs, and only one place where the numbers fall.',{known:1,now:0,fall:true});
+ O(3,'The fox stands on 7. On its left the row goes from 4 up to 7: the ends are in order, so there is no fall in between. The fall must be on the right. Observation 2: wherever you stand, at least one side rises all the way.',{known:2,now:1,half:true});
+ O(3,'Is 0 on the rising left side? That side starts at 4 and ends at 7, and 0 is not between them. So it is not there, and nobody had to look at 5 or 6. Observation 3: for a rising side, the two ends are enough.',{known:3,now:2,half:true,judge:true});
+ O(3,'So everything from 4 to 7 is out, and only three steps are left. Observation 4: one look drops half.',{known:4,now:3,half:true,judge:true,drop:true});
+ O(4,'Look again among the rest, and there it is: 0 is at index 4. When the number is missing, the row simply runs out and the answer is -1. Press Next to watch the code.',{known:4,now:3,end:true,drop:true,out:[0,3]});
+ return S}
+function dry(c){const S=[],{nums,k:K}=c,n=nums.length,st={known:4,c,elim:[],it:0},P=(ts,msg,x)=>S.push({...st,elim:[...st.elim],msg,lines:ts.map(t=>typeof t==='number'?t:L(t)),...x});
+ const drop=(a,b)=>{for(let i=a;i<=b;i++)st.elim.push(i)},left=()=>st.low>st.high?'Nothing is left to search.':`Search [${st.low}, ${st.high}] next.`;
+ const L_IN=L('if(nums[low] <= k'),R_ELSE=L('else{',L('low = mid + 1;')+1),R_IN=L('if(nums[mid] <= k');
  P(['int search('],`search(nums = ${list(nums)}, k = ${K}). The array was sorted, then rotated, so it is two rising runs. Wherever mid lands, at least one side of it is fully sorted, and a sorted side can be checked for k by looking only at its two ends.`);
  st.low=0;P(['int low = 0;'],'low = 0: the search range starts at the first index.');
  st.high=n-1;P(['int high ='],`high = nums.size() - 1 = ${n-1}: the range is [0, ${n-1}], the whole array.`);
- st.res=undefined;
  while(true){
   const ok=st.low<=st.high;st.mid=st.half=st.side=undefined;
   P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} element${st.high===st.low?'':'s'} left in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: the range is empty, so the loop ends. Every index has been ruled out.`,{chk:true,exit:!ok});
@@ -106,73 +75,41 @@ function build(key){
   st.it++;const m=st.mid=Math.floor((st.low+st.high)/2),v=nums[m],a=nums[st.low],b=nums[st.high];
   P(['int mid ='],`Iteration ${st.it}: mid = (${st.low} + ${st.high}) / 2 = ${m}. nums[${m}] = ${v}.`);
   P(['if(nums[mid] == k)'],`nums[${m}] = ${v} == ${K}: ${v===K?'true. k is found.':'false. Next, find which half is sorted.'}`,{test:'eq',yes:v===K});
-  if(v===K){st.res=m;P(['return mid;'],`return ${m}: k = ${K} is at index ${m}. ${st.it} iteration${st.it===1?'':'s'}, O(log n) time, O(1) extra space.`,{done:true});break}
+  if(v===K){st.res=m;P(['return mid;'],`return ${m}: k = ${K} is at index ${m}. ${st.it} iteration${st.it===1?'':'s'}, O(log n) time, O(1) extra space.`,{done:true});return S}
   const ls=a<=v;
   if(ls){st.half=[st.low,m];st.side='left'}
   P(['if(nums[low] <= nums[mid])'],ls?`nums[low] = ${a} ≤ nums[mid] = ${v}: true. No drop between them, so the left half [${st.low}..${m}] is sorted.`:`nums[low] = ${a} ≤ nums[mid] = ${v}: false. The rotation drop is inside the left half, so the right half must be the sorted one.`,{test:'sorted',yes:ls,lv:a});
   if(!ls){st.half=[m,st.high];st.side='right';P([R_ELSE],`else: the right half [${m}..${st.high}] is sorted, from ${v} up to ${b}.`)}
   const lo=ls?a:v,hi=ls?v:b,inn=lo<=K&&K<=hi,at=ls?L_IN:R_IN;
   P([at],`Is k inside the sorted ${st.side} half? ${lo} ≤ ${K} && ${K} ≤ ${hi}: ${inn?`true. k can only be in the ${st.side} half.`:`false. k cannot be in the ${st.side} half, so only the other side is left.`}`,{test:'in',yes:inn,lo,hi});
-  if(ls===inn){
-   const o=st.high;drop(m,o);st.high=m-1;
-   P([LN('high = mid - 1;',at)],`high = mid - 1 = ${st.high}: drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`);
-  }else{
-   const o=st.low;drop(o,m);st.low=m+1;
-   P([LN('low = mid + 1;',at)],`low = mid + 1 = ${st.low}: drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`);
-  }
+  if(ls===inn){const o=st.high;drop(m,o);st.high=m-1;P([L('high = mid - 1;',at)],`high = mid - 1 = ${st.high}: drop ${m===o?`index ${m}`:`indices ${m} to ${o}`}. ${left()}`)}
+  else{const o=st.low;drop(o,m);st.low=m+1;P([L('low = mid + 1;',at)],`low = mid + 1 = ${st.low}: drop ${m===o?`index ${m}`:`indices ${o} to ${m}`}. ${left()}`)}
  }
- if(st.res===undefined){st.res=-1;P(['return -1;'],`return -1: k = ${K} is not in the array. ${st.it} iterations, O(log n) time, O(1) extra space.`,{done:true})}
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('rs-code'),lineEls=[],sl=document.getElementById('rs-slider');
-const AMB='#BA7517',CW=72,AX=106,AY=130,BASE=AY-10,BX=i=>AX+i*CW,BM=i=>BX(i)+32,H=v=>10+v*11;
-function draw(s){let h='';const on=Math.max(0,Math.min(n-1,(s.res>=0?s.res:undefined)??s.mid??s.low??0));const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- const inHalf=i=>s.half&&i>=s.half[0]&&i<=s.half[1];
- h+=T(AX-18,AY+30,'nums','var(--text-secondary)',12,0,'end');
- nums.forEach((v,i)=>{const isMid=s.mid===i,hit=s.res===i,dim=s.elim.includes(i)&&!isMid;
-  const k=hit?'success':isMid?'warning':inHalf(i)?'accent':null;
-  const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?`var(--border-${k})`:'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  // Bar height = value, so a sorted half reads as a rising staircase.
-  h+=`<g style="opacity:${dim?.35:1}"><rect x="${BX(i)+14}" y="${BASE-H(v)}" width="36" height="${H(v)}" rx="4" style="fill:${f};stroke:${b}"/><rect${s.done&&hit?' data-answer':''} x="${BX(i)}" y="${AY}" width="64" height="48" rx="7" style="fill:${f};stroke:${b}"/>`+T(BM(i),AY+31,v,t,18,1)+'</g>'+T(BM(i),AY+64,i,'var(--text-muted)',11)});
- // Level of k across the bars.
- const ky=BASE-H(K);h+=`<path d="M${AX} ${ky}H${BX(n)-8}" style="stroke:var(--text-pro);stroke-width:1.5;stroke-dasharray:4 4;fill:none"/>`+T(AX-18,ky+4,`k = ${K}`,'var(--text-pro)',13,1,'end');
- const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
- const used={};tags.forEach(([t,i,c])=>{const k=used[i]=(used[i]||0)+1,x=i<0?AX-30:i>=n?BX(n)+12:BM(i);h+=T(x,AY+66+k*15,t,c,12,1)});
- if(s.half){const[a,b]=s.half,y=AY+122;h+=`<path d="M${BX(a)} ${y-5}V${y}H${BX(b)+64}V${y-5}" style="stroke:var(--text-accent);stroke-width:1.5;fill:none"/>`+T((BX(a)+BX(b)+64)/2,y+18,`${s.side} half sorted`,'var(--text-accent)',12,1)}
- const svg=document.getElementById('rs-svg');svg.innerHTML=h;
- cast('rs'+which,svg,{room:34,actors:[{who:'🦊',feet:[BM(on),BASE-H(nums[on])],mood:s.done?s.res<0?'sad':'happy':''}],things:s.done&&s.res>=0?[{id:'k',t:'🍇',at:[BM(on)+24,BASE-H(nums[on])-2],size:19}]:[],party:s.done&&s.res!==-1&&s.res!==false});
- const cond=document.getElementById('rs-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`,v=s.mid!==undefined?nums[s.mid]:undefined,c=s.yes?'t':'w';
- if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
- else if(s.test==='eq')cond.innerHTML=pill(`nums[${s.mid}] == k → ${v} == ${K}`,c)+`<i>→ ${s.yes}</i>`;
- else if(s.test==='sorted')cond.innerHTML=pill(`nums[low] <= nums[mid] → ${s.lv} <= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`;
- else if(s.test==='in')cond.innerHTML=pill(`${s.lo} <= ${K}`,s.lo<=K?'t':'w')+'<i>&amp;&amp;</i>'+pill(`${K} <= ${s.hi}`,K<=s.hi?'t':'w')+`<i>→ ${s.yes?`true: keep ${s.side} half`:`false: drop ${s.side} half`}</i>`;
- else if(s.done)cond.innerHTML=pill(`return ${s.res}`,s.res<0?'w':'t');
- else cond.innerHTML='<i>find the sorted half → is k between its ends? → keep it or drop it</i>'}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('rs-msg');m.textContent=s.msg;m.style.borderColor=s.done?(s.res<0?'var(--border-warning)':'var(--border-success)'):'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const at=i=>i===undefined?undefined:nums[i],v=[["low",s.low],["mid",s.mid],["high",s.high],["nums[low]",at(s.low)],["nums[mid]",at(s.mid)],["nums[high]",at(s.high)],["k",K],["sorted half",s.side],["iteration",s.it||undefined]];
- const r=s.res<0?'warning':'success';
- document.getElementById('rs-vars').innerHTML=v.map(([k,x])=>`<div class="rs-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="rs-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('rs-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('rs-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#rs-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
-document.getElementById('rs-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('rs-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('rs-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('rs-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('rs-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('rs-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(CASES[location.hash.slice(1)]?location.hash.slice(1):'ex1');
+ st.res=-1;P(['return -1;'],`return -1: k = ${K} is not in the array. ${st.it} iterations, O(log n) time, O(1) extra space.`,{done:true});
+ return S}
+function draw(s){const {text:T}=V,free=V.free,{nums,k:K}=free?CASES.ex1:s.c,n=nums.length,PRO='var(--text-pro)';let o;
+ if(free){const i=s.k,r=i===undefined?null:look(nums,K,i,0,n-1),hit=i!==undefined&&r.v===K,out=s.out||s.drop&&!hit&&r.out;
+  o={on:i??0,mid:i,hit:hit?i:undefined,mood:hit?'happy':'',say:i===undefined||s.fall?undefined:hit?[`${r.v} = ${K}`,'success']:[`${r.v} ≠ ${K}`,'danger'],bad:i!==undefined&&!hit&&!s.known,
+   gone:j=>out&&j>=out[0]&&j<=out[1],kind:j=>s.half&&!hit&&j>=r.half[0]&&j<=r.half[1]?'accent':'',
+   span:hit||!s.half?undefined:s.judge?[...r.half,`${r.side} side: ${r.yes?`${K} is between ${r.lo} and ${r.hi}`:`${K} is not between ${r.lo} and ${r.hi}`}`,r.yes?'success':'danger']:[...r.half,`${r.side} side rises: ${r.lo} to ${r.hi}`],
+   pick:j=>`Look at step ${j}`,party:s.end&&V.picked===undefined,
+   over:s.fall?g=>`<g data-on="who"><path d="M${g.X(3)+20} ${g.top(3)+4}L${g.X(4)-4} ${g.top(4)-8}" style="stroke:var(--text-danger);stroke-width:2.5;fill:none"/><path d="M${g.X(4)-11} ${g.top(4)-14}l8 8l1 -11z" style="fill:var(--text-danger)"/>${T(g.X(4)+2,g.top(3)+40,'the only fall','var(--text-danger)',12,1,'start')}</g>`:undefined}}
+ else{const none=s.res===-1,hit=s.res>=0?s.res:undefined,inHalf=j=>s.half&&j>=s.half[0]&&j<=s.half[1],eq=s.test==='eq';
+  o={on:Math.max(0,Math.min(n-1,hit??s.mid??s.low??0)),low:s.low,high:s.high,mid:s.mid,hit:hit??(eq&&s.yes?s.mid:undefined),mood:none?'sad':hit!==undefined||eq&&s.yes?'happy':'',bad:eq&&!s.yes||none,party:s.done&&!none,
+   say:eq?[`${nums[s.mid]} ${s.yes?'=':'≠'} ${K}`,s.yes?'success':'danger']:none?[`no ${K} here`,'warning']:undefined,gone:j=>s.elim.includes(j),kind:j=>inHalf(j)?'accent':'',
+   span:s.half?[...s.half,s.test==='in'?`${K} is ${s.yes?'':'not '}between ${s.lo} and ${s.hi}`:`${s.side} half sorted`,s.test==='in'?s.yes?'success':'danger':'accent']:undefined}}
+ const r=R({key:list(nums)+K,nums,who:'🦊',levels:[[K,`k = ${K}`,PRO]],things:g=>o.party?[{id:'grapes',x:g.X(o.hit)+22,y:g.top(o.hit)-9,art:g.G.thing('🍇',19),after:'who',hop:6}]:[],...o});
+ return {svg:r.svg+(free?T(V.AX+V.AW/2,318,'Click a step to look at it','var(--text-muted)',12):'')+V.legend([['accent','rising side'],['warning',free?'the fox':'mid'],['success','k'],['','not looked at']],V.AX,336),play:r.play,height:352}}
+const V=Observe.create({prefix:'rs',code,observations:OBS,draw,skip:{text:'Skip iteration',to:s=>s.chk},
+ cond:s=>{const {pill,both}=V;if(V.free){const i=s.k;if(i===undefined)return '<i>which side rises? → is k between its ends? → keep it or drop it</i>';const r=look(NUMS,KEY,i,0,NUMS.length-1);return r.v===KEY?pill(`${r.v} = k`,'t')+'<i>→ found</i>':pill(`${r.side} side rises: ${r.lo} to ${r.hi}`,'a')+'<i>→</i>'+pill(`${KEY} ${r.yes?'is':'is not'} between them`,r.yes?'t':'w')+`<i>→ ${r.side==='left'===r.yes?'look on the left':'look on the right'}</i>`}
+  const v=s.c.nums[s.mid],K=s.c.k,c=s.yes?'t':'w';
+  return s.test==='eq'?pill(`nums[${s.mid}] == k → ${v} == ${K}`,c)+`<i>→ ${s.yes}</i>`:s.test==='sorted'?pill(`nums[low] &lt;= nums[mid] → ${s.lv} &lt;= ${v}`,c)+`<i>→ ${s.yes?'true: left half sorted':'false: right half sorted'}</i>`
+   :s.test==='in'?both([[`${s.lo} &lt;= ${K}`,s.lo<=K],[`${K} &lt;= ${s.hi}`,K<=s.hi]],`true: keep ${s.side} half`,`false: drop ${s.side} half`):'<i>find the sorted half → is k between its ends? → keep it or drop it</i>'},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.ex1),pace:2000},{key:'ex2',tab:'Example 2: k = 3',build:()=>dry(CASES.ex2),pace:2000},{key:'ex3',tab:'Example 3: k = 1',build:()=>dry(CASES.ex3),pace:2000}],
+ probe:i=>{const r=look(NUMS,KEY,i,0,NUMS.length-1),hit=r.v===KEY,go=r.side==='left'===r.yes?'left':'right',cut=r.out[1]-r.out[0]+1;return {end:false,fall:false,out:undefined,half:true,judge:true,drop:true,msg:hit?`Step ${i} holds ${r.v}. That is the number the fox wants.`:`Step ${i} holds ${r.v}, not ${KEY}. The ${r.side} side rises from ${r.lo} to ${r.hi}, and ${KEY} is ${r.yes?'':'not '}between them. So look on the ${go}: this one look drops ${cut} of the ${NUMS.length} steps.`}},
+ vars:s=>V.free?[['looks at',s.k],['number there',s.k===undefined?undefined:NUMS[s.k]],['k',KEY]]:(({nums:a,k})=>[['low',s.low],['mid',s.mid],['high',s.high],['nums[low]',a[s.low]],['nums[mid]',a[s.mid]],['nums[high]',a[s.high]],['k',k],['sorted half',s.side],['iteration',s.it||undefined]])(s.c)});
+const L=V.line,R=stairs(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

@@ -1,96 +1,88 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script><script src="shared/mountain.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find peak element</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script><script src="shared/mountain.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.pk{padding:1rem 0;font-size:14px}
-.pk-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.pk-code div.cm{color:var(--text-muted);font-style:italic}
-.pk-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.pk-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.pk-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.pk-var b{font-weight:500;font-size:15px}
-</style>
-<div class="pk" data-dry-run="find-peak-element" data-prefix="pk">
-<h2 class="sr-only">Single-line-per-step dry run of binary search for find peak element on array 1, 1013, 7, 6, 5, 4, 2, 1, 0, with a live graph and arrow pointers.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="pk-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="pk-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="pk-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="pk-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="pk-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="pk-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="pk-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="pk-svg" viewBox="0 0 680 385" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="pk-code" id="pk-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px" id="pk-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-peak-element" data-prefix="pk">
+<h2 class="sr-only">Find any element that is bigger than both neighbours. First an observation view: a goat looks for a peak in a mountain range and learns that walking uphill always ends on one. Then a line-by-line dry run of the binary search on two inputs.</h2>
 </div>
 <script>
-const arr=[1,1013,7,6,5,4,2,1,0];
-const code=["int findPeakElement(vector<int> &arr) {","  int n = arr.size();","  // edge cases","  if (n == 1) return 0;","  if (arr[0] > arr[1]) return 0;","  if (arr[n - 1] > arr[n - 2]) return n - 1;","  int low = 1, high = n - 2;","  while (low <= high) {","    int mid = (low + high) / 2;","    if (arr[mid - 1] < arr[mid] && arr[mid + 1] < arr[mid]) {","      return mid;","    } else if (arr[mid - 1] < arr[mid]) {","      low = mid + 1;","    } else {","      // multiple peaks, or mid is on a falling slope","      high = mid - 1;","    }","  }","  return -1;","}"];
-const S=[];let n,low,high,mid;
-const P=o=>S.push(Object.assign({n,low,high,mid},o));
-n=9;P({line:1,msg:"n = arr.size() = 9."});
-P({line:3,msg:"n == 1 → 9 == 1 is false. There's more than one element, so keep going."});
-P({line:4,cmp:[0,1],msg:"Is index 0 a peak? arr[0] > arr[1] → 1 > 1013 is false."});
-P({line:5,cmp:[8,7],msg:"Is index 8 a peak? arr[8] > arr[7] → 0 > 1 is false."});
-low=1;high=7;P({line:6,msg:"Both ends are ruled out. low = 1, high = n - 2 = 7, so every mid in this range has a neighbour on both sides."});
-while(true){const c=low<=high;
-P({line:7,msg:`low (${low}) <= high (${high}) is ${c}.`+(c?" Enter the loop.":" The loop ends.")});
-if(!c){P({line:18,msg:"return -1 (unreachable for valid input)."});break}
-mid=Math.floor((low+high)/2);P({line:8,msg:`mid = (${low} + ${high}) / 2 = ${mid}. arr[${mid}] = ${arr[mid]}.`});
-const L=arr[mid-1]<arr[mid],R=arr[mid+1]<arr[mid];
-P({line:9,cmp:L?[mid-1,mid+1]:[mid-1],msg:`Is arr[${mid}] a peak? arr[${mid-1}] < arr[${mid}] → ${arr[mid-1]} < ${arr[mid]} is ${L}`+(L?`, and arr[${mid+1}] < arr[${mid}] → ${arr[mid+1]} < ${arr[mid]} is ${R}. Condition is ${L&&R}.`:`. && short-circuits, so the right side isn't checked and the condition is false.`)});
-if(L&&R){P({line:10,found:mid,msg:`Both neighbours are smaller than ${arr[mid]}, so index ${mid} is a peak. return ${mid}.`});break}
-P({line:11,cmp:[mid-1],msg:`else if: arr[${mid-1}] < arr[${mid}] → ${arr[mid-1]} < ${arr[mid]} is ${L}.`+(L?" mid is on a rising slope, so a peak must lie to the right.":" So the left neighbour is at least as big: mid is on a falling slope.")});
-if(L){low=mid+1;P({line:12,slope:'right',msg:`Walking uphill to the right guarantees a peak. low = mid + 1 = ${low}.`})}
-else{high=mid-1;P({line:15,slope:'left',msg:`Walking uphill to the left guarantees a peak. Drop the right half: high = mid - 1 = ${high}.`})}}
-const codeEl=document.getElementById('pk-code');code.forEach(t=>{const d=document.createElement('div');d.textContent=t;if(t.trim().startsWith('//'))d.className='cm';codeEl.appendChild(d)});
-const sl=document.getElementById('pk-slider');sl.max=S.length-1;
-const X=j=>110+j*64;
-function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function up(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl-15}" x2="${x}" y2="${yt+8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt+9} ${x+6},${yt+9} ${x},${yt}" style="fill:${c}"/>`}
-function draw(s){let h='';const inR=j=>s.low!==undefined&&j>=s.low&&j<=s.high;const has=s.low!==undefined;
-const cm=s.cmp||[],onMid=s.mid!==undefined&&s.line>=8,goat=s.found??(onMid?s.mid:cm[0]??s.low??0),tone={};
-cm.forEach(j=>tone[j]='var(--text-accent)');if(onMid)tone[s.mid]='#BA7517';if(s.found!==undefined)tone[s.found]='var(--text-success)';
-h+=mountain.chart({arr,X,goat,tone,range:has?[s.low,s.high]:undefined,links:s.line===4||s.line===5?[cm]:cm.map(j=>[j,s.mid])});
-if(s.found!==undefined)h+=`<text x="${X(s.found)+36}" y="34" style="fill:var(--text-success);font-size:13px;font-weight:500">peak</text>`;
-if(s.slope){const x=X(s.mid),y=Math.min(mountain.Y(arr[s.mid])+40,212);h+=`<text x="${x}" y="${y}" text-anchor="middle" style="fill:var(--text-accent);font-size:12px;font-weight:500">${s.slope==='left'?'← uphill':'uphill →'}</text>`}
-arr.forEach((v,j)=>{let f='var(--surface-2)',st='var(--border-strong)';
-if(has&&!inR(j)&&s.found!==j){f='var(--bg-neutral)';st='var(--border)'}
-if(cm.includes(j)){f='var(--bg-accent)';st='var(--border-accent)'}
-if(s.mid===j&&s.line>=8){f='var(--bg-warning)';st='var(--border-warning)'}
-if(s.found===j){f='var(--bg-success)';st='var(--border-success)'}
-h+=`<rect${s.found===j?' data-answer':''} x="${X(j)-27}" y="272" width="54" height="40" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${X(j)}" y="298" text-anchor="middle" style="fill:var(--text-primary);font-size:15px;font-weight:500">${v}</text><text x="${X(j)}" y="326" text-anchor="middle" style="fill:var(--text-secondary);font-size:11px">[${j}]</text>`});
-h+=`<text x="10" y="297" style="fill:var(--text-secondary);font-size:13px">arr</text>`;
-if(s.mid!==undefined&&s.line>=8)h+=down(X(s.mid),250,272,'mid','#BA7517');
-if(has){if(s.low===s.high)h+=up(X(s.low),374,330,'low, high','var(--text-primary)');
-else{if(s.low<=8)h+=up(X(s.low),374,330,'low','var(--text-accent)');if(s.high>=0)h+=up(X(s.high),374,330,'high','#7F77DD')}}
-const svg=document.getElementById('pk-svg');svg.innerHTML=h;
-mountain.cast('pk',svg,{arr,X,goat,mood:s.found!==undefined?'happy':'',flags:s.found!==undefined?[s.found]:[],party:s.found!==undefined})}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('pk-msg');m.textContent=s.msg;m.style.borderColor=s.found!==undefined?'var(--border-success)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',i===s.line));
-const md=s.mid!==undefined&&s.line>=8?s.mid:undefined;
-const v=[["n",s.n],["low",s.low],["high",s.high],["mid",md],["arr[mid - 1]",md!==undefined?arr[md-1]:undefined],["arr[mid]",md!==undefined?arr[md]:undefined],["arr[mid + 1]",md!==undefined?arr[md+1]:undefined],["return",s.found]];
-document.getElementById('pk-vars').innerHTML=v.map(([k,x])=>`<div class="pk-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
-draw(s);sl.value=cur;document.getElementById('pk-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('pk-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('pk-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('pk-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('pk-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('pk-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-render();
+const code=`int findPeakElement(vector<int> &arr) {
+  int n = arr.size();
+  // edge cases
+  if (n == 1) return 0;
+  if (arr[0] > arr[1]) return 0;
+  if (arr[n - 1] > arr[n - 2]) return n - 1;
+  int low = 1, high = n - 2;
+  while (low <= high) {
+    int mid = (low + high) / 2;
+    if (arr[mid - 1] < arr[mid] && arr[mid + 1] < arr[mid]) {
+      return mid;
+    } else if (arr[mid - 1] < arr[mid]) {
+      low = mid + 1;
+    } else {
+      // multiple peaks, or mid is on a falling slope
+      high = mid - 1;
+    }
+  }
+  return -1;
+}`;
+const EX1=[1,1013,7,6,5,4,2,1,0],EX2=[1,2,1,3,5,6,4],W=EX2,N=W.length,list=a=>`[${a.join(', ')}]`;
+const val=i=>i<0||i>=N?-Infinity:W[i],shown=v=>v===-Infinity?'−∞':v,isPeak=i=>val(i-1)<W[i]&&val(i+1)<W[i],PEAKS=[1,5];
+
+const OBS=[
+ {t:'A peak beats both neighbours',d:'It doesn\'t have to be the highest one. Any peak is a right answer.'},
+ {t:'The row ends in a deep valley',d:'Past both ends counts as minus infinity, so the first and the last number need to beat only one neighbour.'},
+ {t:'Uphill always ends on a peak',d:'Keep climbing: either the way turns down, or the row ends. Both times you stand on a peak.'},
+ {t:'So one look drops half',d:'Go to the side of the bigger neighbour. The other side may have peaks too, but one is enough.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,'The goat 🐐 wants to put its flag on a peak: a number bigger than both of its neighbours. The numbers are not sorted, and no two neighbours are equal. Click a number to send the goat there, or press Next for a guided tour.');
+ O(1,'2 is bigger than 1 on its left and 1 on its right, so it is a peak. There is a higher one further on, but nobody asked for the highest. Observation 1: compare with the two neighbours, and any peak will do.',{known:1,now:0});
+ O(6,'4 is the last number. Past the end there is nothing, and that counts as minus infinity. So 4 only has to beat 6, and it doesn\'t. Observation 2: a number at the end needs to beat just one neighbour.',{known:2,now:1});
+ O(3,'3 is no peak: 5 on its right is bigger. Follow it uphill: 3, 5, 6, and then it goes down to 4. So 6 is a peak. If it never went down, the last number would be one. Observation 3: walking uphill always ends on a peak.',{known:3,now:2,climb:[[3,4],[4,5]]});
+ O(3,'So one look in the middle is enough to choose a side. The right neighbour is bigger, so there must be a peak on the right. Drop 3 and everything left of it, even though there is a peak too. Observation 4: one look drops half.',{known:4,now:3,climb:[[3,4]],drop:[0,3]});
+ O(5,'The middle of the rest is 6: bigger than 5 and 4. That was only the second look. Press Next to watch the code.',{known:4,now:3,drop:[0,3],end:true});
+ return S}
+function dry(arr){const S=[],n=arr.length,st={known:4,arr,n},P=(line,msg,x)=>S.push({...st,line,msg,lines:[line],...x});
+ P(1,`n = arr.size() = ${n}.`);
+ P(3,`n == 1 → ${n} == 1 is false. There's more than one element, so keep going.`);
+ P(4,`Is index 0 a peak? arr[0] > arr[1] → ${arr[0]} > ${arr[1]} is false.`,{near:[0,1]});
+ P(5,`Is index ${n-1} a peak? arr[${n-1}] > arr[${n-2}] → ${arr[n-1]} > ${arr[n-2]} is false.`,{near:[n-1,n-2]});
+ st.low=1;st.high=n-2;P(6,`Both ends are ruled out. low = 1, high = n - 2 = ${n-2}, so every mid in this range has a neighbour on both sides.`);
+ while(true){const c=st.low<=st.high;st.mid=undefined;
+  P(7,`low (${st.low}) <= high (${st.high}) is ${c}.`+(c?' Enter the loop.':' The loop ends.'),{chk:true,exit:!c});
+  if(!c){P(18,'return -1 (unreachable for valid input).',{done:true,res:-1});return S}
+  const m=st.mid=Math.floor((st.low+st.high)/2),a=arr[m-1],v=arr[m],b=arr[m+1],l=a<v,r=b<v;
+  P(8,`mid = (${st.low} + ${st.high}) / 2 = ${m}. arr[${m}] = ${v}.`);
+  P(9,`Is arr[${m}] a peak? arr[${m-1}] < arr[${m}] → ${a} < ${v} is ${l}`+(l?`, and arr[${m+1}] < arr[${m}] → ${b} < ${v} is ${r}. Condition is ${l&&r}.`:`. && short-circuits, so the right side isn't checked and the condition is false.`),{near:l?[m-1,m+1]:[m-1],peak:l&&r});
+  if(l&&r){P(10,`Both neighbours are smaller than ${v}, so index ${m} is a peak. return ${m}.`,{done:true,res:m});return S}
+  P(11,`else if: arr[${m-1}] < arr[${m}] → ${a} < ${v} is ${l}.`+(l?' mid is on a rising slope, so a peak must lie to the right.':' So the left neighbour is at least as big: mid is on a falling slope.'),{near:[m-1]});
+  if(l){st.low=m+1;P(12,`Walking uphill to the right guarantees a peak. low = mid + 1 = ${st.low}.`,{slope:'right'})}
+  else{st.high=m-1;P(15,`Walking uphill to the left guarantees a peak. Drop the right half: high = mid - 1 = ${st.high}.`,{slope:'left'})}
+ }}
+function draw(s){const {text:T,AX,AW}=V;let o;
+ if(V.free){const i=s.k,pk=i!==undefined&&isPeak(i),up=i===undefined?0:val(i+1)>W[i]?i+1:i-1,party=s.end&&V.picked===undefined;
+  o={key:'obs',arr:W,goat:i??0,mid:i,hit:pk?i:undefined,mood:pk?'happy':'',bad:i!==undefined&&!pk,flags:[...V.seen].filter(j=>j!==undefined&&isPeak(j)),links:s.climb||(i===undefined||pk?[]:[[i,up]]),gone:j=>!!s.drop&&j>=s.drop[0]&&j<=s.drop[1],kind:j=>s.climb&&s.climb.some(c=>c.includes(j))&&j!==i?'accent':'',edges:true,party,
+   say:i===undefined?undefined:pk?['a peak','success']:[`${W[up]} is higher`,'danger'],pick:j=>`Go to index ${j}`}}
+ else{const {arr,near=[],mid,res}=s,n=arr.length,end=s.line===4||s.line===5,goat=res>=0?res:mid??near[0]??Math.min(s.low??0,n-1),no=end||s.line===9&&!s.peak,b=s.line===9&&near.length>1?near[1]:near[0];
+  o={key:'k'+list(arr),arr,goat,mid,low:s.low,high:s.high,hit:res>=0||s.peak?mid:undefined,mood:res>=0||s.peak?'happy':'',bad:no,flags:res>=0?[res]:[],links:end?[near]:near.map(j=>[j,mid]),range:s.low===undefined?undefined:[s.low,s.high],gone:j=>s.low!==undefined&&(j<s.low||j>s.high)&&j!==mid,kind:j=>near.includes(j)?'accent':'',party:s.done&&res>=0,
+   say:no||s.line===4||s.line===5?[`${arr[end?near[1]:b]} is higher`,'danger']:s.peak||res>=0?['a peak','success']:s.slope?[s.slope==='left'?'← uphill':'uphill →','accent']:undefined}}
+ const m=M(o);
+ return {svg:m.svg+(V.free?T(AX+AW/2,316,'Click a number to send the goat there','var(--text-muted)',12):'')+V.legend([['warning',V.free?'the goat':'mid'],['accent',V.free?'the way up':'compared'],['success','a peak'],['','not looked at']],AX,334),play:m.play,height:350}}
+const V=Observe.create({prefix:'pk',code,observations:OBS,draw,skip:{text:'Skip iteration',to:s=>s.chk},
+ cond:s=>{const {pill,both}=V;if(V.free){const i=s.k;if(i===undefined)return '<i>peak = bigger than both neighbours</i>';return both([[`${shown(val(i-1))} &lt; ${W[i]}`,val(i-1)<W[i]],[`${W[i]} &gt; ${shown(val(i+1))}`,val(i+1)<W[i]]],'a peak',`no peak, go uphill to the ${val(i+1)>W[i]?'right':'left'}`)}
+  const {arr:a,mid:m,n}=s;
+  return s.line===4?pill(`arr[0] &gt; arr[1] → ${a[0]} &gt; ${a[1]}`,'w')+'<i>→ false</i>':s.line===5?pill(`arr[n - 1] &gt; arr[n - 2] → ${a[n-1]} &gt; ${a[n-2]}`,'w')+'<i>→ false</i>':s.line===9?both([[`${a[m-1]} &lt; ${a[m]}`,a[m-1]<a[m]],[`${a[m+1]} &lt; ${a[m]}`,a[m+1]<a[m]]],'true: a peak','false')
+   :s.line===11?pill(`arr[mid - 1] &lt; arr[mid] → ${a[m-1]} &lt; ${a[m]}`,a[m-1]<a[m]?'t':'w')+`<i>→ ${a[m-1]<a[m]?'true: go right':'false: go left'}</i>`:'<i>bigger than both neighbours → peak · rising → go right · falling → go left</i>'},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(EX1),pace:2000},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:2000}],
+ probe:i=>{const pk=isPeak(i),up=val(i+1)>W[i];return {end:false,climb:undefined,drop:undefined,msg:pk?`${W[i]} is bigger than ${shown(val(i-1))} on its left and ${shown(val(i+1))} on its right: a peak. Index ${i} is a right answer.`:`${W[i]} is no peak: ${up?W[i+1]:W[i-1]} on its ${up?'right':'left'} is bigger. Uphill is to the ${up?'right':'left'}, so there must be a peak on that side.`}},
+ vars:s=>V.free?[['left',s.k===undefined?undefined:shown(val(s.k-1))],['number',W[s.k]],['right',s.k===undefined?undefined:shown(val(s.k+1))]]:[['low',s.low],['mid',s.mid],['high',s.high],['arr[mid - 1]',s.arr[s.mid-1]],['arr[mid]',s.arr[s.mid]],['arr[mid + 1]',s.arr[s.mid+1]]]});
+const M=mountain(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
