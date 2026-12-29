@@ -10,23 +10,32 @@
 <h2 class="sr-only">Minimise max distance to gas station, brute force, stations at 1, 13, 17 and 23 with k = 5 new ones, answer 3. First an observation view: build stations in the gaps and see what happens to the longest piece of road. Then a line-by-line dry run of the code, and the two examples of the problem, answers 0.5 and 2.</h2>
 </div>
 <script>
-const code=`long double minimiseMaxDistance(arr, k) {
+const code=`// Place k new stations so that the longest piece is as short as possible
+long double minimiseMaxDistance(arr, k) {
   int n = arr.size();
+  // with fewer than 2 stations there is no road between them
   if (n < 2) return 0;
+  // howMany[i] = new stations placed so far between arr[i] and arr[i + 1]
   vector<int> howMany(n - 1, 0);
+  // place the k stations one at a time
   for (int s = 1; s <= k; s++) {
+    // longest piece found in this round, and the gap it is in
     long double maxSection = -1;
     int maxInd = -1;
     for (int i = 0; i < n - 1; i++) {
       long double diff = arr[i + 1] - arr[i];
+      // c stations placed evenly cut the gap into c + 1 equal pieces
       long double section = diff / (howMany[i] + 1);
+      // > and not >=, so on a tie the first gap wins
       if (section > maxSection) {
         maxSection = section;
         maxInd = i;
       }
     }
+    // only a station in the longest piece's gap can lower the maximum
     howMany[maxInd]++;
   }
+  // all stations are placed: the longest piece left is the answer
   long double ans = 0;
   for (int i = 0; i < n - 1; i++) {
     long double diff = arr[i + 1] - arr[i];
