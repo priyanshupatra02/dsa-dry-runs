@@ -14,11 +14,14 @@
 //     cond: s => html,           // the test in pills, made with V.pill, or V.both([[text, ok], ...], yes, no) for &&
 //     vars: s => [[label, value], ...],
 //     skip: { text: 'Skip iteration', to: s => bool }, // a button that jumps to the next step for which `to` is true, not in Observe
+//     bug: { edits, from: s => bool, show: (steps) => ({ trail, choice }) }, // a "With the bug / Fixed" switch (load shared/bug-switch.js first).
+//                               // V.bug says which version runs; from: the step where the two part ways
+//     table: { head: [text], rows: s => [[cell, or [cell, colour name]], ...], bad: i => bool }, // a history under the variables, not in Observe
 //     result: 'nums',           // for a void function: the last step shows `nums = res` instead of `return res`
 //   });
 //   V.start();                   // opens the view named in the URL
 //
-// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop }.
+// Step: { msg, lines, k: candidate being tried, known, now, all, cmp, low, high, ans, res, done, chk, exit, loop, bad: red message }.
 // `lines` light up in the code panel. The Observe view has no code panel, so its steps don't need them.
 // `loop` is a while condition with &&, in the form V.both takes.
 // The return step lights up the candidate `hit` (a list when there are several), or `res` when the two are the same. A res of -1 or false means not found.
@@ -124,11 +127,12 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
 <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
 <div class="ob-code" id="${p}-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="${p}-vars"></div>
-</div>`);
+</div>${o.table ? `<table class="ob-hist"><thead><tr>${o.table.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody id="${p}-hist"></tbody></table>` : ''}`);
     const svg = $('svg'), cards = $('obs'), slider = $('slider');
 
     // Code panel. Steps point at lines by their text, so blank lines and comments never shift them.
-    const code = o.code.split('\n'), comment = [];
+    const source = o.code.split('\n'), comment = [];
+    let code = source;
     let inside = false;
     code.forEach((line, i) => {
       const t = line.trim();
@@ -148,15 +152,38 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       return $('code').appendChild(d);
     });
 
+    const sw = o.bug && BugSwitch.create({ before: $('msg'), onJump: i => { stop(); go(i); }, onSwitch: () => {
+      stop();
+      const at = Math.min(cur, steps.findIndex(o.bug.from));
+      paint();
+      steps = view.build();
+      slider.max = steps.length - 1;
+      name();
+      go(at);
+    } });
+    // The code panel in the version that runs, with an edge on the lines that differ.
+    function paint() {
+      code = sw.code(source, o.bug.edits);
+      code.forEach((t, i) => { lineEls[i].textContent = t || ' '; });
+      sw.mark(lineEls);
+    }
+    const name = () => {
+      if (sw && !free()) sw.hash(sw.bug && view === o.views[1] ? '' : view.key);
+      else history.replaceState(null, '', view === first ? location.pathname + location.search : '#' + view.key);
+    };
+    if (sw) paint();
+
     let steps, view, cur = 0, timer = null, picked, picks = [], extra = 0, found = 0, still = false, spot = null, entering = false;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, TOP: -5, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
-    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, tried: { get: () => tried } });
+    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, bug: { get: () => !!sw && sw.bug }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
     //   tone: (v, known) => 'danger' | 'success' | '', note: (v, known) => text instead of the number, and tags: [[text, v, colour]]
+    //   flip: true when the small values are the good ones; words stay [bad, good]
     //   when the row is not a low / high search, legend: other colours for the key than `words` }
+    const sides = r => { const two = [[r.words[0], 'var(--text-danger)'], [r.words[1], 'var(--text-success)']]; return r.flip ? two.reverse() : two; };
     // More than ROW_MAX values wrap onto several lines, so every cell stays readable and easy to click. The drawing grows by `extra`.
     function row(s, r) {
       const list = r.values, lines = Math.ceil(list.length / ROW_MAX), per = Math.ceil(list.length / lines), w = AW / per;
@@ -170,7 +197,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       for (let i = 0; i < list.length; i += per) g += text(10, Y(list[i]) + 18, r.label, '', 12, 0, 'start') + text(10, Y(list[i]) + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
       for (const v of list) {
         const y = Y(v);
-        const known = s.all || seen.has(v), bad = free() ? known && !r.good(v) : s.low !== undefined && v < s.low, ok = free() ? known && r.good(v) : s.high !== undefined && v > s.high;
+        const known = s.all || seen.has(v), left = !free() && s.low !== undefined && v < s.low, right = !free() && s.high !== undefined && v > s.high, bad = free() ? known && !r.good(v) : r.flip ? right : left, ok = free() ? known && r.good(v) : r.flip ? left : right;
         const now = v === s.k && !s.done, c = r.tone ? r.tone(v, known) : bad ? 'danger' : ok ? 'success' : null, hit = s.done && [].concat(s.hit === undefined ? s.res : s.hit).includes(v), ink = c ? `var(--text-${c})` : '';
         g += `<g${free() ? ` data-k="${v}" role="button" tabindex="0" aria-label="${r.aria(v)}"` : ''} style="opacity:${s.done && !hit ? 0.4 : 1}"><rect${hit ? ' data-answer' : ''} x="${X(v) + 1.5}" y="${y}" width="${w - 3}" height="${ROW_H}" rx="6" style="fill:${now && !c ? 'var(--bg-warning)' : c ? `var(--bg-${c})` : 'var(--surface-2)'};stroke:${now ? AMB : hit ? 'var(--text-success)' : c ? `var(--border-${c})` : 'var(--border-strong)'};stroke-width:${now || hit ? 2 : 1}"/>`
           + text(C(v), y + 19, r.name ? r.name(v) : v, ink || 'var(--text-primary)', w < 30 ? 13 : 15, 1)
@@ -189,11 +216,11 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
         }
       } else if (s.all && !r.tone && lines > 1) {
         // A bracket can't span wrapped lines, so say where the row flips.
-        const e = list.find(r.good);
-        g += text(AX + AW / 2, under + 4, `<tspan style="fill:var(--text-danger)">${list[0]} to ${e - 1}: ${r.words[0]}</tspan><tspan dx="24" style="fill:var(--text-success)">${e} to ${list[list.length - 1]}: ${r.words[1]}</tspan>`, '', 12, 1);
+        const e = list.find(v => r.good(v) !== !!r.flip), [a, b] = sides(r);
+        g += text(AX + AW / 2, under + 4, `<tspan style="fill:${a[1]}">${list[0]} to ${e - 1}: ${a[0]}</tspan><tspan dx="24" style="fill:${b[1]}">${e} to ${list[list.length - 1]}: ${b[0]}</tspan>`, '', 12, 1);
       } else if (s.all && !r.tone) {
-        const e = X(list.find(r.good));
-        g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, r.words[0], 'var(--text-danger)', 12, 1) + text((e + AX + AW) / 2, under + 14, r.words[1], 'var(--text-success)', 12, 1);
+        const e = X(list.find(v => r.good(v) !== !!r.flip)), [a, b] = sides(r);
+        g += `<path d="M${AX + 2} ${under - 8}v6H${e - 3}v-6M${e + 3} ${under - 8}v6H${AX + AW - 2}v-6" style="stroke:var(--border-strong);stroke-width:1.5;fill:none"/>` + text((AX + e) / 2, under + 14, ...a, 12, 1) + text((e + AX + AW) / 2, under + 14, ...b, 12, 1);
       } else g += text(AX + AW / 2, under + 2, r.hint, 'var(--text-muted)', 12);
       return g + legend(r.legend || [['danger', r.words[0]], ['success', r.words[1]], ['', 'not known yet']], AX, 358 + extra);
     }
@@ -301,7 +328,9 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       if (picked !== undefined) s = { ...s, k: picked, now: undefined, ...o.probe(picked, found, s.known || 0) };
       const ok = s.res !== undefined && s.res !== -1 && s.res !== false;
       $('msg').innerHTML = inline(s.msg.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
-      $('msg').style.borderColor = s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
+      $('msg').style.borderColor = s.bad ? 'var(--border-danger)' : s.done ? `var(--border-${ok ? 'success' : 'warning'})` : 'var(--border)';
+      if (sw && !free()) sw.show({ cur, ...(sw.bug && o.bug.show(steps)) });
+      if (o.table && !free()) record(s);
       lineEls.forEach((d, i) => d.classList.toggle('on', !free() && s.lines.includes(i)));
       // Found cards stay open, and the focused one keeps focus when the cards are redrawn.
       const card = cards.contains(document.activeElement) ? document.activeElement.dataset.o : undefined;
@@ -324,6 +353,11 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }
 
+    function record(s) {
+      const rows = o.table.rows(s), cell = c => Array.isArray(c) ? `<td style="color:var(--text-${c[1]})">${c[0]}</td>` : `<td>${c}</td>`;
+      $('hist').innerHTML = rows.map((r, i) => `<tr${o.table.bad?.(i, s) ? ' style="background:var(--bg-danger)"' : ''}>${r.map(cell).join('')}</tr>`).join('') || `<tr><td colspan="${o.table.head.length}" style="color:var(--text-secondary)">Fills in after each check</td></tr>`;
+    }
+
     function stop() { clearInterval(timer); timer = null; $('play').innerHTML = '<i class="ti ti-player-play" aria-hidden="true"></i> Play'; }
     function go(i) { picked = undefined; picks = []; cur = i; render(); }
     function show(key, at) {
@@ -335,11 +369,11 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       steps = view.build();
       slider.max = steps.length - 1;
       $('cases').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view.key));
-      history.replaceState(null, '', view === first ? location.pathname + location.search : '#' + view.key);
+      name();
       entering = at !== 'end';
       go(at === 'end' ? steps.length - 1 : 0);
     }
-    function start() { show(location.hash.slice(1)); }
+    function start() { show(sw ? sw.base || (sw.bug ? o.views[1].key : '') : location.hash.slice(1)); }
 
     const tryIt = e => {
       const c = e.target.closest('[data-k]');
@@ -375,5 +409,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
     };
     return V;
   }
-  return { create, split };
+  // 'a, b and c'
+  const and = list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
+  return { create, split, and };
 })();

@@ -47,7 +47,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html#bug) to compare | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)) |
+| Aggressive cows | `stalls = [0, 3, 4, 7, 9, 10], cows = 4`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html#bug) to compare<br>Ex 2: `stalls = [4, 2, 1, 3, 6], cows = 2`<br>Your turn: `stalls = [10, 1, 2, 7, 5], cows = 3` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows-brute-force.html), O(n log n + n·(max - min)), on `stalls = [0, 3, 4, 7, 10, 9], cows = 4`, with an Observe view<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/aggressive-cows.html), O(n log n + n log(max - min)), with an Observe view |
 | Book allocation problem | `nums = [25, 46, 28, 49, 24], m = 4` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/book-allocation-brute-force.html), O(n · (sum - max)), with an Observe view<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/book-allocation.html), O(n log(sum - max)) |
 | Painter's partition | `A = 2, B = 5, C = [10, 20, 30, 40]`<br>Ex 1: `A = 2, B = 5, C = [1, 10]` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/painters-partition.html), O(n log(sum)), with an Observe view before the dry run |
 | Split array - largest sum | Ex 1: `a = [1, 2, 3, 4, 5], k = 3`<br>Ex 2: `a = [3, 5, 1], k = 3`<br>k > n: `a = [3, 5], k = 3` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/split-array-largest-sum.html), O(n log(sum)), with an Observe view before the dry run |
@@ -94,11 +94,12 @@ shared/cast.js                 Characters and props on top of the svg of pages t
 shared/mountain.js             The array as a mountain range with a goat and flags, used by both Find peak element pages
 shared/book-shelf.js           Animated books, desks and limit strip of the book allocation problem, used by both of its pages
 shared/gas-road.js             Animated road, stations, car and measuring tapes of the gas station problem, used by its three pages
-shared/track.js                Flights, landings, shakes and hops for the animated scenes: used by book-shelf.js and gas-road.js
+shared/track.js                Flights, landings, shakes and hops for the animated scenes: used by book-shelf.js, gas-road.js and cow-field.js
+shared/tape.js                 Measuring tape for the scenes drawn to scale: gas-road.js and cow-field.js
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
 shared/observe.{js,css}        Observe view, four observations and animated characters, with the dry run around it
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
-shared/cow-stalls.{js,css}     Aggressive cows stall row and number line, used by both of its pages
+shared/cow-field.js            Animated field, pen, stalls and cows of the aggressive cows problem, used by both of its pages
 shared/two-arrays.js           Two arrays under each other with their pointers, used by set difference, intersection and merge
 shared/drink-shelf.js          Fridge shelf and basket of Merge two sorted arrays, used by its three pages
 shared/fish-school.js          Fish row, hunting fish and count box of Reverse pairs, used by both of its pages

@@ -1,4 +1,4 @@
-// One thing on its way through a step, for scenes that animate their own layer (book-shelf.js, gas-road.js).
+// One thing on its way through a step, for scenes that animate their own layer (book-shelf.js, gas-road.js, cow-field.js).
 // Load in <head> before them.
 //
 //   Track(node, { x, y, r, s })     starts there: place, turn in degrees, size

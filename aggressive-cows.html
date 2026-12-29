@@ -1,122 +1,91 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><link rel="stylesheet" href="shared/cow-stalls.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script><script src="shared/cow-stalls.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Aggressive cows, binary search</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/tape.js"></script><script src="shared/cow-field.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.ac{padding:1rem 0;font-size:14px}
-.ac-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.ac-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.ac-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.ac-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.ac-var b{font-weight:500;font-size:15px}
-.ac-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
-.ac-h th{font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
-.ac-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
-</style>
-<div class="ac" data-dry-run="aggressive-cows" data-prefix="ac">
-<h2 class="sr-only">Interactive dry run of binary search for Aggressive Cows on stalls 0, 3, 4, 7, 9, 10 with 4 cows, with arrows on low, mid, high, i and last cow placed. A switch runs the same input with low = mid instead of low = mid + 1, which never ends.</h2>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="ac-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="ac-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="ac-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="ac-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="ac-slider" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="ac-count" style="font-size:13px;color:var(--text-secondary);min-width:74px;text-align:right">Step 1</span>
-</div>
-<div id="ac-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:44px;line-height:1.6">Loading</div>
-<svg id="ac-svg" viewBox="0 0 680 112" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="cs" id="ac-cows"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="ac-code" id="ac-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px" id="ac-vars"></div>
-<table class="ac-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th>fits?</th></tr></thead><tbody id="ac-hist"></tbody></table>
-</div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="aggressive-cows" data-prefix="ac">
+<h2 class="sr-only">Aggressive cows with binary search, stalls 0, 3, 4, 7, 9, 10 and 4 cows, answer 3. First an observation view: test a gap and see how many cows find a stall. Then a line-by-line dry run of the code, and two more examples. A switch runs the same input with low = mid instead of low = mid + 1, which never ends.</h2>
 </div>
 <script>
-const nums=[0,3,4,7,9,10],K=4;
-const FIXED=["bool canCowsPlaced(nums, max_gap, number_of_cows) {","  int cowsCount = 1, last_cow_placed = nums[0];","  for (int i = 1; i < nums.size(); i++) {","    if (nums[i] - last_cow_placed >= max_gap) {","      cowsCount++;","      last_cow_placed = nums[i];","    }","  }","  if (cowsCount >= number_of_cows) return true;","  return false;","}","int aggressiveCows(nums, k) {","  int n = nums.size();","  int low = 1;","  int high = *max_element(..) - *min_element(..);","  sort(nums.begin(), nums.end());","  while (low <= high) {","    int mid = (low + high) / 2;","    if (canCowsPlaced(nums, mid, k) == false) {","      high = mid - 1;","    } else {","      low = mid + 1;","    }","  }","  return high;","}"];
-// The same code with low = mid: [fixed line, buggy line].
-const EDITS=[['low = mid + 1;','low = mid;']],WANT=3;
-const sw=BugSwitch.create({before:document.getElementById('ac-msg'),onSwitch:()=>{stop();const k=S.findIndex(goesRight);build();cur=Math.min(cur,k);sw.hash('',true);render()},onJump:i=>{stop();cur=i;render()}});
-const goesRight=s=>s.lines[0]===20;
-let S,low,high,mid,hist,code;
-function build(){S=[];low=high=mid=undefined;hist=[];code=sw.code(FIXED,EDITS);
-const P=o=>S.push(Object.assign({n:6,low,high,mid,hist:hist.map(x=>({...x}))},o));
-P({lines:[12],msg:"n = nums.size() = 6."});
-low=1;P({lines:[13],msg:"low = 1, the smallest gap two cows could ever have."});
-high=10;P({lines:[14],msg:"high = max - min = 10 - 0 = 10, the largest gap possible (cows on the first and last stall)."});
-P({lines:[15],msg:"Sort the stalls: [0, 3, 4, 7, 9, 10]. They're already in order. The answer lies somewhere in 1 to 10."});
-let it=0,seen=0;
-while(true){
-if(!(low<=high)){P({lines:[16],msg:`low (${low}) <= high (${high}) is false, so the loop ends. low and high have crossed.`});break}
-it++;P({lines:[16],msg:`Iteration ${it}: low (${low}) <= high (${high}) is true, so keep searching.`});
-mid=Math.floor((low+high)/2);P({lines:[17],msg:`mid = (${low} + ${high}) / 2 = ${mid}. `+(seen?`The same mid as last time, because low and high are the same.`:`Question: can 4 cows stand at least ${mid} apart?`)});
-// The buggy run repeats itself from here: show one short round of it, then stop.
-if(seen){hist.push({it,low,high,mid,res:true,rep:true});
-P({lines:[18],msg:`canCowsPlaced(nums, ${mid}, 4) gets the same question, so it gives the same answer: true.`});
-P({lines:[20,21],same:true,msg:`low = mid = ${low}, again. Still [${low}, ${high}].`});
-hist.push({it:'∞',low,high,mid,res:true,rep:true});
-P({lines:[16],stuck:true,msg:`Every later round is this same one: low = ${low}, high = ${high}, mid = ${mid}. The loop never ends, so the function never returns; a judge would usually show Time Limit Exceeded. The answer is ${WANT}. Rule: every branch must shrink the range. mid is already tested, so use low = mid + 1.`});return finish()}
-let cnt=1,last=nums[0],li=0,cows=[0];
-P({lines:[18,1],chk:true,cnt,last,li,cows:[...cows],msg:`Call canCowsPlaced(nums, ${mid}, 4). Cow 1 always goes on the first stall, nums[0] = 0. cowsCount = 1.`});
-for(let i=1;i<nums.length;i++){const pl=last,d=nums[i]-last,ok=d>=mid;
-if(ok){cnt++;last=nums[i];li=i;cows.push(i)}
-P({lines:ok?[2,3,4,5]:[2,3],chk:true,i,cnt,last,li,cows:[...cows],cmp:{a:nums[i],b:pl,d,ok},msg:`i = ${i}: nums[${i}] - last_cow_placed = ${nums[i]} - ${pl} = ${d}. ${d} >= ${mid} is ${ok}`+(ok?`, so cow ${cnt} goes at ${nums[i]}. cowsCount = ${cnt}.`:`, too close, so skip this stall.`)})}
-const res=cnt>=K;
-P({lines:res?[8]:[8,9],chk:true,cnt,last,li,cows:[...cows],res,msg:`Loop done. cowsCount = ${cnt}. ${cnt} >= 4 is ${res}, so return ${res}.`});
-hist.push({it,low,high,mid,res});
-if(!res){high=mid-1;P({lines:[18,19],cows:[...cows],res,msg:`Gap ${mid} doesn't fit 4 cows, so no bigger gap will either. Drop the right half: high = mid - 1 = ${high}.`})}
-else if(sw.bug){const was=low;low=mid;seen=low===was;
-P({lines:[20,21],cows:[...cows],res,same:seen,msg:seen?`Gap ${mid} fits, so low = mid = ${low}. But low was already ${was}: nothing changed, and the range is still [${low}, ${high}]. (${low} + ${high}) / 2 rounds down to ${low}, so mid can never reach ${high}.`:was===1?`Here is the bug: gap ${mid} fits, so the code keeps it in the range with low = mid = ${low}. That sounds right, but ${mid} is already tested. It looks harmless while low still moves (${was} → ${low}).`:`Gap ${mid} fits: low = mid = ${low}. low still moved (${was} → ${low}), so the bug stays hidden for now.`})}
-else{low=mid+1;P({lines:[20,21],cows:[...cows],res,msg:`Gap ${mid} fits 4 cows. It's a candidate, so look for a bigger one: low = mid + 1 = ${low}.`})}}
-P({lines:[24],done:true,msg:`return high = ${high}. high always ends on the last gap that worked, so the answer is ${high}. Cows at 0, 3, 7, 10.`,cows:[0,1,3,5]});
-finish()}
-const codeEl=document.getElementById('ac-code'),sl=document.getElementById('ac-slider');
-function finish(){codeEl.innerHTML='';code.forEach(t=>{const d=document.createElement('div');d.textContent=t;codeEl.appendChild(d)});sw.mark([...codeEl.children]);sl.max=S.length-1}
-const AX=v=>144+(v-1)*52;
-const C={low:'var(--text-accent)',high:'#7F77DD',mid:'#BA7517',i:'var(--text-accent)',last:'var(--text-success)'};
-function down(x,yl,yt,lab,c){return `<text x="${x}" y="${yl}" text-anchor="middle" style="fill:${c};font-size:13px;font-weight:500">${lab}</text><line x1="${x}" y1="${yl+5}" x2="${x}" y2="${yt-8}" style="stroke:${c};stroke-width:2"/><polygon points="${x-6},${yt-9} ${x+6},${yt-9} ${x},${yt}" style="fill:${c}"/>`}
-function cell(cx,y,w,h,v,f,st,ans){return `<rect${ans?' data-answer':''} x="${cx-w/2}" y="${y}" width="${w}" height="${h}" rx="6" style="fill:${f};stroke:${st};stroke-width:1"/><text x="${cx}" y="${y+h/2+6}" text-anchor="middle" style="fill:var(--text-primary);font-size:16px;font-weight:500">${v}</text>`}
-function draw(s){let h='';
-h+=`<text x="10" y="70" style="fill:var(--text-secondary);font-size:13px">gap to test</text>`;
-for(let v=1;v<=10;v++){let f='var(--surface-2)',st='var(--border-strong)';
-if(s.low!==undefined&&s.high!==undefined){if(v<s.low){f='var(--bg-success)';st='var(--border-success)'}else if(v>s.high){f='var(--bg-danger)';st='var(--border-danger)'}}
-if(s.done&&v===s.high){st='var(--text-success)'}
-if((s.same||s.stuck)&&v>=s.low&&v<=s.high){st='var(--text-danger)'}
-h+=cell(AX(v),44,46,40,v,f,st,s.done&&v===s.high)}
-const g={};[['low',s.low],['mid',s.mid],['high',s.high]].forEach(([k,v])=>{if(v!==undefined&&v>=1&&v<=10)(g[v]=g[v]||[]).push(k)});
-Object.keys(g).forEach(v=>{const ks=g[v];h+=down(AX(+v),16,44,ks.join(', '),ks.length>1?'var(--text-primary)':C[ks[0]])});
-[['low','var(--text-accent)'],['high','#7F77DD']].forEach(([k,c])=>{const v=s[k];if(v!==undefined&&(v<1||v>10))h+=`<text x="${v<1?118:660}" y="70" text-anchor="middle" style="fill:${c};font-size:12px;font-weight:500">${k}=${v}</text>`});
-h+=`<rect x="120" y="96" width="10" height="10" rx="2" style="fill:var(--bg-success);stroke:var(--border-success)"/><text x="135" y="105" style="fill:var(--text-secondary);font-size:11px">proven to fit</text><rect x="225" y="96" width="10" height="10" rx="2" style="fill:var(--bg-danger);stroke:var(--border-danger)"/><text x="240" y="105" style="fill:var(--text-secondary);font-size:11px">proven too big</text><rect x="340" y="96" width="10" height="10" rx="2" style="fill:var(--surface-2);stroke:var(--border-strong)"/><text x="355" y="105" style="fill:var(--text-secondary);font-size:11px">still in range</text>`;
-document.getElementById('ac-svg').innerHTML=h;
-const cows=s.cows||[],upto=!s.chk?-1:s.i!==undefined?s.i:s.res!==undefined?nums.length-1:0;
-const skip=nums.map((_,j)=>j).filter(j=>j>0&&j<=upto&&!cows.includes(j));
-const cap=s.stuck?`Stuck: the range [${s.low}, ${s.high}] never gets smaller.`:s.done?`Answer ${s.high}: cows at ${cows.map(j=>nums[j]).join(', ')}.`:!s.chk&&!s.cows?"canCowsPlaced isn't running yet.":s.chk&&s.i===undefined&&s.res===undefined?`First cow 🐮 always goes on nums[0] = ${nums[0]}.`:s.chk&&s.res!==undefined?`cowsCount = ${s.cnt} ${s.res?'≥':'<'} ${K} → return ${s.res}.`:'';
-CowStalls.render(document.getElementById('ac-cows'),{title:`With sort: [${nums.join(', ')}]`,nums,cows,skip,done:s.done&&!s.stuck,cur:s.chk?s.i:undefined,count:s.chk?s.cnt:undefined,k:K,
- cmp:s.cmp?{from:s.cmp.b,to:s.cmp.a,gap:s.mid,ok:s.cmp.ok}:null,caption:cap})}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('ac-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':s.same||s.stuck?'var(--border-danger)':'var(--border)';
-[...codeEl.children].forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
-const v=[["low",s.low],["high",s.high],["mid",s.mid],["k",K],["i",s.chk?s.i:undefined],["last_cow_placed",s.chk?s.last:undefined],["cowsCount",s.chk?s.cnt:undefined],["n",s.n]];
-document.getElementById('ac-vars').innerHTML=v.map(([k,x])=>`<div class="ac-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('');
-document.getElementById('ac-hist').innerHTML=s.hist.length?s.hist.map(r=>`<tr${r.rep?' style="background:var(--bg-danger)"':''}><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td style="color:${r.res?'var(--text-success)':'var(--text-danger)'}">${r.res?'yes':'no'}</td></tr>`).join(''):`<tr><td colspan="5" style="color:var(--text-secondary)">Fills in after each check</td></tr>`;
-if(sw.bug)sw.show({cur,trail:[{step:S.findIndex(goesRight),text:'low = mid keeps a gap that is already tested'},{step:S.findIndex(s=>s.same),text:'low stops moving, the range stops shrinking'},{step:S.length-1,text:`never returns, expected ${WANT}`}]});else sw.show({cur});
-draw(s);sl.value=cur;document.getElementById('ac-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('ac-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-document.getElementById('ac-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('ac-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('ac-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('ac-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-build();render();
+const code=`bool canCowsPlaced(nums, max_gap, number_of_cows) {
+  int cowsCount = 1, last_cow_placed = nums[0];
+  for (int i = 1; i < nums.size(); i++) {
+    if (nums[i] - last_cow_placed >= max_gap) {
+      cowsCount++;
+      last_cow_placed = nums[i];
+    }
+  }
+  if (cowsCount >= number_of_cows) return true;
+  return false;
+}
+int aggressiveCows(nums, k) {
+  int n = nums.size();
+  int low = 1;
+  int high = *max_element(..) - *min_element(..);
+  sort(nums.begin(), nums.end());
+  while (low <= high) {
+    int mid = (low + high) / 2;
+    if (canCowsPlaced(nums, mid, k) == false) {
+      high = mid - 1;
+    } else {
+      low = mid + 1;
+    }
+  }
+  return high;
+}`;
+const {MAIN,EX2,TURN}=cowField,OBS=[...cowField.OBS,{t:'So one test drops half',d:'Test the middle gap. If it works, only wider gaps are left to check. If not, only smaller ones.'}];
+function observe(){const {S,O}=F.watch.tour();
+ O(5,'Test the middle of 1 to 10 first. 5 is too wide, so 6 to 10 are too wide as well: five gaps gone with one test. Then test the middle of 1 to 4. Observation 4: each test drops half.',{known:4,now:3,all:true});
+ O(3,'3 is the widest gap with room for 4 cows, at 0, 3, 7 and 10. Even the closest two are 3 apart. Press Next to watch the code find it.',{known:4,now:3,all:true,end:true});
+ return S}
+function dry(c){const S=[],K=c.k,nums=[...c.nums],a=[...nums].sort((x,y)=>x-y),n=nums.length,st={known:4,nums,K,hist:[]},p=V.pill,same=nums.join()===a.join();
+ const P=(lines,msg,x)=>S.push({...st,cows:st.cows&&[...st.cows],tried:{...st.tried},msg,lines,...x}),most=a[n-1]-a[0],WANT=Array.from({length:most},(_,i)=>i+1).filter(g=>cowField.deal(a,g).cows.length>=K).pop();
+ P([M],`aggressiveCows is called with nums = [${nums.join(', ')}] and k = ${K}. Place ${K} cows so that the closest two are as far apart as possible.`,{act:'drop'});
+ st.n=n;P([L('int n =')],`n = nums.size() = ${n}.`,{act:'wave'});
+ let low=1,high,mid;const ends=()=>Object.assign(st,{low,high});
+ ends();P([L('int low = 1')],'low = 1, the smallest gap two cows could ever have.',{tapes:[F.watch.stick(a[0],1,'low =')]});
+ high=most;ends();P([L('int high =')],`high = max - min = ${a[n-1]} - ${a[0]} = ${most}, the largest gap possible (cows on the first and last stall).`,{tapes:[F.watch.stick(a[0],most,'high =')]});
+ st.nums=a;P([L('sort(nums')],`Sort the stalls: [${a.join(', ')}]. ${same?"They're already in order. ":''}The answer lies somewhere in 1 to ${most}.`,{act:same?'moo':undefined});
+ let it=0,seen=0;
+ while(true){Object.assign(st,{cnt:undefined,last:undefined,i:undefined});
+  if(low>high){P([L('while (low <= high)')],`low (${low}) <= high (${high}) is false, so the loop ends. low and high have crossed.`,{chk:true,exit:true,cows:[],tried:{}});break}
+  it++;P([L('while (low <= high)')],`Iteration ${it}: low (${low}) <= high (${high}) is true, so keep searching.`,{chk:true,cows:[],tried:{},act:'moo'});
+  mid=Math.floor((low+high)/2);Object.assign(st,{k:mid,mid,gap:mid,cows:[],tried:{}});
+  P([L('int mid =')],`mid = (${low} + ${high}) / 2 = ${mid}. `+(seen?'The same mid as last time, because low and high are the same.':`Question: can ${K} cows stand at least ${mid} apart?`),{tapes:[F.watch.stick(a[0],mid,'mid =')],c:p(`(${low} + ${high}) / 2 = ${mid}`,'a')});
+  // The buggy run repeats itself from here: show one short round of it, then stop.
+  if(seen){const row=x=>[x,low,high,mid,['yes','success']],d=cowField.deal(a,mid);
+   st.hist=[...st.hist,row(it)];P([L('if (canCowsPlaced(')],`canCowsPlaced(nums, ${mid}, ${K}) gets the same question, so it gives the same answer: true.`,{...d,deal:true,bad:true,rep:1});
+   Object.assign(st,d);P([L('} else {'),L('low = mid')],`low = mid = ${low}, again. Still [${low}, ${high}].`,{same:true,bad:true,rep:1});
+   st.hist=[...st.hist,row('∞')];P([L('while (low <= high)')],`Every later round is this same one: low = ${low}, high = ${high}, mid = ${mid}. The loop never ends, so the function never returns; a judge would usually show Time Limit Exceeded. The answer is ${WANT}. Rule: every branch must shrink the range. mid is already tested, so use low = mid + 1.`,{stuck:true,bad:true,rep:2,act:'shrug',c:p('Time Limit Exceeded','d')});return S}
+  let last=a[0];Object.assign(st,{cnt:1,last,cows:[last]});
+  P([L('if (canCowsPlaced('),H('int cowsCount = 1')],`Call canCowsPlaced(nums, ${mid}, ${K}). Cow 1 always goes on the first stall, nums[0] = ${last}. cowsCount = 1.`);
+  for(let i=1;i<n;i++){const was=last,d=a[i]-was,ok=d>=mid;st.i=i;
+   if(ok){st.cnt++;last=st.last=a[i];st.cows=[...st.cows,a[i]]}else st.tried={...st.tried,[a[i]]:{text:`${d} &lt; ${mid}`}};
+   P([H('for (int i = 1'),H('if (nums[i] - last'),...(ok?[H('cowsCount++'),H('last_cow_placed = nums[i];')]:[])],`i = ${i}: nums[${i}] - last_cow_placed = ${a[i]} - ${was} = ${d}. ${d} >= ${mid} is ${ok}`+(ok?`, so cow ${st.cnt} goes at ${a[i]}. cowsCount = ${st.cnt}.`:', too close, so skip this stall.'),{trying:ok?undefined:a[i],c:p(`nums[i] - last_cow_placed &gt;= max_gap → ${d} &gt;= ${mid}`,ok?'t':'d')+`<i>→ ${ok}</i>`})}
+  st.i=undefined;const c=st.cnt,res=c>=K;
+  P([H('if (cowsCount >='),...(res?[]:[H('return false;')])],`Loop done. cowsCount = ${c}. ${c} >= ${K} is ${res}, so return ${res}.`,{cmp:true,act:res?'count':'shrug',c:p(`cowsCount &gt;= number_of_cows → ${c} &gt;= ${K}`,res?'t':'d')+`<i>→ ${res}</i>`});
+  st.hist=[...st.hist,[it,low,high,mid,res?['yes','success']:['no','danger']]];Object.assign(st,{cnt:undefined,last:undefined});
+  const go=(lines,msg,x)=>P([L('if (canCowsPlaced('),...lines],msg,x);
+  if(!res){high=mid-1;ends();go([L('high = mid - 1;')],`Gap ${mid} doesn't fit ${K} cows, so no bigger gap will either. Drop the right half: high = mid - 1 = ${high}.`,{act:'shrug'})}
+  else if(V.bug){const was=low;low=mid;seen=low===was;ends();
+   go([L('} else {'),L('low = mid')],seen?`Gap ${mid} fits, so low = mid = ${low}. But low was already ${was}: nothing changed, and the range is still [${low}, ${high}]. (${low} + ${high}) / 2 rounds down to ${low}, so mid can never reach ${high}.`:was===1?`Here is the bug: gap ${mid} fits, so the code keeps it in the range with low = mid = ${low}. That sounds right, but ${mid} is already tested. It looks harmless while low still moves (${was} → ${low}).`:`Gap ${mid} fits: low = mid = ${low}. low still moved (${was} → ${low}), so the bug stays hidden for now.`,{act:seen?'shrug':'cheer',fits:true,same:seen,bad:seen})}
+  else{low=mid+1;ends();go([L('} else {'),L('low = mid')],`Gap ${mid} fits ${K} cows. It's a candidate, so look for a bigger one: low = mid + 1 = ${low}.`,{act:'cheer',fits:true})}}
+ const end=cowField.deal(a,high,K).cows;Object.assign(st,{gap:undefined,mid:undefined,k:undefined});
+ P([L('return high;')],`return high = ${high}. high always ends on the last gap that worked, so the answer is ${high}. Cows at ${end.join(', ')}. ${it} gaps tested, each with one walk along the stalls: O(n log n + n log(max - min)) time, O(1) extra space.`,{done:true,res:high,cows:end,tried:{},deal:true,act:'party'});
+ return S}
+const V=Observe.create({prefix:'ac',code,observations:OBS,skip:{text:'Skip iteration',to:s=>s.chk},
+ draw:s=>V.free?F.watch.draw(s):F.dry(s,{},'mid'),
+ cond:s=>V.free?F.watch.cond(s):s.c||'<i>a gap works when at least k cows get a stall</i>',
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry({nums:[...MAIN.nums].sort((a,b)=>a-b),k:MAIN.k}),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700},{key:'turn',tab:'Your turn',build:()=>dry(TURN),pace:1700}],
+ probe:g=>F.watch.probe(g),
+ bug:{edits:[['low = mid + 1;','low = mid;']],from:s=>s.fits,show:S=>({trail:[{step:S.findIndex(s=>s.fits),text:'low = mid keeps a gap that is already tested'},{step:S.findIndex(s=>s.same),text:'low stops moving, the range stops shrinking'},{step:S.length-1,text:`never returns, expected ${S[S.length-1].msg.match(/The answer is (\d+)/)[1]}`}]})},
+ table:{head:['#','low','high','mid','fits?'],rows:s=>s.hist,bad:(i,s)=>i>=s.hist.length-(s.rep||0)},
+ vars:s=>V.free?F.watch.vars(s):[['low',s.low],['high',s.high],['mid',s.mid],['k',s.K],['n',s.n],['i',s.i],['cowsCount',s.cnt],['last_cow_placed',s.last]]});
+const H=V.line,M=H('int aggressiveCows('),L=t=>H(t,M),F=cowField(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

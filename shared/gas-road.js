@@ -1,5 +1,5 @@
 // Minimise max distance to gas station as an animated scene, used by its three pages. Load in <head> after
-// observe.js, sprites.js and track.js, and call it with the page's V: const G = gasRoad(V).
+// observe.js, sprites.js, track.js and tape.js, and call it with the page's V: const G = gasRoad(V).
 //
 // The k new stations wait in the depot at the top, on places of their own. They fly out onto the road between
 // the stations that are there already; the others in that gap move apart. More than k have no place left of the
@@ -31,7 +31,6 @@ function gasRoad(V) {
   const SHELF = 62, SLOT = 44, SIZE = 1.6, FEET = 11.8, ROAD = 222, LANE = 30, X0 = 74, X1 = 646, WOOD = '#9A6A43';
   const ARR = 260, MANY = 336, CELL = 30, OFF = { x: 720, y: SHELF, s: SIZE };
   const scale = arr => v => X0 + (v - arr[0]) / (arr[arr.length - 1] - arr[0]) * (X1 - X0);
-  const TAPE = { long: ['#F5C542', '#7A5A10', AMB], good: ['#43B26B', '#1D5C34', 'var(--text-success)'], bad: ['#E5595C', '#9E2C30', 'var(--text-danger)'], '': ['#AEB6C6', '#5B6273', 'var(--text-secondary)'] };
   let last = null;
 
   const pump = (name, id, pose, kind, mood, shown = 1) => `<g data-${name}="${id}" style="transform:${tr(pose.x, pose.y)} scale(${pose.s.toFixed(3)});opacity:${shown}"><g class="tk-squash"><g transform="translate(0 ${-FEET})"><g class="tk-turn">${Sprites.livelyPump(kind, mood)}</g></g></g></g>`;
@@ -77,11 +76,8 @@ function gasRoad(V) {
     for (const i in light) g += `<rect x="${X(arr[i])}" y="${ROAD}" width="${X(arr[+i + 1]) - X(arr[i])}" height="${LANE}" style="fill:var(--text-${light[i]});opacity:.42"/>`;
     g += `<path d="M${X0 - 22} ${ROAD + 17}H${X1 + 24}" stroke="#F1F4FA" stroke-width="1.6" stroke-dasharray="10 9" opacity=".75"/>`;
     for (const t of tapes) {
-      const w = wide(t.len), [fill, ink, color] = TAPE[t.tone || ''], y = t.y || 166, marks = Math.min(12, Math.max(2, Math.round(w / 9)));
-      Object.assign(t, { x: X(arr[t.gap]), w, y });
-      g += `<g data-tape="${t.id}" style="transform:${tr(t.x, y)}"><g class="gr-strip"><rect x="1" y="0" width="${Math.max(1, w - 2)}" height="10" rx="2" fill="${fill}" stroke="${ink}" stroke-width=".8"${t.tone === 'bad' ? ' fill-opacity=".25" stroke-dasharray="4 3"' : ''}/><path d="${Array.from({ length: marks - 1 }, (_, i) => `M${(w * (i + 1) / marks).toFixed(1)} 0v${i % 2 ? 6 : 4}`).join('')}" stroke="${ink}" stroke-width=".9" opacity="${t.tone === 'bad' ? 0.5 : 1}"/></g>`
-        + (t.drop && w > 50 ? `<path class="gr-say" d="M${w} 12V${ROAD - y}" stroke="${AMB}" stroke-width="1.2" stroke-dasharray="3 3"/>` : '')
-        + (t.text ? `<g class="gr-say">${T(Math.max(t.text.length * 3.7 + 14 - t.x, Math.min(666 - t.text.length * 3.7 - t.x, w / 2)), -6, t.text, color, 12, 1)}</g>` : '') + '</g>';
+      const w = wide(t.len), y = t.y || 166;
+      g += Tape.draw(V, Object.assign(t, { x: X(arr[t.gap]), w, y, down: t.drop && w > 50 ? ROAD - y : 0 }));
     }
     g += old.map((q, j) => pump('station', j, q, '⛽', mood === 'happy' ? 'happy' : '')).join('');
     if (o.values) arr.forEach(v => { g += T(X(v), ROAD + LANE + 17, v, 'var(--text-primary)', 12, 1); });
@@ -191,11 +187,8 @@ function gasRoad(V) {
     // The tape is pulled out from the left station; a stick that was there before only changes or moves.
     o.tapes.forEach((t, i) => {
       const node = at(`[data-tape="${t.id}"]`), was = b.tapes.get(t.id), begin = was || sweep ? 0 : here * 0.7 + i * (o.pull || 0);
-      const pull = f => show(node.querySelector('.gr-strip'), [{ transform: `scaleX(${f})` }, { transform: 'scaleX(1)' }], { duration: 340, delay: begin, easing: 'ease-out' });
-      if (was) { if (Math.abs(was.w - t.w) > 0.5) pull(was.w / t.w); if (Math.abs(was.x - t.x) > 0.5) show(node, [{ transform: tr(was.x, was.y) }, { transform: tr(t.x, t.y) }], { duration: 380, easing: 'ease-in-out' }); }
-      else { pull(0.02); node.querySelectorAll('.gr-say').forEach(n => appear(n, begin + 260)); }
+      Tape.play(node, t, was, begin);
       if (t.walk) show(node, [...Array.from({ length: t.walk }, (_, j) => ({ transform: tr(t.x + j * t.w, t.y) })), { transform: tr(t.x, t.y) }], { duration: long || 600, delay: start, easing: 'ease-in-out', fill: 'none' });
-      if (t.tone === 'bad' && (!was || was.tone !== 'bad')) show(node.querySelector('.gr-strip'), [0, 5, -5, 4, -4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380, delay: begin + 340, fill: 'none' });
     });
     if (o.flag !== undefined) {
       const m = Track(at('[data-flag]'), b.flag || { x: 28, y: ROAD - 120 });
@@ -256,10 +249,10 @@ function gasRoad(V) {
   return { scene, arrays, answer, greedy };
 }
 Object.assign(gasRoad, {
+  and: Observe.and,
   ROAD: { arr: [1, 13, 17, 23], k: 5 }, EX1: { arr: [1, 2, 3, 4, 5], k: 4 }, EX2: { arr: [2, 12], k: 4 },
   // At most `digits` decimals, without zeros at the end.
   fmt: (v, digits = 2) => v === undefined ? undefined : String(+v.toFixed(digits)),
-  and: list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`,
   sum: list => list.reduce((a, b) => a + b, 0),
   // Length of the equal pieces in every gap, with count[i] new stations in gap i.
   pieces: (arr, count) => arr.slice(1).map((v, i) => (v - arr[i]) / (count[i] + 1)),

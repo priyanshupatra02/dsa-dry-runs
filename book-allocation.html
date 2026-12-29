@@ -9,11 +9,6 @@
 <div class="ob" data-dry-run="book-allocation" data-prefix="ba">
 <h2 class="sr-only">Line-by-line dry run of binary search on the answer for the book allocation problem, on books 25, 46, 28, 49, 24 with m = 4 students, answer 71. The books are handed out one by one: each student gets a pile, and no pile may go over the limit.</h2>
 </div>
-<style>
-.ba-h{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed;margin-top:10px}
-.ba-h th{font-weight:500;color:var(--text-secondary);text-align:left;padding:3px 5px;border-bottom:0.5px solid var(--border)}
-.ba-h td{padding:3px 5px;border-bottom:0.5px solid var(--border)}
-</style>
 <script>
 const nums=[25,46,28,49,24],m=4,n=nums.length,MAXP=Math.max(...nums),SUM=nums.reduce((a,b)=>a+b),limits=Array.from({length:SUM-MAXP+1},(_,i)=>MAXP+i);
 const code=`//binary search
@@ -84,15 +79,14 @@ function dry(){const S=[],st={hist:[]};
  return S}
 function draw(s){const x=s.mid,piles=s.piles||[],c=piles.length,all=piles.flat().length===n;
  const note=!x?undefined:!c?[`limit ${x} pages per student`,V.AMB]:!all?[`${s_(c,'student')} so far`,V.AMB]:[`${s_(c,'student')}: ${c<=m?'enough students':`${c-m} too many`}`,c<=m?'var(--text-success)':'var(--text-danger)'];
- $hist.innerHTML=s.hist.length?s.hist.map(r=>`<tr><td>${r.it}</td><td>${r.low}</td><td>${r.high}</td><td>${r.mid}</td><td style="color:var(--text-${r.c>m?'danger':'success'})">${r.c} ${r.c>m?'&gt;':'≤'} ${m}</td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--text-secondary)">Fills in after each check</td></tr>';
  const v=B.scene({nums,m,limit:x,piles,tries:s.tries,deal:s.deal,act:s.act,cur:s.cur,note});
  v.svg+=B.strip({limits,now:x,name:s.done?'answer':'mid',low:s.low,high:s.high,hit:s.res,done:s.done,words:['too low','high enough','still in range'],tone:q=>s.low!==undefined&&q<s.low?'danger':s.high!==undefined&&q>s.high?'success':''});
  return v}
 const V=Observe.create({prefix:'ba',height:500,code,draw,cond:s=>s.c||'<i>a limit works when it needs ≤ m students</i>',
  views:[{key:'code',tab:'Dry run',build:dry,pace:2000}],
+ table:{head:['#','low','high','mid','students'],rows:s=>s.hist.map(r=>[r.it,r.low,r.high,r.mid,[`${r.c} ${r.c>m?'&gt;':'≤'} ${m}`,r.c>m?'danger':'success']])},
  vars:s=>[['n',s.n],['m',m],['ans',s.ans],['low',s.low],['high',s.high],['mid',s.done?undefined:s.mid],['maxPages',s.call?s.mid:undefined],['i',s.cur],['studentCount',s.call?s.sc:undefined],['allocatedPages',s.call?s.load:undefined],['students',s.students]]});
-document.querySelector('.ob').insertAdjacentHTML('beforeend','<table class="ba-h"><thead><tr><th>#</th><th>low</th><th>high</th><th>mid</th><th>students</th></tr></thead><tbody id="ba-hist"></tbody></table>');
-const C=V.line,B=bookShelf(V),MAIN=C('int findPages('),M=t=>C(t,MAIN),$hist=document.getElementById('ba-hist');
+const C=V.line,B=bookShelf(V),MAIN=C('int findPages('),M=t=>C(t,MAIN);
 V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
