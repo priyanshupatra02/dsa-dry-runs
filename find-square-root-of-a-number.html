@@ -1,56 +1,16 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><script src="shared/number-strip.js"></script><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Find square root of a number</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><link rel="stylesheet" href="shared/bug-switch.css"><script src="shared/bug-switch.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.sq{padding:1rem 0;font-size:14px}
-.sq-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.sq-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.sq-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.sq-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.sq-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.sq-var b{font-weight:500;font-size:14px}
-.sq-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.sq-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.sq-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.sq-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.sq-cond span.d{background:var(--bg-danger);color:var(--text-danger)}
-.sq-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.sq-cond span.p{background:var(--bg-pro);color:var(--text-pro)}
-.sq-cond i{font-style:normal;color:var(--text-muted)}
-.sq-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.sq-cases button{font-size:13px}
-.sq-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="sq" data-dry-run="find-square-root-of-a-number" data-prefix="sq">
-<h2 class="sr-only">Line-by-line dry run of finding the floor of the square root of n with binary search on the answer. n = 36 gives 6 and n = 28 gives 5. Extra case: n = 100000 gives 316. A switch runs the same input with int mid instead of long long mid, where mid * mid overflows and n = 100000 gives 65536.</h2>
-<div class="sq-cases" id="sq-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="sq-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="sq-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="sq-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="sq-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="sq-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="sq-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="sq-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="sq-svg" viewBox="0 0 680 336" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="sq-cond" id="sq-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="sq-code" id="sq-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="sq-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="find-square-root-of-a-number" data-prefix="sq">
+<h2 class="sr-only">The floor of the square root of n with binary search on the answer. First an observation view with n = 28: lay tiles into a square of side x and see whether they are enough. Then a line-by-line dry run: n = 36 gives 6, n = 28 gives 5, n = 100000 gives 316. A switch runs the same input with int mid instead of long long mid, where mid * mid overflows and n = 100000 gives 65536.</h2>
 </div>
 <script>
-const CASES={
- ex1:{tab:'Example 1: n = 36',n:36},
- ex2:{tab:'Example 2: n = 28',n:28},
- big:{tab:'Extra: n = 100000',n:100000},
-};
-const FIXED=`class Solution {
+const code=`class Solution {
 public:
 
     int floorSqrt(int n)  {
@@ -69,132 +29,108 @@ public:
         }
         return (int) ans;
     }
-};`.split('\n');
-// The same code with a 32-bit mid: [fixed line, buggy line].
-const EDITS=[['long long mid = ','int mid = ']];
-let code=FIXED;
-const isCm=code.map(t=>t.trim().startsWith('//'));
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const MAX=2147483647,wrap=v=>sw.bug?v|0:v; // v | 0 keeps the low 32 bits, like an int that wraps around
-let n,S,st,which,big,want;
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>LN(t))},x||{}));
-const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
-const firstMid=s=>s.mid!==undefined;
-const sw=BugSwitch.create({before:document.getElementById('sq-msg'),onSwitch:()=>{stop();const k=S.findIndex(firstMid);build(which);cur=Math.min(cur,k);sw.hash(which,which==='ex1');render()},onJump:i=>{stop();cur=i;render()}});
-function build(key){
- ({n}=CASES[key]);S=[];big=n>100;want=Math.floor(Math.sqrt(n));code=sw.code(FIXED,EDITS);
- st={it:0};
+};`;
+const CASES={ex1:36,ex2:28,big:100000},N=28,BEST=5,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const OBS=[
+ {t:'A side is easy to test',d:'A square with side x needs x × x tiles. Compare that with n.'},
+ {t:'Only 1 to n are worth trying',d:'Side 1 always works. A side longer than n would need more than n tiles for its first row alone.'},
+ {t:'The row flips only once',d:'A bigger square always needs more tiles: enough up to some side, then never again.'},
+ {t:'So one test drops half',d:'Enough: save it, try a bigger side. Not enough: try a smaller one.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,n:N,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`Here are ${N} tiles. Lay a full square with them: x rows with x tiles each. Tiles may be left over, but none may be missing. How long can the side x get? That is the square root of ${N}, rounded down. Click a side in the bottom row to try it, or press Next for a guided tour.`);
+ O(3,`Side 3 needs 3 × 3 = 9 tiles. We have ${N}, so it works, with ${N-9} left over. Observation 1: one side is easy to test, one multiplication and one comparison.`,{known:1,now:0});
+ O(8,`Side 8 needs 64 tiles. The ${N} we have are not even enough for four rows, ${64-N} are missing. Too big.`);
+ O(28,`Side ${N}: the first row alone uses up every tile. An even longer side can't work, and side 1 always does. Observation 2: the answer is somewhere in 1 to ${N}.`,{known:2,now:1});
+ O(undefined,`Fill in the whole row. A bigger square always needs more tiles, so once the tiles are not enough, they never are again. Observation 3: 1 to ${BEST} work, ${BEST+1} to ${N} don't. One flip, and the answer is the last side before it.`,{known:3,now:2,all:true});
+ O(14,`We don't need the whole row to find the flip. Test the middle, 14: that takes 196 tiles, far too many. Then 15 to ${N} are too big as well, so drop them all and look below 14. Observation 4: each test drops half.`,{known:4,now:3,all:true});
+ O(BEST,`Side ${BEST} needs 25 tiles and leaves 3 over. Side ${BEST+1} would need 36. So the square root of ${N}, rounded down, is ${BEST}. Press Next to watch the code, first with 36 tiles.`,{known:4,now:3,all:true,end:true});
+ return S}
+const MAX=2147483647,wrap=v=>V.bug?v|0:v; // v | 0 keeps the low 32 bits, like an int that wraps around
+function dry(n){const S=[],big=n>100,want=Math.floor(Math.sqrt(n)),st={known:4,n,want},p=V.pill;let it=0,wrong=false,over1=false;
+ const P=(ts,msg,x)=>S.push({...st,msg,lines:ts.map(t=>L(t)),...x}),left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
  P(['int floorSqrt('],`n = ${n}. Picture ${n} tiles: the answer is the side of the biggest full square they can make. Sides 1, 2, 3, ... work up to some point and then never again, so binary search can find that point.`);
- P(['if(n == 0)'],`n = ${n} is not 0, so keep going. (The problem promises a positive n, so this is only a safety check.)`,{test:'zero'});
+ P(['if(n == 0)'],`n = ${n} is not 0, so keep going. (The problem promises a positive n, so this is only a safety check.)`,{cp:p(`n == 0 → ${n} == 0`,'w')+'<i>→ false</i>'});
  st.low=1;P(['long long low = 1;'],'low = 1: the smallest side to try. long long matters later: for a large int n, mid * mid would overflow a plain int.');
  st.high=n;P(['long long high = n;'],`high = n = ${n}: no side can be longer than n itself.`);
  st.ans=1;P(['long long ans = 1;'],'ans = 1: the best side so far. 1 × 1 always fits when n is at least 1.');
  while(true){
-  const ok=st.low<=st.high;st.mid=st.fit=st.sq=st.over=undefined;
+  const ok=st.low<=st.high;st.k=st.fit=st.sq=st.over=undefined;
   // With a big n the loop runs many times, so show each round in three steps instead of five.
-  if(!big||!ok)P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${st.high-st.low+1} side${st.high===st.low?'':'s'} left to try in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. Every side up to ${st.high} fits, every side from ${st.low} is too big.${sw.bug&&big?' At least, that is what the wrapped numbers said.':''}`,{chk:true,exit:!ok});
+  if(!big||!ok)P(['while(low <= high)'],ok?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'side')} left to try in [${st.low}, ${st.high}], so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. Every side up to ${st.high} fits, every side from ${st.low} is too big.${V.bug&&big?' At least, that is what the wrapped numbers said.':''}`,{chk:true,exit:!ok});
   if(!ok)break;
-  st.it++;const m=st.mid=Math.floor((st.low+st.high)/2),q=m*m,w=st.sq=wrap(q),over=st.over=w!==q,yes=w<=n,first=over&&!S.some(s=>s.over);
-  const MID=sw.bug?'int mid =':'long long mid =';
-  P(big?['while(low <= high)',MID]:[MID],`Iteration ${st.it}: ${big?`low = ${st.low} ≤ high = ${st.high}, so `:''}mid = (${st.low} + ${st.high}) / 2 = ${m}. Try a square with side ${m}.${sw.bug&&st.it===1?` Here is the bug: mid is an int, so mid * mid is worked out as an int too, and an int stops at ${MAX}.${big?'':` With n = ${n} no product gets near that, so this input hides the bug.`}`:''}`,{over:undefined});
+  it++;const m=st.k=Math.floor((st.low+st.high)/2),q=m*m,w=st.sq=wrap(q),over=st.over=w!==q,yes=w<=n,first=over&&!over1;over1=over1||over;
+  const MID=V.bug?'int mid =':'long long mid =';
+  P(big?['while(low <= high)',MID]:[MID],`Iteration ${it}: ${big?`low = ${st.low} ≤ high = ${st.high}, so `:''}mid = (${st.low} + ${st.high}) / 2 = ${m}. Try a square with side ${m}.${V.bug&&it===1?` Here is the bug: mid is an int, so mid * mid is worked out as an int too, and an int stops at ${MAX}.${big?'':` With n = ${n} no product gets near that, so this input hides the bug.`}`:''}`,{over:undefined,fresh:true,it});
   st.fit=yes;
   P(['if(mid * mid <= n)'],over?`${m} × ${m} is really ${q}, more than an int can hold. It wraps around to ${w}, and ${w} ≤ ${n} is ${yes?`true, so the code thinks a square with side ${m} fits.`:`false, so the code goes left. The real product is too big as well: right decision, by accident.`}${first?' (Signed overflow is undefined behaviour in C++. Wrapping around is the usual result, not a promise.)':''}`
-   :yes?`${m} × ${m} = ${q} ≤ ${n}: true. ${q===n?'It uses every tile exactly.':`The square fits, with ${n-q} tile${n-q===1?'':'s'} left over.`} Every smaller side fits too.`:`${m} × ${m} = ${q} ≤ ${n}: false. The square needs ${q-n} more tile${q-n===1?'':'s'} than there are. Every bigger side is too big as well.`,{test:'sq'});
-  if(big&&yes){const o=st.ans;st.ans=m;st.low=m+1;P(['ans = mid;','low = mid + 1;'],`ans = mid = ${m} (was ${o}) and low = mid + 1 = ${st.low}. ${over?`But ${m} is far too big, and the real answer ${want} ${st.wrong?'is still behind us':'has just been dropped from the range'}.`:'Look for something bigger.'} ${left()}`);if(over)st.wrong=true}
+   :yes?`${m} × ${m} = ${q} ≤ ${n}: true. ${q===n?'It uses every tile exactly.':`The square fits, with ${s_(n-q,'tile')} left over.`} Every smaller side fits too.`:`${m} × ${m} = ${q} ≤ ${n}: false. The square needs ${q-n} more tile${q-n===1?'':'s'} than there are. Every bigger side is too big as well.`,{cmp:true,bad:over,cp:p(`mid * mid &lt;= n → ${w} &lt;= ${n}`,over?'d':yes?'t':'w')+`<i>→ ${yes?'true: save it, try bigger':'false: try smaller'}</i>`});
+  if(big&&yes){const o=st.ans;st.ans=m;st.low=m+1;P(['ans = mid;','low = mid + 1;'],`ans = mid = ${m} (was ${o}) and low = mid + 1 = ${st.low}. ${over?`But ${m} is far too big, and the real answer ${want} ${wrong?'is still behind us':'has just been dropped from the range'}.`:'Look for something bigger.'} ${left()}`,{bad:over});if(over)wrong=true}
   else if(yes){const o=st.ans;st.ans=m;P(['ans = mid;'],o===m?`ans = mid = ${m}: ${m} is confirmed as the best side so far.`:`ans = mid = ${m} (was ${o}): the biggest side that fits so far.`);
    st.low=m+1;P(['low = mid + 1;'],`low = mid + 1 = ${st.low}: ${m} is saved in ans, so look only for something bigger. ${left()}`)}
   else{st.high=m-1;P(['}else{','high = mid - 1;'],`high = mid - 1 = ${st.high}: drop ${m} and everything above it. ${left()}`)}
  }
- st.res=st.ans;const q=st.ans*st.ans,x=st.ans+1;
- P(['return (int) ans;'],st.ans!==want?`return ${st.ans}: wrong, the answer is ${want}. ${st.ans} × ${st.ans} = ${q}, which wraps to ${wrap(q)}, so it "fits". ${x} × ${x} wraps to ${wrap(x*x)}, so it does not. Fix: make mid a long long, or compare mid <= n / mid, which never multiplies. Undefined behaviour can also hide: with clang -O2 and ${n} written straight into the call, this code returned ${want}, but with n read at run time it still returned ${st.ans}.`:`return ${st.ans}: ${q===n?`${st.ans} × ${st.ans} = ${n}, an exact square root.`:`${st.ans} × ${st.ans} = ${q} fits in ${n}, but ${x} × ${x} = ${x*x} does not. sqrt(${n}) ≈ ${Math.sqrt(n).toFixed(3)}, so its floor is ${st.ans}.`} (int) turns the long long back into the return type. ${st.it} iterations, O(log n) time, O(1) extra space.`,{done:true});
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sw.mark(lineEls);
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('sq-code'),lineEls=[],sl=document.getElementById('sq-slider');
-const AMB='#BA7517',AX=54,AW=612,AY=52,AH=30,SX=AX,SB=322,SIDE=160,TX=AX+SIDE+36;
-function draw(s){let h=big?drawBig(s):'';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- if(!big){
- // Every side from 1 to n: green fits, red is too big, plain is still in range.
- h+=numberStrip({n,y:AY,label:'side',low:s.low,high:s.high,mid:s.done?undefined:s.mid,hit:s.res,below:'success',above:'danger',fade:s.done});
- if(s.ans!==undefined){const x=numberStrip.x(s.ans,n);h+=T(x,AY-22,`ans ${s.ans}`,'var(--text-pro)',12,1)+`<path d="M${x-4} ${AY-14}h8l-4 7z" style="fill:var(--text-pro)"/>`}
- // The square being tried against a square of area n, both to one scale.
- const side=s.done?s.res:s.mid,root=Math.sqrt(n),u=SIDE/Math.max(side||0,root),q=side*side,fits=s.done||s.fit;
- const k=s.done||s.fit===true?'success':s.fit===false?'danger':'warning';
- if(side!==undefined){const w=side*u;h+=`<rect x="${SX}" y="${SB-w}" width="${w}" height="${w}" rx="2" style="fill:var(--bg-${k});stroke:var(--text-${k});stroke-width:1.5"/>`;
-  let d='';for(let i=1;i<side;i++)d+=`M${SX+i*u} ${SB-w}V${SB}M${SX} ${SB-i*u}H${SX+w}`;if(d)h+=`<path d="${d}" style="stroke:var(--border-${k});stroke-width:1;fill:none"/>`}
- h+=`<rect x="${SX}" y="${SB-root*u}" width="${root*u}" height="${root*u}" rx="2" style="fill:none;stroke:var(--text-pro);stroke-width:2;stroke-dasharray:5 4"/>`;
- h+=`<rect x="${TX}" y="${SB-SIDE+4}" width="12" height="12" rx="2" style="fill:none;stroke:var(--text-pro);stroke-width:2;stroke-dasharray:3 2"/>`+T(TX+20,SB-SIDE+14,`area n = ${n} tiles`,'var(--text-pro)',13,1,'start');
- if(side===undefined)h+=T(TX,SB-SIDE+42,'How long is its side, rounded down?','var(--text-secondary)',12,0,'start');
- else{h+=`<rect x="${TX}" y="${SB-SIDE+30}" width="12" height="12" rx="2" style="fill:var(--bg-${k});stroke:var(--text-${k})"/>`+T(TX+20,SB-SIDE+40,`${s.done?'ans':'mid'} × ${s.done?'ans':'mid'} = ${side} × ${side} = ${q} tiles`,`var(--text-${k})`,13,1,'start');
-  if(s.fit!==undefined||s.done)h+=T(TX,SB-SIDE+68,fits?(q===n?'exact: every tile used':`fits, ${n-q} tile${n-q===1?'':'s'} left over`):`too big by ${q-n} tile${q-n===1?'':'s'}`,`var(--text-${k})`,12,0,'start')}
- h+=[['success','fits'],['danger','too big'],['','still in range']].map(([c,t],i)=>`<rect x="${TX+i*76}" y="${SB-10}" width="10" height="10" rx="2" style="fill:var(--${c?'bg-'+c:'surface-2'});stroke:var(--border-${c||'strong'})"/>`+T(TX+15+i*76,SB-1,t,'var(--text-secondary)',11,0,'start')).join('');
- }
- const svg=document.getElementById('sq-svg'),wrong=s.over||s.done&&s.res!==want;svg.innerHTML=h;
- cast('sq'+which,svg,{actors:[{who:'👷',feet:big?[30,238]:[SX+SIDE+15,SB],size:18,mood:wrong||s.fit===false&&!s.done?'sad':s.done||s.fit?'happy':'',act:s.mid!==undefined&&s.fit===undefined}],party:s.done&&!wrong});
- const cond=document.getElementById('sq-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
- if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
- else if(s.test==='zero')cond.innerHTML=pill(`n == 0 → ${n} == 0`,'w')+'<i>→ false</i>';
- else if(s.test==='sq')cond.innerHTML=pill(`mid * mid <= n → ${s.sq} <= ${n}`,s.over?'d':s.fit?'t':'w')+`<i>→ ${s.fit?'true: save it, try bigger':'false: try smaller'}</i>`;
- else if(s.done)cond.innerHTML=pill(`return ${s.res}`,s.res===want?'t':'d')+(s.res===want?'':`<i>expected ${want}</i>`);
- else cond.innerHTML='<i>mid × mid fits in n → save mid, go right · too big → go left</i>'}
-// Big n: the sides as one bar (log scale), and mid * mid on the line of values an int can hold.
-const BAR=[AX+4,400];
-function drawBig(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
+ const q=st.ans*st.ans,x=st.ans+1,right=st.ans===want;
+ P(['return (int) ans;'],!right?`return ${st.ans}: wrong, the answer is ${want}. ${st.ans} × ${st.ans} = ${q}, which wraps to ${wrap(q)}, so it "fits". ${x} × ${x} wraps to ${wrap(x*x)}, so it does not. Fix: make mid a long long, or compare mid <= n / mid, which never multiplies. Undefined behaviour can also hide: with clang -O2 and ${n} written straight into the call, this code returned ${want}, but with n read at run time it still returned ${st.ans}.`:`return ${st.ans}: ${q===n?`${st.ans} × ${st.ans} = ${n}, an exact square root.`:`${st.ans} × ${st.ans} = ${q} fits in ${n}, but ${x} × ${x} = ${x*x} does not. sqrt(${n}) ≈ ${Math.sqrt(n).toFixed(3)}, so its floor is ${st.ans}.`} (int) turns the long long back into the return type. ${it} iterations, O(log n) time, O(1) extra space.`,
+  {done:true,res:st.ans,k:st.ans,fit:true,bad:!right,cp:right?undefined:`<i>expected ${want}</i>`});
+ return S}
+const SX=64,SB=196,SIDE=176,STRIP=236,PILE=300;
+// Up to 100 tiles: they fly from the stack on the right into a square of side x. Missing ones are red outlines.
+function tiles(s){const {text:T,AX,AW,AMB}=V,{n,k:x}=s,q=x*x,known=V.free&&x||s.fit!==undefined,fits=x&&q<=n,u=x?Math.min(26,SIDE/x):0,party=s.end&&V.picked===undefined||s.done;let under='',h='';
+ // Tiles leave from the top of the stack, so what is left over still stands on the ground.
+ const per=10,pileAt=j=>({x:PILE+j%per*17+9,y:SB-9-Math.floor(j/per)*17}),art=G.thing('🟦',14);
+ if(x){const w=x*u,gone=Math.max(0,q-n),done=Math.floor(n/x),rest=n%x,k=fits?'success':'danger',last=`t${n-Math.min(q,n)}`;
+  under+=`<rect data-on="${last}" x="${SX-3}" y="${SB-w-3}" width="${w+6}" height="${w+6}" rx="4" style="fill:var(--bg-${known?k:'warning'});stroke:${known?`var(--text-${k})`:AMB};stroke-width:1.5;stroke-dasharray:${fits?'none':'5 4'}"/>`;
+  if(gone){let d='';for(let r=done;r<x;r++)for(let c=r===done?rest:0;c<x;c++)d+=`M${(SX+c*u+u*.15).toFixed(1)} ${(SB-(r+1)*u+u*.15).toFixed(1)}h${(u*.7).toFixed(1)}v${(u*.7).toFixed(1)}h-${(u*.7).toFixed(1)}z`;under+=`<path data-on="${last}" d="${d}" style="fill:none;stroke:var(--text-danger);stroke-width:${u>10?1:.6};opacity:.7"/>`}}
+ const things=Array.from({length:n},(_,j)=>{const i=n-1-j;return x&&i<q?{id:`t${j}`,x:SX+(i%x+.5)*u,y:SB-(Math.floor(i/x)+.5)*u,s:u/18,art,wait:i*Math.min(26,700/n),lift:20,tilt:0,ms:340}:{id:`t${j}`,...pileAt(j),s:1,art,lift:20,tilt:0,ms:300,wait:j*8}});
+ const bad=known&&x&&!fits,mood=bad?'sad':known&&x?'happy':'';
+ things.push({id:'worker',x:268,y:SB,art:G.actor('👷',!known&&x?'act':mood,26),lift:0,bad,hop:x?6:0});
+ const line=[`${n} tiles`,'var(--text-pro)'],res=!x?['How long can the side get?','']:!known?[`side ${x}: ${x} × ${x} = ${q} tiles`,AMB]:fits?[q===n?`side ${x}: uses every tile`:`side ${x}: ${q} used, ${n-q} left over`,'var(--text-success)']:[`side ${x}: ${q-n} tiles missing`,'var(--text-danger)'];
+ h+=T(10,V.TOP,'square','',12,0,'start')+T(PILE,V.TOP,line[0],line[1],13,1,'start')+T(AX+AW,V.TOP,res[0],res[1],13,1,'end');
+ under+=`<path d="M${AX} ${SB+3}H${AX+AW}" stroke="var(--border-strong)" stroke-width="1.5"/>`;
+ const v=G({key:`tiles${n}`,under,things,party,h:360,hop:s.act?['worker']:undefined}),seen=V.seen;
+ h+=v.svg+numberStrip({n,y:STRIP,label:'side',...(V.free?{mid:x,tone:v=>s.all||seen.has(v)?v*v<=n?'success':'danger':'',pick:v=>`Try side ${v}`}:{low:s.low,high:s.high,mid:s.done?undefined:x,hit:s.res,below:'success',above:'danger',fade:s.done})});
+ if(!V.free&&s.ans!==undefined&&!s.done){const a=numberStrip.x(s.ans,n);h+=T(Math.max(a,AX+18),STRIP-14,`ans ${s.ans}`,'var(--text-pro)',12,1)+`<path d="M${a-4} ${STRIP-9}h8l-4 7z" style="fill:var(--text-pro)"/>`}
+ if(V.free)h+=T(AX+AW/2,STRIP+64,'x = tiles along one side. Click one to try it','var(--text-muted)',12);
+ return {svg:h+V.legend([['success','enough tiles'],['danger','too big'],['',V.free?'not known yet':'still in range']],AX,346),play:v.play,height:362}}
+// Big n: the sides as one bar (log scale), and mid * mid as a ball on the line of values an int can hold.
+const AY=52,AH=30,BX=58,BW=400;
+function bigOne(s){const {text:T,AX,AW,AMB}=V,{n,want}=s;let h='';
  const X=v=>AX+AW*Math.log(Math.max(v,1))/Math.log(n),bar=(a,b,k)=>b>a?`<rect x="${a}" y="${AY}" width="${b-a}" height="${AH}" rx="4" style="fill:${k?`var(--bg-${k})`:'var(--surface-2)'};stroke:${k?`var(--border-${k})`:'var(--border-strong)'}"/>`:'';
  const lo=s.low===undefined?1:s.low,hi=s.high===undefined?n:s.high,mid=(X(lo)+X(hi))/2,a=lo<=hi?X(lo):mid,b=lo<=hi?X(hi):mid,rx=X(Math.sqrt(n));
- h+=T(AX-10,AY+19,'side','var(--text-secondary)',12,0,'end')+bar(AX,a,'success')+bar(a,b)+bar(b,AX+AW,'danger');
+ h+=T(AX-10,AY+19,'side','',12,0,'end')+bar(AX,a,'success')+bar(a,b)+bar(b,AX+AW,'danger');
  for(let v=1;v<=n;v*=10)h+=T(Math.min(X(v),AX+AW-14),AY+AH+15,v);
  const near=s.ans!==undefined&&Math.abs(X(s.ans)-rx)<70;
  h+=`<line x1="${rx}" y1="${near?AY:18}" x2="${rx}" y2="${AY+AH}" style="stroke:var(--text-pro);stroke-width:2;stroke-dasharray:4 3"/>`+T(rx,13,`real root ≈ ${Math.sqrt(n).toFixed(1)}`,'var(--text-pro)',12,1);
- const wrong=s.ans>want,ac=wrong?'var(--text-danger)':'var(--text-pro)';
+ const ac=s.ans>want?'var(--text-danger)':'var(--text-pro)';
  if(s.ans!==undefined){const x=Math.min(Math.max(X(s.ans),AX+16),AX+AW-32);h+=T(x,AY-20,`ans ${s.ans}`,ac,12,1)+`<path d="M${X(s.ans)-4} ${AY-14}h8l-4 7z" style="fill:${ac}"/>`}
- const tags=[];if(s.low!==undefined)tags.push(['low',s.low,'var(--text-accent)']);if(s.high!==undefined)tags.push(['high',s.high,'var(--text-accent)']);if(s.mid!==undefined)tags.push(['mid',s.mid,AMB]);
- const put=[];tags.forEach(([t,v,c])=>{const x=Math.min(Math.max(X(v),AX+16),AX+AW-32);let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-x)<86))row++;put.push([x,row]);h+=T(x,AY+AH+32+row*14,`${t} ${v}`,c,12,1)});
- // The int line. A product past its right end is a dot out there; in an int it lands back on the line.
- const [bx,bw]=BAR,IY=218,IH=16,IX=v=>bx+bw*(v+MAX+1)/(2*(MAX+1)),side=s.done?s.res:s.mid,out=AX+AW-60;
- h+=`<rect x="${bx}" y="${IY}" width="${bw}" height="${IH}" rx="4" style="fill:var(--bg-neutral);stroke:var(--border-strong)"/><line x1="${IX(0)}" y1="${IY}" x2="${IX(0)}" y2="${IY+IH}" style="stroke:var(--border-strong)"/><line x1="${bx+bw}" y1="${IY+IH/2}" x2="${AX+AW}" y2="${IY+IH/2}" style="stroke:var(--border-strong);stroke-dasharray:2 4"/>`;
- h+=T(bx,IY+IH+32,'INT_MIN','var(--text-muted)',10,0,'start')+T(IX(0),IY+IH+32,'0 (n is right next to it)','var(--text-muted)',10)+T(bx+bw,IY+IH+32,'INT_MAX','var(--text-muted)',10,0,'end')+T(AX+AW,IY+IH+32,'too big for an int','var(--text-muted)',10,0,'end');
- let note=['mid * mid must land somewhere on this line to fit in an int'];
- if(side===undefined)h+=T(bx,IY-34,'values an int can hold','var(--text-secondary)',12,0,'start');
- else{const q=side*side,w=wrap(q),past=q>MAX,bad=w!==q,x=past&&!bad?out:IX(w),c=bad?'var(--text-danger)':w<=n?'var(--text-success)':'var(--text-warning)',W=8+String(w).length*7.3;
-  h+=T(past?AX+AW:bx,IY-34,`${side} × ${side} = ${q}`,past&&bad?'var(--text-secondary)':c,13,1,past?'end':'start');
-  if(bad)h+=`<path d="M${out} ${IY+1}V${IY-22}H${x}V${IY-8}" style="fill:none;stroke:var(--text-danger);stroke-width:1.5" marker-end="url(#arrow)"/><circle cx="${out}" cy="${IY+IH/2}" r="6" style="fill:none;stroke:var(--text-secondary);stroke-width:2;stroke-dasharray:3 2"/>`;
-  h+=`<circle cx="${x}" cy="${IY+IH/2}" r="6" style="fill:${c}"/>`+T(Math.min(Math.max(x,bx+W/2),AX+AW-W/2),IY+IH+17,w,c,12,1);
+ const put=[];[['low',s.low,'var(--text-accent)'],['high',s.high,'var(--text-accent)'],['mid',s.done?undefined:s.k,AMB]].forEach(([t,v,c])=>{if(v===undefined)return;const x=Math.min(Math.max(X(v),AX+16),AX+AW-32);let row=0;while(put.some(p=>p[1]===row&&Math.abs(p[0]-x)<86))row++;put.push([x,row]);h+=T(x,AY+AH+32+row*14,`${t} ${v}`,c,12,1)});
+ // The int line. A product past its right end flies out there; in an int it lands back on the line.
+ const IY=222,IH=16,IX=v=>BX+BW*(v+MAX+1)/(2*(MAX+1)),side=s.k,out=AX+AW-60;let under='',things=[];
+ under+=`<rect x="${BX}" y="${IY}" width="${BW}" height="${IH}" rx="4" style="fill:var(--bg-neutral);stroke:var(--border-strong)"/><line x1="${IX(0)}" y1="${IY}" x2="${IX(0)}" y2="${IY+IH}" style="stroke:var(--border-strong)"/><line x1="${BX+BW}" y1="${IY+IH/2}" x2="${AX+AW}" y2="${IY+IH/2}" style="stroke:var(--border-strong);stroke-dasharray:2 4"/>`;
+ h+=T(BX,IY+IH+32,'INT_MIN','var(--text-muted)',10,0,'start')+T(IX(0),IY+IH+32,'0 (n is right next to it)','var(--text-muted)',10)+T(BX+BW,IY+IH+32,'INT_MAX','var(--text-muted)',10,0,'end')+T(AX+AW,IY+IH+32,'too big for an int','var(--text-muted)',10,0,'end');
+ let note=['mid * mid must land somewhere on this line to fit in an int'],mood='',label='';
+ if(side===undefined)h+=T(BX,IY-36,'values an int can hold','',12,0,'start');
+ else{const q=side*side,w=wrap(q),past=q>MAX,bad=w!==q,x=past&&!bad?out:IX(w),c=bad?'var(--text-danger)':w<=n?'var(--text-success)':'var(--text-warning)',W=8+String(w).length*7.3,y=IY+IH/2;
+  h+=T(past?AX+AW:BX,IY-46,`${side} × ${side} = ${q}`,past&&bad?'':c,13,1,past?'end':'start');
+  if(bad)under+=`<circle data-on="ball" cx="${out}" cy="${y}" r="7" style="fill:none;stroke:var(--text-secondary);stroke-width:2;stroke-dasharray:3 2"/>`;
+  under+=`<line data-flash="ball" x1="${BX+BW}" y1="${IY-10}" x2="${BX+BW}" y2="${IY+IH+8}" style="stroke:var(--text-pro);stroke-width:2"/>`;
+  things.push({id:'ball',x,y,art:`<circle r="8" style="fill:${c}"/><g transform="translate(0 -1) scale(.8)">${Sprites.face(bad?'sad':'',{white:true,gap:2.8})}</g>`,from:[IX(0),y],via:s.fresh?[[IX(0),y],...(bad?[[out,y,1]]:[])]:[],lift:34,tilt:0,ms:520,bad});
+  label=`<g data-on="ball">${T(Math.min(Math.max(x,BX+W/2),AX+AW-W/2),IY+IH+17,w,c,12,1)}</g>`;mood=bad?'sad':s.fit?'happy':'';
   note=bad?[w<=n?`wraps around to ${w}, which is ≤ n: the code says it fits`:`wraps around to ${w}, which is > n: too big, right by accident`,c]:past?['past the end of an int, but a long long holds it exactly','var(--text-warning)']:w<=n?['fits in an int, and ≤ n',c]:['fits in an int, but > n: too big',c]}
- h+=T(bx,IY+IH+56,note[0],note[1],12,1,'start');
- const no=sw.bug?'code says it ':'';
- h+=[['success',no+'fits'],['danger',sw.bug?'code says too big':'too big'],['','still in range']].map(([c,t],i)=>`<rect x="${bx+i*170}" y="${SB-4}" width="10" height="10" rx="2" style="fill:var(--${c?'bg-'+c:'surface-2'});stroke:var(--border-${c||'strong'})"/>`+T(bx+15+i*170,SB+5,t,'var(--text-secondary)',11,0,'start')).join('');
- return h}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-// Cause, symptom and result of the bug.
-function bugView(){const over=S.findIndex(s=>s.over),end=S.length-1,e=S[end];
- return {cur,trail:[{step:S.findIndex(firstMid),text:'int mid, so mid * mid is an int'},over<0?{text:'none: n is too small to overflow',tone:'ok'}:{step:over,text:`${S[over].mid}² turns into ${S[over].sq}`},
-  {step:end,text:e.res===want?`returns ${e.res}, correct`:`returns ${e.res}, expected ${want}`,tone:e.res===want?'ok':''}]}}
-function render(){const s=S[cur];const m=document.getElementById('sq-msg');m.textContent=s.msg;m.style.borderColor=s.over||s.done&&s.res!==want?'var(--border-danger)':s.done?'var(--border-success)':'var(--border)';sw.show(bugView());
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const v=[["low",s.low],["mid",s.mid],["high",s.high],["mid * mid",s.sq],["ans",s.ans],["iteration",s.it||undefined]];
- const r=s.res===want?'success':'danger';
- document.getElementById('sq-vars').innerHTML=v.map(([k,x])=>`<div class="sq-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div${big&&s.res===want?' data-answer':''} class="sq-var" style="grid-column:1 / -1;background:var(--bg-${r})"><span style="color:var(--text-${r})">return</span><b style="color:var(--text-${r})">${s.res}${s.res===want?'':` (expected ${want})`}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('sq-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('sq-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#sq-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- sw.hash(k,k==='ex1');render()}
-document.getElementById('sq-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('sq-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('sq-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('sq-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('sq-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('sq-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(CASES[sw.base]?sw.base:'ex1');
+ things.push({id:'worker',x:30,y:IY+IH,art:G.actor('👷',mood,24),lift:0});
+ h+=T(BX,IY+IH+56,note[0],note[1],12,1,'start');
+ const v=G({key:`big${n}`,under,things,over:label,party:s.done&&s.res===want,h:340}),no=V.bug?'code says it ':'';
+ return {svg:h+v.svg+[['success',no+'fits'],['danger',V.bug?'code says too big':'too big'],['','still in range']].map(([c,t],i)=>V.legend([[c,t]],BX+i*170,322)).join(''),play:v.play,height:340}}
+const V=Observe.create({prefix:'sq',code,observations:OBS,draw:s=>s.n>100?bigOne(s):tiles(s),skip:{text:'Skip iteration',to:s=>s.fresh||s.exit},
+ cond:s=>{if(!V.free)return s.cp||'<i>mid × mid fits in n → save mid, go right · too big → go left</i>';const x=s.k;if(!x)return '<i>tiles for side x = x × x</i>';return V.pill(`${x} × ${x} = ${x*x}`,'a')+'<i>&lt;=</i>'+V.pill(`n = ${N}`,'p')+'<i>→</i>'+V.pill(x*x<=N?'true: enough':'false: too big',x*x<=N?'t':'d')},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.ex1),pace:1800},{key:'ex2',tab:'Example 2',build:()=>dry(CASES.ex2),pace:1800},{key:'big',tab:'Extra: n = 100000',build:()=>dry(CASES.big),pace:2000}],
+ bug:{edits:[['long long mid = ','int mid = ']],from:s=>s.it===1,show:S=>{const over=S.findIndex(s=>s.over),end=S.length-1,e=S[end];
+  return {trail:[{step:S.findIndex(s=>s.it===1),text:'int mid, so mid * mid is an int'},over<0?{text:'none: n is too small to overflow',tone:'ok'}:{step:over,text:`${S[over].k}² turns into ${S[over].sq}`},{step:end,text:e.res===e.want?`returns ${e.res}, correct`:`returns ${e.res}, expected ${e.want}`,tone:e.res===e.want?'ok':''}]}}},
+ probe:x=>({end:false,msg:`Side ${x} needs ${x} × ${x} = ${x*x} tiles. ${x*x>N?`${s_(x*x-N,'tile')} missing. Try a smaller side.`:x===BEST?`That works, with ${N-25} left over. Side ${BEST+1} would need 36, so ${BEST} is the answer.`:`That works, with ${s_(N-x*x,'tile')} left over. Does a bigger side work too?`}`}),
+ vars:s=>V.free?[['x',s.k],['tiles needed',s.k?s.k**2:undefined],['n',N]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['mid * mid',s.sq],['ans',s.ans],['n',s.n]]});
+const L=V.line,G=stage(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

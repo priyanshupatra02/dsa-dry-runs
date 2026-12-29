@@ -176,13 +176,15 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
     let steps, view, cur = 0, timer = null, picked, picks = [], extra = 0, found = 0, still = false, spot = null, entering = false;
     const tried = new Set(), first = o.views[0], V = { text, emoji, pill, slots, piles, legend, row, both, line, start, TOP: -5, AX, AW, AMB };
     const free = () => !!o.observations && view === first;
-    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, bug: { get: () => !!sw && sw.bug }, tried: { get: () => tried } });
+    Object.defineProperties(V, { view: { get: () => view.key }, free: { get: free }, steps: { get: () => steps }, cur: { get: () => cur }, picked: { get: () => picked }, picks: { get: () => picks }, playing: { get: () => !!timer }, bug: { get: () => !!sw && sw.bug }, seen: { get: () => tested() }, tried: { get: () => tried } });
 
     // The candidates as cells: red is too small, green is good, plain is not known yet.
     // { label, sub, values, name: v => cell title (default v), val: v => number shown, unit, good: v => bool, words: [bad, good], hint, aria,
     //   tone: (v, known) => 'danger' | 'success' | '', note: (v, known) => text instead of the number, and tags: [[text, v, colour]]
     //   flip: true when the small values are the good ones; words stay [bad, good]
     //   when the row is not a low / high search, legend: other colours for the key than `words` }
+    // Candidates tried so far, by the reader or by the steps up to this one.
+    const tested = () => { const upto = steps.slice(0, cur + 1); return free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k)); };
     const sides = r => { const two = [[r.words[0], 'var(--text-danger)'], [r.words[1], 'var(--text-success)']]; return r.flip ? two.reverse() : two; };
     // More than ROW_MAX values wrap onto several lines, so every cell stays readable and easy to click. The drawing grows by `extra`.
     function row(s, r) {
@@ -192,7 +194,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       // low and high can step just outside the values: they stay on the nearest line.
       const at = v => Math.max(0, Math.min(lines - 1, Math.floor((v - list[0]) / per))), X = v => AX + (v - list[0] - at(v) * per) * w, Y = v => ROW_Y + at(v) * pitch;
       extra = (lines - 1) * pitch;
-      const upto = steps.slice(0, cur + 1), seen = free() ? new Set([...tried, ...upto.map(q => q.k)]) : new Set(upto.filter(q => q.cmp).map(q => q.k));
+      const seen = tested();
       let g = '';
       for (let i = 0; i < list.length; i += per) g += text(10, Y(list[i]) + 18, r.label, '', 12, 0, 'start') + text(10, Y(list[i]) + 35, r.sub, 'var(--text-muted)', 10, 0, 'start');
       for (const v of list) {
@@ -348,7 +350,7 @@ ${o.skip ? `<button id="${p}-skip">${o.skip.text} <i class="ti ti-player-skip-fo
       entering = false;
       if (actor) act({ ...actor, enter, party: s.done && ok });
       if (play && !still && !calm.matches && svg.animate) play(svg);
-      $('cond').innerHTML = inline(s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, ok ? 't' : 'w') : o.cond(s));
+      $('cond').innerHTML = inline(s.loop ? both(s.loop, 'true', 'false, exit loop') : s.chk ? pill(`low &lt;= high → ${s.low} &lt;= ${s.high}`, s.exit ? 'w' : 't') + `<i>→ ${s.exit ? 'false, exit loop' : 'true'}</i>` : s.done ? pill(`${o.result ? `${o.result} =` : 'return'} ${s.res}`, s.bad ? 'd' : ok ? 't' : 'w') + (s.bad && s.cp || '') : o.cond(s));
       slider.value = cur;
       $('count').textContent = `Step ${cur + 1} / ${steps.length}`;
     }

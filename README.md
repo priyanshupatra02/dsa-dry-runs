@@ -35,9 +35,9 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 
 | Problem | Input | Approaches |
 | --- | --- | --- |
-| Find square root of a number | Ex 1: `n = 36`<br>Ex 2: `n = 28`<br>Big: `n = 100000`, with an [int overflow version](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html#big-bug) to compare | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html), O(log n) |
-| Find Nth root of a number | Ex 1: `N = 3, M = 27`<br>Ex 2: `N = 4, M = 69` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-nth-root-of-a-number.html), O(log m) |
-| Find the smallest divisor | Ex 1: `nums = [1, 2, 3, 4, 5], limit = 8`<br>Unsorted: `nums = [8, 4, 2, 3], limit = 10`<br>No answer: `nums = [2, 3, 5], limit = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-the-smallest-divisor.html), O(n log(max)) |
+| Find square root of a number | Ex 1: `n = 36`<br>Ex 2: `n = 28`<br>Big: `n = 100000`, with an [int overflow version](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html#big-bug) to compare | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-square-root-of-a-number.html), O(log n), with an Observe view |
+| Find Nth root of a number | Ex 1: `N = 3, M = 27`<br>Ex 2: `N = 4, M = 69` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-nth-root-of-a-number.html), O(log m), with an Observe view |
+| Find the smallest divisor | Ex 1: `nums = [1, 2, 3, 4, 5], limit = 8`<br>Unsorted: `nums = [8, 4, 2, 3], limit = 10`<br>No answer: `nums = [2, 3, 5], limit = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-the-smallest-divisor.html), O(n log(max)), with an Observe view |
 | Koko eating bananas | `nums = [7, 15, 6, 3], h = 8` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/koko-eating-bananas.html), O(n log(max)), with an Observe view before the dry run |
 | Minimum days to make M bouquets | Ex 1: `nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3`<br>Too few roses: `nums = [1, 10, 3, 10, 2], m = 3, k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/minimum-days-to-make-m-bouquets.html), O(n log(max)), with an Observe view before the dry run |
 | Capacity to ship packages within D days | `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/capacity-to-ship-packages.html), O(n log(sum)), with an Observe view before the dry run |
@@ -96,6 +96,7 @@ shared/book-shelf.js           Animated books, desks and limit strip of the book
 shared/gas-road.js             Animated road, stations, car and measuring tapes of the gas station problem, used by its three pages
 shared/track.js                Flights, landings, shakes and hops for the animated scenes: used by book-shelf.js, gas-road.js and cow-field.js
 shared/tape.js                 Measuring tape for the scenes drawn to scale: gas-road.js and cow-field.js
+shared/stage.js                Animated scenes from a list of things: they fly, land, shake and hop between steps. Used by smallest divisor, square root and Nth root
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root and Nth root pages
 shared/observe.{js,css}        Observe view, four observations and animated characters, with the dry run around it
 shared/bug-switch.{js,css}     "With the bug / Fixed" switch with cause, symptom and result buttons, for pages that show a common bug
