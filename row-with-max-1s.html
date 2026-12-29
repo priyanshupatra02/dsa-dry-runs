@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Row with maximum number of 1s</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Row with maximum number of 1s</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/acorn-rows.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -10,7 +10,7 @@
 <h2 class="sr-only">Row with maximum number of 1s, a 4 by 5 matrix with sorted rows, answer row 2. First an observation view: count rows from the right and find why a staircase walk, left on a 1 and down on a 0, finds the best row. Then a line-by-line dry run of the code, both examples from the problem, answers 0 and -1, and a tie.</h2>
 </div>
 <script>
-const MAIN_CASE=[[0,0,0,1,1],[0,0,0,0,1],[0,1,1,1,1],[0,0,1,1,1]];
+const {MAIN:MAIN_CASE,EX1,EX2,TIE,words:n1}=acornRows;
 const code=`//OPTIMAL SOLUTION - using staircase method
 class Solution {
   public:
@@ -33,8 +33,7 @@ class Solution {
 };`;
 let mat,n,m,rows;
 function use(x){mat=x;n=x.length;m=x[0].length;rows=x.map((_,i)=>i)}
-const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,ones=r=>mat[r].filter(v=>v).length,
- n1=c=>`${['no','one','two','three','four','five'][c]||c} ${c===1?'1':'1s'}`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,ones=r=>acornRows.ones(mat[r]);
 // The cells one row shows to somebody walking in from the right, up to and including the first 0.
 const walk=(r,from=m-1)=>{const p=[];for(let c=from;c>=0;c--){p.push([r,c]);if(!mat[r][c])break}return p};
 // 1s of the best row so far: every 1 that the staircase meets is in a new column.
@@ -47,14 +46,14 @@ const OBS=[
 ];
 function observe(){use(MAIN_CASE);const S=[],a=walk(0),b=[...a,[1,2]],c=[...b,...walk(2,2)],d=[...c,[3,0]];
  const O=(path,fresh,lines,msg,x)=>S.push(Object.assign({path,fresh,cnt:nuts(path),lines,msg,known:S.length?S[S.length-1].known:0},x||{}));
- O([],0,[L('int rowWithMax1s(')],`Every 1 is an acorn 🌰, every 0 is a leaf 🍂. Each row is sorted, so leaves come first. Which row has the most acorns? Counting everything means looking at all ${n*m} cells. Click a row below to let the squirrel count it, or press Next for a guided tour.`);
- O(a,a.length,[L('int col = m - 1;'),L('if(mat[row][col] == 1)')],`Row 0, walking in from the right: acorn, acorn, leaf. The row is sorted, so everything left of that leaf is leaves too. Row 0 has 2, after 3 looks. Observation 1: the acorns sit at the right end.`,{known:1,now:0});
- O(b,1,[L('}else{'),L('row++;')],`Row 1: to beat 2 acorns it needs a 3rd one, and that would be in column 2. So look only there: a leaf. Row 1 has 2 at most and can't win. One look was enough. Observation 2: only a longer row matters.`,{known:2,now:1});
- O(c,3,[L('if(mat[row][col] == 1)'),L('col--;'),L('ans = row;')],`Row 2: column 2 holds an acorn, so this row beats row 0. Count on from there: column 1 is an acorn too, column 0 is a leaf. Row 2 has 4. Observation 3: on a 1 go left, on a 0 go down.`,{known:3,now:2});
- O(d,d.length,[L('while(row < n && col >= 0)')],`Row 3: a 5th acorn would be in column 0, and that is a leaf. Done: row 2 wins. The whole walk is a staircase, only left and down, ${d.length} looks instead of ${n*m}. Observation 4: each look drops a row or a column, so n + m = ${n+m} looks are always enough. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ O([],0,[],`Every 1 is an acorn 🌰, every 0 is a leaf 🍂. Each row is sorted, so leaves come first. Which row has the most acorns? Counting everything means looking at all ${n*m} cells. Click a row to let the squirrel count it, or press Next for a guided tour.`);
+ O(a,a.length,[],`Row 0, walking in from the right: acorn, acorn, leaf. The row is sorted, so everything left of that leaf is leaves too. Row 0 has 2, after 3 looks. Observation 1: the acorns sit at the right end.`,{known:1,now:0});
+ O(b,1,[],`Row 1: to beat 2 acorns it needs a 3rd one, and that would be in column 2. So look only there: a leaf. Row 1 has 2 at most and can't win. One look was enough. Observation 2: only a longer row matters.`,{known:2,now:1});
+ O(c,3,[],`Row 2: column 2 holds an acorn, so this row beats row 0. Count on from there: column 1 is an acorn too, column 0 is a leaf. Row 2 has 4. Observation 3: on a 1 go left, on a 0 go down.`,{known:3,now:2});
+ O(d,d.length,[],`Row 3: a 5th acorn would be in column 0, and that is a leaf. Done: row 2 wins. The whole walk is a staircase, only left and down, ${d.length} looks instead of ${n*m}. Observation 4: each look drops a row or a column, so n + m = ${n+m} looks are always enough. Press Next to watch the code do it.`,{known:4,now:3,all:true,end:true});
  return S}
 function dry(x){use(x);const S=[],st={known:4,path:[],cnt:0,fresh:0};
- const P=(lines,msg,y)=>S.push(Object.assign({},st,{msg,lines},y||{}));
+ const P=(lines,msg,y)=>S.push({...st,msg,lines,...y});
  P([L('int rowWithMax1s(')],`A matrix with ${s_(n,'row')} and ${s_(m,'column')}. Every row is sorted: 0s first, then 1s.`);
  st.n=n;P([L('int n = mat.size();')],`n = ${n} rows.`);
  st.m=m;P([L('int m = mat[0].size();')],`m = ${m} columns.`);
@@ -63,53 +62,41 @@ function dry(x){use(x);const S=[],st={known:4,path:[],cnt:0,fresh:0};
  st.ans=-1;P([L('int ans = -1;')],'ans = -1: no 1 found yet. If there is none at all, this is returned.');
  let it=0;
  while(true){const a=st.row<n,b=st.col>=0,go=a&&b;
-  P([L('while(row < n && col >= 0)')],go?`row = ${st.row} < ${n} and col = ${st.col} ≥ 0: still inside the matrix, so keep going.`:!a?`row = ${st.row} is not < ${n}: every row is done, so the loop ends.`:`col = ${st.col} is not ≥ 0: a row full of 1s can't be beaten, so the loop ends.`,{loop:[[`row &lt; n → ${st.row} &lt; ${n}`,a],[`col &gt;= 0 → ${st.col} &gt;= 0`,b]]});
+  P([L('while(row < n && col >= 0)')],go?`row = ${st.row} < ${n} and col = ${st.col} >= 0: still inside the matrix, so keep going.`:!a?`row = ${st.row} is not < ${n}: every row is done, so the loop ends.`:`col = ${st.col} is not >= 0: a row full of 1s can't be beaten, so the loop ends.`,{loop:[[`row &lt; n → ${st.row} &lt; ${n}`,a],[`col &gt;= 0 → ${st.col} &gt;= 0`,b]]});
   if(!go)break;it++;
   const r=st.row,c=st.col,v=mat[r][c],best=st.ans;st.path=[...st.path,[r,c]];
   P([L('if(mat[row][col] == 1)')],v?`Look ${it}: mat[${r}][${c}] = 1. Row ${r} has at least ${n1(m-c)}, ${best===-1?'the first one found':best===r?'one more than before':`more than row ${best}`}.`
    :`Look ${it}: mat[${r}][${c}] = 0. Everything left of it is 0 too, so row ${r} has ${best===r?`exactly ${n1(m-1-c)}`:m-1-c?`at most ${n1(m-1-c)} and can't beat row ${best}`:'no 1s'}.`,{cmp:v,now:v?2:1});
-  if(v){st.ans=r;st.cnt=m-c;st.col--;P([L('col--;'),L('ans = row;')],`col-- gives ${st.col}, and ans = row = ${r}. ${c?`Column ${c} is finished: from now on a row must have a 1 further left to win.`:`Row ${r} is full of 1s, so no other row can beat it.`}`,{gain:[r,c],now:2})}
+  if(v){st.ans=r;st.cnt=m-c;st.col--;P([L('col--;'),L('ans = row;')],`col-- gives ${st.col}, and ans = row = ${r}. ${c?`Column ${c} is finished: from now on a row must have a 1 further left to win.`:`Row ${r} is full of 1s, so no other row can beat it.`}`,{now:2})}
   else{st.row++;P([L('}else{'),L('row++;')],`row++ gives ${st.row}. Stay in column ${c}: ${st.row>=n?'there are no more rows.':st.ans===-1?'if row '+st.row+' has any 1, there is one right here.':'only a 1 right here would beat the best row so far.'}`,{now:2})}}
  const top=Math.max(...rows.map(ones)),tie=rows.filter(r=>ones(r)===top);
  P([L('return ans;')],st.ans===-1?`return -1: the squirrel found no acorn in any row. ${s_(it,'look')}, one per row.`
   :`return ans = ${st.ans}, the row with ${n1(top)}.${tie.length>1?` Rows ${tie.join(' and ')} tie. The first one wins, because a later row only takes over when it has more.`:''} ${s_(it,'look')} instead of ${n*m}. Each look drops a row or a column, so the time is O(n + m), with O(1) extra space.`,{done:true,res:st.ans});
  return S}
-const GX=112,GY=20,CW=54,CH=30;
-function draw(s){let g='';const {text:T,emoji:E,AX,AW,AMB}=V,X=c=>GX+c*CW,Y=r=>GY+r*CH,at=(r,c)=>[X(c)+39,Y(r)+14],seen=new Map(s.path.map(([r,c],i)=>[`${r}-${c}`,i]));
- const inRow=r=>s.path.filter(p=>p[0]===r),TX=X(m)+16,live=!V.free&&s.row!==undefined&&s.col!==undefined&&!s.done,last=s.path[s.path.length-1];
- const known=v=>s.all||V.free&&V.tried.has(v)||v===s.k,top=Math.max(-1,...rows.filter(known).map(ones)),tour=V.free&&s.k===undefined;
- // A row the reader clicked is only the best one if it beats the others counted so far.
- const best=!V.free?s.ans:tour?s.path.length?s.path.filter(([r,c])=>mat[r][c]).pop()[0]:undefined:top>0?rows.find(q=>known(q)&&ones(q)===top):undefined,who=V.free&&!tour?s.k:best;
- for(let c=0;c<m;c++)g+=T(X(c)+CW/2-2,GY-6,c,live&&s.col===c?AMB:'var(--text-muted)',11,live&&s.col===c);
- const notes=[];
- mat.forEach((R,r)=>{const cr=live&&s.row===r,mine=inRow(r),got=nuts(mine)?m-Math.min(...mine.filter(([a,c])=>mat[a][c]).map(p=>p[1])):0,zero=mine.find(([a,c])=>!mat[a][c]);
-  g+=T(10,Y(r)+18,`row ${r}`,cr?AMB:r===best?'var(--text-success)':'',12,cr||r===best,'start');
-  R.forEach((v,c)=>{const on=seen.has(`${r}-${c}`),skip=!on&&s.path.length&&(V.free?mine.length||tour&&r<last[0]:r<s.row||c>s.col),here=cr&&s.col===c;
-   g+=`<g style="opacity:${skip?.35:1}"><rect x="${X(c)}" y="${Y(r)}" width="${CW-4}" height="${CH-3}" rx="6" style="fill:${on?`var(--bg-${v?'success':'danger'})`:'var(--surface-2)'};stroke:${here?AMB:on?`var(--border-${v?'success':'danger'})`:'var(--border-strong)'};stroke-width:${here?2:1}"/>`
-    +E(X(c)+14,Y(r)+19,v?'🌰':'🍂',15,`${r}-${c}`,on&&v&&!(s.cmp&&here)?.25:1)+(on?'':T(X(c)+39,Y(r)+18,v,'var(--text-secondary)',12,1))+'</g>'});
-  const cap=zero?m-1-zero[1]:0,t=!mine.length?'':got?zero||got===m?n1(got):`at least ${n1(got)}`:cap?`at most ${n1(cap)}, can't win`:'no 1s';
-  if(mine.length)notes[r]=got?zero||got===m?`${got}`:`≥ ${got}`:cap?`≤ ${cap}`:'0';
-  if(t)g+=T(TX,Y(r)+18,t+(r===best&&got?'  ← best':''),r===best&&got?'var(--text-success)':'var(--text-muted)',12,r===best&&got,'start')});
- // Each new column with a 1 gives one acorn, so slot numbers count from the right edge.
- const slot=c=>m-1-c,stops=V.free?s.path.slice(s.path.length-s.fresh).map(([r,c])=>({at:at(r,c),...(mat[r][c]?{take:[`${r}-${c}`],slot:slot(c)}:{})})):s.gain?[{at:at(...s.gain),take:[s.gain.join('-')],slot:slot(s.gain[1])}]:[];
- const rest=V.free?last?at(...last):at(0,m-1):s.row===undefined||s.col===undefined?at(0,m-1):s.done&&s.res!==-1?[X(m)-CW+39,Y(s.res)+14]:s.col<0?[GX-14,Y(s.row)+14]:s.row>=n?[X(s.col)+39,Y(n)+10]:at(s.row,s.col);
- g+=V.slots({label:V.free&&!tour?`row ${s.k}`:'best',items:Array(s.cnt).fill('🌰'),limit:m,name:`m = ${m}`,w:44,kind:()=>s.done||V.free&&(s.all||s.k!==undefined)?'success':'warning',
-  sum:s.path.length?s.cnt?`row ${who}: ${n1(s.cnt)}${s.done||V.free&&(s.all||zeroEnd(s,who))?'':' so far'}`:'no 1s yet':'',sumColor:s.cnt?'var(--text-success)':'var(--text-muted)'});
- g+=V.row(s,{label:'row',sub:'1s',values:rows,name:v=>`row ${v}`,val:ones,unit:'',words:['beaten','best so far'],hint:'click a row to count it',aria:v=>`Count row ${v}`,good:()=>true,
-  note:v=>tour&&!s.all?notes[v]||'?':known(v)?undefined:notes[v],
-  tone:v=>V.free&&s.k===undefined&&!s.all?notes[v]?v===best&&s.cnt?'success':'danger':'':V.free?known(v)?v===best?'success':'danger':'':v===s.ans?'success':s.row!==undefined&&(v<s.row||s.done&&s.col<0)?'danger':'',
-  tags:live&&s.row<n?[['row',s.row,AMB]]:[]});
- return {svg:g,actor:{at:rest,faces:['🐿️','🐿️',s.res===-1?'🤷':'🐿️'],stops}}}
-const zeroEnd=(s,r)=>s.path.some(([a,c])=>a===r&&!mat[a][c]);
+// Looked-at cells are coloured. An acorn is taken once the code has moved on from it: every column gives one, so its
+// place in the tray counts from the right edge.
+function draw(s){const {free,AMB}=V,ODD='var(--text-muted)',WIN='var(--text-success)',pick=V.picked,tour=free&&pick===undefined,looked=new Set(s.path.map(([r,c])=>`${r}-${c}`)),last=s.path[s.path.length-1];
+ const live=!free&&s.row!==undefined&&s.col!==undefined&&!s.done,inside=live&&s.row<n&&s.col>=0,checking=s.cmp!==undefined,none=s.res===-1,won=free?s.end&&tour:s.done&&!none;
+ const known=rows.filter(q=>V.tried.has(q)||q===s.k),most=Math.max(0,...known.map(ones)),flag=!free?s.ans:tour?s.path.length?s.path.filter(([r,c])=>mat[r][c]).pop()[0]:undefined:known.find(q=>ones(q)===most);
+ const side=r=>{const mine=s.path.filter(q=>q[0]===r);if(!mine.length)return null;
+  const got=Math.max(0,...mine.filter(([a,c])=>mat[a][c]).map(q=>m-q[1])),zero=mine.find(([a,c])=>!mat[a][c]),cap=zero?m-1-zero[1]:0,best=r===flag&&got>0;
+  return [(got?zero||got===m?n1(got):`at least ${n1(got)}`:cap?`at most ${n1(cap)}, can't win`:'no 1s')+(best?' ← best':''),best?WIN:ODD,best]};
+ const v=A({mat,tray:'best',ring:inside?[s.row,s.col]:undefined,tone:(r,c)=>looked.has(`${r}-${c}`)?mat[r][c]?'success':'danger':'',
+  off:(r,c)=>!looked.has(`${r}-${c}`)&&s.path.length>0&&(free?tour?r<=last[0]:r===s.k:s.row!==undefined&&(r<s.row||c>s.col)),
+  taken:(r,c)=>looked.has(`${r}-${c}`)&&!(checking&&r===s.row&&c===s.col)?m-1-c:undefined,side,
+  text:s.path.length?s.cnt?[`row ${free&&!tour?s.k:flag}: ${n1(s.cnt)}`,WIN]:['no 1s yet',ODD]:undefined,
+  path:free&&s.fresh?s.path.slice(s.path.length-s.fresh,-1):[],at:free?last:live?[s.row,s.col]:won?[s.res,m-1]:undefined,
+  rows:live&&s.row<n?{row:s.row}:{},cols:live&&s.col>=0?{col:s.col}:{},flag,best:won?free?flag:s.res:undefined,party:won,mood:none?'sad':won?'happy':checking&&s.cmp||free&&last?'act':'',pick:free?q=>`Count row ${q}`:undefined});
+ return {svg:v.svg,play:v.play,height:v.bottom}}
 function cond(s){const p=V.pill;
  if(s.cmp!==undefined)return p(`mat[${s.row}][${s.col}] == 1 → ${s.cmp} == 1`,s.cmp?'t':'d')+`<i>→ ${s.cmp?'true: go left':'false: go down'}</i>`;
  if(V.free&&s.path.length)return p(s_(s.path.length,'look'),'a')+(s.all?`<i>instead of</i>${p(`${n} * ${m} = ${n*m}`)}`:'');
  return '<i>1 🌰 → go left, 0 🍂 → go down</i>'}
-const V=Observe.create({prefix:'rm',code,observations:OBS,draw,cond,
- views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1600},{key:'ex1',tab:'Example 1',build:()=>dry([[1,1,1],[0,0,1],[0,0,0]]),pace:1600},{key:'ex2',tab:'Example 2',build:()=>dry([[0,0],[0,0]]),pace:1600},{key:'tie',tab:'A tie',build:()=>dry([[0,0,1],[0,1,1],[0,1,1]]),pace:1600}],
- probe:r=>{const path=walk(r);return {path,fresh:path.length,cnt:nuts(path),all:false,lines:[L('if(mat[row][col] == 1)')],msg:`Row ${r}: ${s_(ones(r),'acorn')}, then a leaf. ${s_(path.length,'look')}, because everything left of the first leaf is leaves too. Counting every row like this needs ${rows.reduce((t,q)=>t+walk(q).length,0)} looks. Can we skip some of them?`}},
+const V=Observe.create({prefix:'rm',height:258,code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700},{key:'tie',tab:'A tie',build:()=>dry(TIE),pace:1700}],
+ probe:r=>{const path=walk(r);return {path,fresh:path.length,cnt:nuts(path),all:false,end:false,lines:[],msg:`Row ${r}: ${s_(ones(r),'acorn')}, then a leaf. ${s_(path.length,'look')}, because everything left of the first leaf is leaves too. Counting every row like this needs ${rows.reduce((t,q)=>t+walk(q).length,0)} looks. Can we skip some of them?`}},
  vars:s=>V.free?[['row',s.k],['looks',s.path.length||undefined],['acorns',s.path.length?s.cnt:undefined]]:[['n',s.n],['m',s.m],['ans',s.ans],['row',s.row],['col',s.col],['mat[row][col]',!s.done&&s.row<n&&s.col>=0?mat[s.row][s.col]:undefined]]});
-const L=V.line;
+const L=V.line,A=acornRows(V);
 V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>

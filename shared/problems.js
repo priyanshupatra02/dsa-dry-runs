@@ -293,6 +293,8 @@ window.DRY_RUNS = [
             name: 'Row with maximum number of 1s',
             input: 'mat = [[0,0,0,1,1], [0,0,0,0,1], [0,1,1,1,1], [0,0,1,1,1]]; [[1,1,1], [0,0,1], [0,0,0]]; [[0,0], [0,0]]; [[0,0,1], [0,1,1], [0,1,1]]',
             approaches: [
+              { href: 'row-with-max-1s-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n · m)' },
+              { href: 'row-with-max-1s-binary-search.html', label: 'Better Approach (Binary Search)', tab: 'Better (Binary Search)', time: 'O(n log m)' },
               { href: 'row-with-max-1s.html', label: 'Optimal Approach (Staircase Search)', tab: 'Optimal (Staircase Search)', time: 'O(n + m)' },
             ],
           },

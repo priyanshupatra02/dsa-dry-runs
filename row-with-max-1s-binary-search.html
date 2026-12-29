@@ -1,0 +1,128 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Row with maximum number of 1s</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/acorn-rows.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="row-with-max-1s" data-prefix="rmm">
+<h2 class="sr-only">Row with maximum number of 1s with a binary search in every row, a 4 by 5 matrix with sorted rows, answer row 2. First an observation view: the position of the first 1 gives the count, and halving finds it. Then a line-by-line dry run of the code, both examples from the problem, answers 0 and -1, and a tie.</h2>
+</div>
+<script>
+const {MAIN,EX1,EX2,TIE,ones,words,acorns}=acornRows,ODD='var(--text-muted)',WIN='var(--text-success)';
+const code=`//BETTER SOLUTION - binary search using lower bound i.e. finding the first occurrence of 1
+class Solution {
+  public:
+    //this returns the first occurrence of '1'
+    int lowerBound(vector<int> &nums, int x){
+        int n = nums.size();
+        int low = 0;
+        int high = n-1;
+        int current_idx = n;
+        while(low <= high){
+            int mid = (low + high)/2;
+            if(nums[mid] >= x){
+                current_idx = mid;
+                high = mid - 1;
+            }else{
+                low = mid + 1;
+            }
+        }
+        return current_idx;
+    }
+    int rowWithMax1s(vector<vector<int>> &mat) {
+        int n = mat.size(); //rows
+        int m = mat[0].size(); //columns
+        int maxi = 0;
+        int ans = -1;
+        for(int i = 0; i < n; i++){
+            int number_of_occurrence_of_one = lowerBound(mat[i], 1);
+            int ones_count = (m - number_of_occurrence_of_one);
+            if (ones_count > maxi){
+                maxi = ones_count;
+                ans = i;
+            }
+        }
+        return ans;
+    }
+};`;
+const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+// The cells that binary search looks at in a row, and the column of its first 1 (m when there is none).
+function search(row){let low=0,high=row.length-1,first=row.length;const looks=[];while(low<=high){const mid=low+high>>1;looks.push(mid);if(row[mid]){first=mid;high=mid-1}else low=mid+1}return {looks,first}}
+const first=(x,r)=>search(x[r]).first;
+const OBS=[
+ {t:'Each row has one border',d:'Leaves on the left, acorns on the right. The first acorn is the border.'},
+ {t:'The border is the count',d:'From the first acorn on, everything is an acorn: m - its position. Nothing has to be counted.'},
+ {t:'One look drops half the row',d:'Acorn in the middle: the first one is here or further left. Leaf: it is further right.'},
+ {t:'Do that in every row',d:'About log2(m) looks per row. No acorn at all: the border is behind the end, and the count is 0.'},
+];
+function observe(){const S=[],n=MAIN.length,m=MAIN[0].length,q=search(MAIN[2]),total=MAIN.reduce((t,R)=>t+search(R).looks.length,0);
+ const O=(msg,x)=>S.push({lines:[],msg,known:S.length?S[S.length-1].known:0,seen:[],...x});
+ O('Every 1 is an acorn 🌰, every 0 is a leaf 🍂. Which row has the most acorns? If two rows have the same number, the upper one counts. In each row the leaves come first, and that helps. Click a row to let the squirrel search it, or press Next for a guided tour.');
+ O('Look at the rows from left to right: first only leaves, then only acorns. Never mixed. Observation 1: each row has one border, right before its first acorn.',{border:true,known:1,now:0});
+ O(`In row 0 the first acorn is at position ${first(MAIN,0)}. Everything from there to the end is an acorn too, so there are ${m} - ${first(MAIN,0)} = ${m-first(MAIN,0)}. Observation 2: whoever knows the border knows the count.`,{border:true,seen:[0],known:2,now:1});
+ O(`How do we find the border without walking along the row? Take row 2 and look at the middle, position ${q.looks[0]}: an acorn. So everything right of it is acorns too, and the first one is here or further left. Position ${q.looks[1]}: a leaf, so it is further right. Position ${q.looks[2]}: an acorn. The border is at ${q.first}, and row 2 has ${m} - ${q.first} = ${m-q.first}. Observation 3: one look drops half of what is left.`,{seen:[0,2],path:q.looks.map(c=>[2,c]),known:3,now:2});
+ O(`Do that in every row: ${total} looks instead of ${n*m}, and row 2 wins with ${ones(MAIN[2])}. In a short row that saves little. With 1000 cells it is about 10 looks instead of 1000. Observation 4: a row without acorns has its border behind the end, at ${m}, so its count is ${m} - ${m} = 0. Press Next to watch the code do it.`,{seen:[0,1,2,3],border:true,flag:2,known:4,now:3,end:true});
+ return S}
+// first: border of every finished row. While lowerBound runs, `call` is true and low, high, mid, cur are its variables.
+function dry(x){const S=[],n=x.length,m=x[0].length,st={known:4,mat:x,first:{},seen:[]},p=V.pill;let total=0;
+ const P=(lines,msg,y)=>S.push({...st,msg,lines,...y});
+ P([MAINLINE],`A matrix with ${s_(n,'row')} and ${s_(m,'column')}. Every row is sorted: 0s first, then 1s.`);
+ st.n=n;P([M('int n = mat.size();')],`n = ${n} rows.`);
+ st.m=m;P([M('int m = mat[0].size();')],`m = ${m} columns.`);
+ st.maxi=0;P([M('int maxi = 0;')],'maxi = 0: the most 1s in a row so far.');
+ st.ans=-1;P([M('int ans = -1;')],'ans = -1: no row with a 1 found yet. If there is none at all, this is returned.');
+ for(let i=0;i<n;i++){
+  Object.assign(st,{i,idx:undefined,cnt:undefined});
+  P([M('for(int i = 0;')],`i = ${i}: ${i} < ${n} is true. Search row ${i}.`,{begin:true,cp:p(`i &lt; n → ${i} &lt; ${n}`,'t')+'<i>→ true</i>'});
+  Object.assign(st,{call:true,low:0,high:m-1,cur:m});
+  P([M('int number_of_occurrence_of_one'),L('int lowerBound('),L('int n = nums.size();'),L('int low = 0;'),L('int high = n-1;'),L('int current_idx = n;')],`Call lowerBound(mat[${i}], 1): nums is row ${i}, and x = 1. low = 0, high = ${m-1}. current_idx = ${m}, behind the end: that is the answer if the row has no 1.`,{now:0,cp:p('low = 0','a')+p(`high = ${m-1}`,'a')+p(`current_idx = ${m}`)});
+  while(true){const go=st.low<=st.high;st.mid=undefined;
+   P([L('while(low <= high)')],go?`low = ${st.low} <= high = ${st.high} is true: ${s_(st.high-st.low+1,'cell')} left, so keep searching.`:`low = ${st.low} <= high = ${st.high} is false: nothing is left, so the loop ends. ${st.cur===m?`No 1 was found, and current_idx is still ${m}.`:`The first 1 is at ${st.cur}.`}`,{chk:true,exit:!go});
+   if(!go)break;total++;
+   const mid=st.mid=st.low+st.high>>1,v=x[i][mid];
+   P([L('int mid = (low + high)/2;')],`mid = (${st.low} + ${st.high}) / 2 = ${mid}. The squirrel looks at mat[${i}][${mid}].`,{now:2,cp:p(`mid = (${st.low} + ${st.high}) / 2 = ${mid}`,'a')});
+   const cp=p(`nums[mid] &gt;= x → ${v} &gt;= 1`,v?'t':'d')+`<i>→ ${v?'true: go left':'false: go right'}</i>`;
+   if(v){st.cur=mid;st.high=mid-1;P([L('if(nums[mid] >= x)'),L('current_idx = mid;'),L('high = mid - 1;')],`nums[${mid}] = 1, and 1 >= 1 is true: ${mid} is the first 1 so far, and everything right of it is 1 too. current_idx = ${mid}, high = ${st.high}: maybe there is one further left.`,{look:1,now:2,cp})}
+   else{st.low=mid+1;P([L('if(nums[mid] >= x)'),L('}else{'),L('low = mid + 1;')],`nums[${mid}] = 0, and 0 >= 1 is false: everything left of it is 0 too. low = ${st.low}: the first 1 can only be further right.`,{look:0,now:2,cp})}
+  }
+  const f=st.cur,c=m-f,old=st.maxi,yes=c>old,was=st.ans;
+  Object.assign(st,{idx:f,first:{...st.first,[i]:f}});
+  P([L('return current_idx;'),M('int number_of_occurrence_of_one')],`lowerBound returns ${f}, so number_of_occurrence_of_one = ${f}: ${f===m?'behind the end, because the row has no 1':'the position of the first 1, not a count'}.`,{cp:p(`return ${f}`,'a')});
+  Object.assign(st,{call:false,low:undefined,high:undefined,mid:undefined,cur:undefined,cnt:c,seen:[...st.seen,i]});
+  P([M('int ones_count = ')],`ones_count = m - ${f} = ${m} - ${f} = ${c}${c?`: all cells from ${f} to ${m-1}.`:': row '+i+' has no 1.'}`,{now:1,cp:p(`ones_count = ${m} - ${f} = ${c}`,'a')});
+  if(yes){st.maxi=c;st.ans=i}
+  P([M('if (ones_count > maxi)'),...(yes?[M('maxi = ones_count;'),M('ans = i;')]:[])],yes?`${c} > ${old} is true: maxi = ${c}, ans = ${i}.`:`${c} > ${old} is false, so ans stays ${was}.${c&&c===old?` It's a tie, and strict > keeps the row with the smaller index.`:''}`,{now:3,judge:true,cp:p(`ones_count &gt; maxi → ${c} &gt; ${old}`,yes?'t':'d')+`<i>→ ${yes?'true: new best row':'false'}</i>`});
+ }
+ Object.assign(st,{i:n,idx:undefined,cnt:undefined});
+ P([M('for(int i = 0;')],`i = ${n}: ${n} < ${n} is false. Every row is searched.`,{cp:p(`i &lt; n → ${n} &lt; ${n}`,'w')+'<i>→ false, exit loop</i>'});
+ st.i=undefined;
+ P([M('return ans;')],`${st.ans===-1?'return -1: the squirrel found no acorn in any row.':`return ans = ${st.ans}, the row with ${words(st.maxi)}.`} ${s_(total,'look')}, and ${n*m} for the brute force. One binary search per row: O(n log m) time, with O(1) extra space.`,{done:true,res:st.ans});
+ return S}
+function draw(s){const free=V.free,mat=free?MAIN:s.mat,m=mat[0].length,n=mat.length,pick=V.picked,seen=new Set(free?[...s.seen,...(pick===undefined?[]:V.tried)]:s.seen),n1=r=>ones(mat[r]);
+ const top=Math.max(0,...[...seen].map(n1)),flag=free?pick===undefined?s.flag:[...seen].sort((a,b)=>a-b).find(r=>n1(r)===top):s.ans,won=free?s.end&&pick===undefined:s.done&&s.res!==-1;
+ const ring=!free&&s.mid!==undefined?[s.i,s.mid]:undefined,live=!free&&s.i<n;
+ // What the pointers prove about a cell of the running search, looked at or not.
+ const sure=c=>s.low!==undefined&&c<s.low?'danger':s.high!==undefined&&c>s.high?'success':'';
+ const tone=(r,c)=>seen.has(r)||s.border||!free&&s.first[r]!==undefined?mat[r][c]?'success':'danger':live&&r===s.i&&s.call?sure(c):'';
+ const v=A({mat,ring,tone,taken:(r,c)=>seen.has(r)?c-first(mat,r):undefined,border:r=>s.border||seen.has(r)||!free&&s.first[r]!==undefined?first(mat,r):undefined,
+  side:r=>free?seen.has(r)?[`${m} - ${first(mat,r)} = ${n1(r)}`,r===flag?WIN:ODD,r===flag]:null:r===s.i&&s.cnt!==undefined?[`ones_count = ${s.cnt}`,s.ans===r?WIN:V.AMB,1]:seen.has(r)?[`${n1(r)}${r===s.ans?' = maxi':''}`,r===s.ans?WIN:ODD,r===s.ans]:null,
+  path:s.path&&s.path.slice(0,-1),at:free?s.path?s.path[s.path.length-1]:s.flag===undefined?undefined:[s.flag,m-1]:ring||(live?[s.i,s.idx===undefined?s.call&&s.cur<m?s.cur:-1:Math.min(s.idx,m-1)]:won?[s.res,m-1]:undefined),
+  rows:live?{i:s.i}:{},cols:ring?{mid:s.mid}:{},flag,best:won?free?s.flag:s.res:undefined,party:won,mood:s.res===-1?'sad':won?'happy':s.look===1||s.path?'act':'',pick:free?r=>`Search row ${r}`:undefined});
+ if(free)return {svg:v.svg,play:v.play,height:v.bottom};
+ // The row as lowerBound sees it. It has its own place, also while no search runs, so that nothing jumps.
+ const y=v.bottom+18,T=V.text,H=y+142;let g=T(10,y-10,s.call?`lowerBound(mat[${s.i}], 1)`:'lowerBound','var(--text-muted)',12,0,'start');
+ g+=s.call?A.strip({nums:mat[s.i],y,name:'nums',tone:sure,mid:s.mid,marks:[['low',s.low,'var(--text-accent)'],['mid',s.mid,V.AMB],['high',s.high,'var(--text-pro)'],['current_idx',s.cur,'var(--text-success)']]}):T(V.AX+34,y+19,s.done||s.i===n?'no search running':'waits for a row','var(--text-muted)',12,0,'start');
+ return {svg:v.svg+g,play:v.play,height:H}}
+function cond(s){if(s.cp)return s.cp;if(!V.free)return '<i>find the first 1 of each row → ones_count = m - its position</i>';
+ return s.path?V.pill(s_(s.path.length,'look'),'a')+`<i>→ the first acorn is at ${first(MAIN,s.path[0][0])}</i>`:'<i>find the first 🌰 → count = 5 - its position</i>'}
+const V=Observe.create({prefix:'rmm',height:384,code,observations:OBS,draw,cond,skip:{text:'Skip row',to:s=>s.begin||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:7000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1700},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1700},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1700},{key:'tie',tab:'A tie',build:()=>dry(TIE),pace:1700}],
+ probe:r=>{const q=search(MAIN[r]),m=MAIN[0].length;return {lines:[],end:false,border:false,flag:undefined,seen:[r],path:q.looks.map(c=>[r,c]),msg:`Row ${r}: looks at ${q.looks.map(c=>`position ${c} (${MAIN[r][c]?'acorn, so go left':'leaf, so go right'})`).join(', ')}. The first acorn is at ${q.first}, so there are ${m} - ${q.first} = ${m-q.first}. ${s_(q.looks.length,'look')} instead of ${m}.`}},
+ vars:s=>V.free?[['row',s.k],['first acorn at',s.k===undefined?undefined:first(MAIN,s.k)],['acorns',s.k===undefined?undefined:ones(MAIN[s.k])]]:[['n',s.n],['m',s.m],['i',s.i],['low',s.low],['mid',s.mid],['high',s.high],['current_idx',s.cur],['number_of_occ…',s.idx],['ones_count',s.cnt],['maxi',s.maxi],['ans',s.ans]]});
+const L=V.line,MAINLINE=L('int rowWithMax1s('),M=t=>L(t,MAINLINE),A=acornRows(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
