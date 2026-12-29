@@ -83,19 +83,30 @@ function dry(c){const {arr,k}=c,n=arr.length,S=[],st={known:4,arr,k,gaps:[],car:
  st.car={end:true};const top=Q[0][0];
  P([L('return pq.top().first;')],`return pq.top().first = ${fmt(top)}. The top is the largest section left, so it's the answer. No final scan needed. Building the heap and k times a pop and a push: O(n log n + k log n) time, O(n) space.`,{done:true,res:fmt(top),act:'party',tapes:hm.map((h,i)=>({id:i,gap:i,len:plain[i]/(h+1),text:fmt(plain[i]/(h+1)),tone:plain[i]/(h+1)===top?'good':''}))});
  return S}
-const HEAP=437;
+// pq is a column of its own below howMany: the top row leaves first. tp waits beside the top row, so a pop slides
+// straight across. PQ.y is the middle of the top row.
+const PQ={x:230,y:452,w:140,row:34,tp:500};
+function heap(s,slots){const T=V.text,{x,y,w,row,tp}=PQ,L0=x-w/2,out=s.tp&&s.pushed===undefined,len=s.pq.length,at=q=>y+row*q,MUT='var(--text-muted)';
+ const cell=(cx,cy)=>`<rect x="${cx-w/2}" y="${cy-15}" width="${w}" height="30" rx="6" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/>`;
+ let g=`<rect data-pq x="2" y="${y-34}" width="676" height="${row*slots+52}" rx="10" style="fill:none;stroke:var(--border)"/>`+T(10,y+4,'pq','',12,0,'start')+T(10,y+20,'max-heap',MUT,10,0,'start');
+ for(let q=0;q<slots;q++)g+=cell(x,at(q));
+ g+=cell(tp,y)+T(tp+w/2+10,y+4,'tp',out?'':MUT,12,0,'start');
+ if(len)g+=T(L0-8,y+4,'top →',V.AMB,12,1,'end');else g+=T(x,y+4,'empty',MUT,12);
+ if(len>1)g+=T(L0-8,at(len-1)+4,'bottom →',MUT,12,0,'end');
+ if(s.popped)g+=T((x+tp)/2,y+4,'pop →','var(--text-warning)',12,1);
+ if(s.pushed!==undefined)g+=T((x+tp)/2,at(s.pq.findIndex(e=>e[1]===s.pushed))+4,'← push','var(--text-success)',12,1);
+ return g+T(L0,at(slots)-2,'{piece length, gap}, drawn in the order they pop',MUT,11,0,'start')}
 function draw(s){
  if(V.free)return G.watch.draw(s);
- const {arr,k}=s,A='var(--text-accent)',T=V.text,tone={},g=s.ai??s.sa??s.placed??(s.secInd!==undefined&&!s.placed?s.secInd:undefined),slots=arr.length-1,w=Math.min(150,V.AW/slots);
+ const {arr,k}=s,A='var(--text-accent)',tone={},g=s.ai??s.sa??s.placed??(s.secInd!==undefined&&!s.placed?s.secInd:undefined),slots=arr.length-1;
  if(s.ai!==undefined||s.sa!==undefined)Object.assign(tone,{['arr'+g]:'accent',['arr'+(g+1)]:'accent'});if(g!==undefined&&s.hm)tone['many'+g]=s.placed!==undefined?'success':'accent';
- const from=i=>({x:74+(((arr[i]+arr[i+1])/2-arr[0])/(arr[slots]-arr[0]))*572,y:150}),one=(e,x,y,more)=>({id:`g${e[1]}`,x,y,w:Math.min(112,w-6),h:30,lines:[[pr(e),13,1]],...more});
- const cards=(s.pq||[]).map((e,q)=>one(e,V.AX+w*(q+.5),HEAP,{from:from(e[1]),mark:q?undefined:V.AMB,tone:s.done&&!q?'success':s.pushed===e[1]?'success':''}));
- // The popped pair waits at the top right. When it is pushed back, the card itself returns to the heap.
- if(s.tp&&s.pushed===undefined)cards.push(one(s.tp,604,47,{w:112,tone:'warning'}));
+ const from=i=>({x:74+(((arr[i]+arr[i+1])/2-arr[0])/(arr[slots]-arr[0]))*572,y:150}),one=(e,x,y,more)=>({id:`g${e[1]}`,x,y,w:PQ.w,h:30,lines:[[pr(e),13,1]],...more});
+ const cards=(s.pq||[]).map((e,q)=>one(e,PQ.x,PQ.y+PQ.row*q,{from:from(e[1]),mark:q?undefined:V.AMB,tone:s.done&&!q?'success':s.pushed===e[1]?'success':''}));
+ // The popped pair waits in tp. When it is pushed back, the card itself returns to the heap.
+ if(s.tp&&s.pushed===undefined)cards.push(one(s.tp,PQ.tp,PQ.y,{tone:'warning'}));
  const v=G.scene({...s,cards,many:s.hm,places:true,legend:true,light:s.placed!==undefined?{[g]:'success'}:g!==undefined?{[g]:'accent'}:{},note:s.done||!s.s||s.s>k?undefined:[`station ${s.s} of ${k}`,V.AMB]});
  const tags=s.ai!==undefined?[['i','arr',g,A],['i + 1','arr',g+1,'var(--text-pro)'],['i','many',g,A]]:s.sa!==undefined?[['secInd','arr',g,A],['+ 1','arr',g+1,'var(--text-pro)'],['secInd','many',g,A]]:s.secInd!==undefined?[['secInd','many',s.secInd,A]]:[];
- let line='';if(s.pq){line=T(10,HEAP+4,'pq','',12,0,'start')+`<rect x="${V.AX-2}" y="${HEAP-20}" width="${w*slots+4}" height="40" rx="8" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/>`+(s.pq.length?T(V.AX+w/2,HEAP+36,'↑ top',V.AMB,12,1):T(V.AX+w*slots/2,HEAP+4,'empty','var(--text-muted)',12))+T(V.AX+V.AW,HEAP+36,'{piece length, gap}, longest first','var(--text-muted)',11,0,'end')}
- return {...v,svg:G.arrays({arr,many:s.hm,tone,tags})+line+(s.tp&&s.pushed===undefined?T(540,51,'tp','',12,0,'end'):'')+v.svg+(s.done?G.answer(`longest piece = ${s.res}`):''),height:480}}
+ return {...v,svg:G.arrays({arr,many:s.hm,tone,tags})+(s.pq?heap(s,slots):'')+v.svg+(s.done?G.answer(`longest piece = ${s.res}`):''),height:PQ.y+PQ.row*slots+22}}
 const V=Observe.create({prefix:'pq',code,observations:OBS,draw,
  cond:s=>V.free?G.watch.cond(s):s.c||'<i>the heap keeps the longest piece on top</i>',
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(ROAD),pace:1900},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1900},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1900}],

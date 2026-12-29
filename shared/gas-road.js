@@ -198,7 +198,7 @@ function gasRoad(V) {
     o.cards.forEach((c, i) => {
       const was = b.cards.get(c.id), node = at(`[data-card="${c.id}"]`), from = was || c.from, m = Track(node, from || { x: c.x, y: c.y - 40 });
       if (!from) { m.wait(i * 80).fly(c, 300, 0).land(); if (!b.fresh) show(node, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: i * 80 }); }
-      else if (gone(from, c)) m.wait(was && c.from ? 0 : was ? 120 : end).fly(c, was && Math.abs(was.y - c.y) < 2 ? 380 : 520, was && Math.abs(was.y - c.y) < 2 ? 0 : 24).land();
+      else if (gone(from, c)) { const flat = was && (Math.abs(was.y - c.y) < 2 || Math.abs(was.x - c.x) < 2); m.wait(was && c.from ? 0 : was ? 120 : end).fly(c, flat ? 380 : 520, flat ? 0 : 24).land(); } // along its row or column: no arc
       m.run();
     });
     if (act === 'party') Sprites.confetti(at('.gr'), { x: AX, y: -18, w: AW, h: 400, delay: here * 0.6 });
