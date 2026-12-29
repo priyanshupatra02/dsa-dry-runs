@@ -10,20 +10,30 @@
 <h2 class="sr-only">Minimise max distance to gas station with a priority queue, stations at 1, 13, 17 and 23 with k = 5 new ones, answer 3. First an observation view: build stations in the gaps, and line the gaps up with the longest piece in front. Then a line-by-line dry run of the code, and the two examples of the problem, answers 0.5 and 2.</h2>
 </div>
 <script>
-const code=`long double minimiseMaxDistance(vector<int> &arr, int k) {
+const code=`// Place k new stations so that the longest piece is as short as possible
+long double minimiseMaxDistance(vector<int> &arr, int k) {
   int n = arr.size();
+  // howMany[i] = new stations placed so far between arr[i] and arr[i + 1]
   vector<int> howMany(n - 1, 0);
+  // max-heap of {length of one piece, gap index}: the longest piece is on top
   priority_queue<pair<long double, int>> pq;
+  // no new stations yet, so every gap is one single piece
   for (int i = 0; i < n - 1; i++)
     pq.push({arr[i + 1] - arr[i], i});
+  // place the k stations one at a time
   for (int s = 1; s <= k; s++) {
+    // take out the gap with the longest piece, no scan over all gaps needed
     auto tp = pq.top(); pq.pop();
     int secInd = tp.second;
+    // only a station in this gap can lower the maximum
     howMany[secInd]++;
     long double diff = arr[secInd + 1] - arr[secInd];
+    // c stations placed evenly cut the gap into c + 1 equal pieces
     long double newLen = diff / (howMany[secInd] + 1);
+    // put the gap back with its new, shorter pieces
     pq.push({newLen, secInd});
   }
+  // all stations are placed: the longest piece left is the answer
   return pq.top().first;
 }`;
 const {fmt,and,ROAD,EX1,EX2}=gasRoad;
