@@ -173,7 +173,7 @@ function bookShelf(V) {
     }
     if (now) g += T(Math.max(AX + 22, Math.min(AX + AW - 26, x(now) + w / 2)), y(now) - 7, `${name} ${now}`, done ? 'var(--text-success)' : AMB, 12, 1);
     // low points to the left and high to the right, or the other way round once they have crossed.
-    const crossed = low > high, side = (v, t, left) => { if (v === undefined || !inside(v)) return ''; const c = x(v) + w / 2, l = left ? c - 50 > AX - 8 : c + 55 > AX + AW; return T(l ? c + w / 2 - (crossed ? 5 : 0) : c - w / 2 + (crossed ? 5 : 0), y(v) + 51, `${t} ${v}`, 'var(--text-accent)', 12, 1, l ? 'end' : 'start'); };
+    const crossed = low > high, side = (v, t, left) => { if (v === undefined || !inside(v)) return ''; const c = x(v) + w / 2, l = left ? c - 50 > AX - 8 : c + 55 > AX + AW; return T(low === high ? c + (l ? -3 : 3) : l ? c + w / 2 - (crossed ? 5 : 0) : c - w / 2 + (crossed ? 5 : 0), y(v) + 51, `${t} ${v}`, 'var(--text-accent)', 12, 1, l ? 'end' : 'start'); };
     if (!free) g += side(low, 'low', !crossed) + side(high, 'high', crossed);
     return g + V.legend([['danger', words[0]], ['success', words[1]], ['', words[2]]], AX, 486);
   }
