@@ -45,10 +45,10 @@ function stairs(V) {
 
 // Parts that shared/mountain.js uses too.
 stairs.paint = k => k ? `fill:var(--bg-${k});stroke:${k === 'warning' ? '#BA7517' : `var(--border-${k})`}` : 'fill:var(--surface-2);stroke:var(--border-strong)';
-// The row of cells with their indices. over: i => height above the cell that can be clicked as well.
-stairs.cells = (V, { nums, X, w, y, kind, gone, hit, party, pick, over = () => 0 }) => nums.map((v, i) => {
+// The row of cells with their indices. over: i => height above the cell that can be clicked as well; name: i => text instead of the index.
+stairs.cells = (V, { nums, X, w, y, kind, gone, hit, party, pick, over = () => 0, name = i => i }) => nums.map((v, i) => {
   const k = kind(i);
-  return `<g${pick ? ` data-k="${i}" role="button" tabindex="0" aria-label="${pick(i)}"` : ''} style="opacity:${gone(i) ? 0.45 : 1}">${pick ? `<rect x="${X(i) - w / 2 - 3}" y="${y - 10 - over(i)}" width="${w + 6}" height="${over(i) + 10}" style="fill:transparent"/>` : ''}<rect${party && hit === i ? ' data-answer' : ''} x="${X(i) - w / 2}" y="${y}" width="${w}" height="38" rx="7" style="${stairs.paint(k)}"/>${V.text(X(i), y + 25, v, k ? `var(--text-${k})` : 'var(--text-primary)', w < 40 || String(v).length > 3 ? 14 : 17, 1)}</g>` + V.text(X(i), y + 52, i, 'var(--text-muted)', 11);
+  return `<g${pick ? ` data-k="${i}" role="button" tabindex="0" aria-label="${pick(i)}"` : ''} style="opacity:${gone(i) ? 0.45 : 1}">${pick ? `<rect x="${X(i) - w / 2 - 3}" y="${y - 10 - over(i)}" width="${w + 6}" height="${over(i) + 10}" style="fill:transparent"/>` : ''}<rect${party && hit === i ? ' data-answer' : ''} x="${X(i) - w / 2}" y="${y}" width="${w}" height="38" rx="7" style="${stairs.paint(k)}"/>${V.text(X(i), y + 25, v, k ? `var(--text-${k})` : 'var(--text-primary)', w < 40 || String(v).length > 3 ? 14 : 17, 1)}</g>` + V.text(X(i), y + 52, name(i), 'var(--text-muted)', 11);
 }).join('');
 // low, high, mid and other pointers. Those closer than their own width go below each other. Observe has no code, so no mid.
 stairs.pointers = (V, { X, y, from = 0, low, high, mid, tags = [] }) => {

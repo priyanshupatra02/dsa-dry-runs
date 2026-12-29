@@ -1,164 +1,130 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Count subarrays with given sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.sps{padding:1rem 0;font-size:14px}
-.sps-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.sps-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.sps-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.sps-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.sps-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.sps-var b{font-weight:500;font-size:14px}
-.sps-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.sps-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.sps-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.sps-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.sps-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.sps-cond i{font-style:normal;color:var(--text-muted)}
-.sps-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.sps-cases button{font-size:13px}
-.sps-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="sps" data-dry-run="count-subarrays-given-sum" data-prefix="sps">
-<h2 class="sr-only">Line-by-line dry run of counting subarrays with sum k using prefix sums and a map of how often each prefix sum has been seen. Example 1: nums = [1, 1, 1], k = 2 gives 2. Example 2: nums = [1, 2, 3], k = 3 gives 2.</h2>
-<div class="sps-cases" id="sps-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="sps-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="sps-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="sps-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="sps-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="sps-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="sps-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="sps-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="sps-svg" viewBox="0 0 680 396" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="sps-cond" id="sps-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="sps-code" id="sps-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="sps-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="count-subarrays-given-sum" data-prefix="sps">
+<h2 class="sr-only">Count the subarrays that add up to k. First an observation view: a squirrel keeps a running total of its acorns and a tally of the totals it has seen. Then a line-by-line dry run of the prefix sum solution, on two inputs.</h2>
 </div>
 <script>
-const CASES={
- ex1:{tab:'Example 1: [1, 1, 1], k = 2',nums:[1,1,1],k:2},
- ex2:{tab:'Example 2: [1, 2, 3], k = 3',nums:[1,2,3],k:3},
-};
-const code=["//OPTIMAL APPROACH - prefix sum", "class Solution{", "public:", "    int subarraySum(vector<int> &nums, int k){", "        int n = nums.size();", "        map<int, int> mpp;", "        mpp[0] = 1;", "        int sum = 0;", "        int subarrays_count = 0;", "        for(int i = 0; i < n; i++){", "            sum += nums[i];", "            int rem = sum - k;", "            subarrays_count += mpp[rem];", "            mpp[sum]++;", "        }", "        return subarrays_count;", "    }", "};"];
-const isCm=code.map(t=>t.trim().startsWith('//'));
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-let nums,K,n,S,st,which;
-const list=a=>`[${a.join(', ')}]`;
-// mp: the map as [key, count, insertedByBracket] in key order (std::map keeps keys sorted).
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),mp:st.mp.map(e=>e.slice()),pre:st.pre.slice(),found:st.found.map(f=>f.slice())},x||{}));
-const mget=k=>st.mp.find(e=>e[0]===k);
-function mset(k,v,ghost){const e=mget(k);if(e){e[1]=v;if(!ghost)e[2]=false;return}st.mp.push([k,v,!!ghost]);st.mp.sort((a,b)=>a[0]-b[0])}
-const mstr=mp=>mp.length?'{'+mp.map(e=>`${e[0]}: ${e[1]}`).join(', ')+'}':'{}';
-function build(key){
- ({nums,k:K}=CASES[key]);n=nums.length;S=[];
- st={mp:[],pre:[],found:[],hasMap:false};
+const code=`//OPTIMAL APPROACH - prefix sum
+class Solution{
+public:
+    int subarraySum(vector<int> &nums, int k){
+        int n = nums.size();
+        map<int, int> mpp;
+        mpp[0] = 1;
+        int sum = 0;
+        int subarrays_count = 0;
+        for(int i = 0; i < n; i++){
+            sum += nums[i];
+            int rem = sum - k;
+            subarrays_count += mpp[rem];
+            mpp[sum]++;
+        }
+        return subarrays_count;
+    }
+};`;
+const CASES={ex1:[[1,1,1],2],ex2:[[1,2,3],3]},OB=[1,2,3,-3,3],OK=3;
+const list=a=>`[${a.join(', ')}]`,totals=a=>a.reduce((p,v)=>[...p,p[p.length-1]+v],[0]);
+// Starts of the parts of nums that end at i and add up to k. t[j] is the total before index j.
+const starts=(nums,k,i)=>{const t=totals(nums);return t.slice(0,i+1).flatMap((v,j)=>v===t[i+1]-k?[j]:[])};
+const tally=ts=>[...new Set(ts)].sort((a,b)=>a-b).map(v=>[v,ts.filter(x=>x===v).length]);
+const parts=(nums,k,i)=>starts(nums,k,i).map(a=>list(nums.slice(a,i+1))).join(' and ');
+const OBS=[
+ {t:'A part is a difference of two totals',d:'The total at its end minus the total before its start. No need to add it up again.'},
+ {t:'So look back for total - k',d:'If an earlier total was exactly k smaller, then what came after it adds up to k.'},
+ {t:'Keep a tally of the totals',d:'A total can come back. Each time it was there is the start of another part.'},
+ {t:'Total 0 was there before the start',d:'Put one 0 on the tally first. Otherwise parts from the very first day are missed.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,'Every day the squirrel 🐿️ finds some acorns 🌰, and on the fourth day it eats 3. How many times do days in a row add up to exactly 3? Adding up every possible part takes long. Click a day to see the parts that end there, or press Next for a guided tour.');
+ O(2,'The squirrel keeps a running total. After the third day it is 6, after the second it was 3. The difference, 3, is what came in between. Observation 1: two totals tell the sum of any part.',{known:1,now:0});
+ O(2,'Now turn it round. The total is 6 and the part should be 3, so an earlier total of 6 - 3 = 3 is needed. There was one, so one part ends here: [3]. Observation 2: just look back for that number.',{known:2,now:1});
+ O(4,'On the last day the total is 6 again, so look for 3. It was there twice, after the second and after the fourth day. So two parts end here: [3, -3, 3] and [3]. Observation 3: keep a tally of how often each total was there.',{known:3,now:2});
+ O(1,'After two days the total is 3, so look for 0. That is the total before the first day! Observation 4: the tally has to start with one 0, or [1, 2] would be missed.',{known:4,now:3});
+ O(undefined,'One look back per day: 0 + 1 + 1 + 1 + 2 = 5 parts add up to 3. One walk is enough, and nothing is added up twice. Press Next to watch the code.',{known:4,now:3,end:true});
+ return S}
+function dry([nums,K]){const S=[],n=nums.length,st={known:4,nums,K,mp:[],pre:[],found:[]};
+ // mp: the map as [key, count, inserted by a read] in key order (std::map keeps keys sorted).
+ const P=(ts,msg,x)=>S.push({...st,msg,lines:ts.map(t=>L(t)),mp:st.mp.map(e=>e.slice()),pre:st.pre.slice(),found:st.found.slice(),...x});
+ const get=k=>st.mp.find(e=>e[0]===k),set=(k,v,ghost)=>{const e=get(k);if(e){e[1]=v;e[2]=false}else{st.mp.push([k,v,!!ghost]);st.mp.sort((a,b)=>a[0]-b[0])}};
  P(['int subarraySum('],`subarraySum(nums = ${list(nums)}, k = ${K}). Idea: if the prefix sum up to i is sum, a subarray ending at i adds up to k exactly when an earlier prefix sum equals sum - k. The map counts how many earlier prefixes had each sum.`);
  st.n=n;P(['int n = nums.size();'],`n = nums.size() = ${n}.`);
  st.hasMap=true;P(['map<int, int> mpp;'],'mpp starts empty. It will map a prefix sum to how many times that prefix sum has been seen so far.');
- mset(0,1);P(['mpp[0] = 1;'],'mpp[0] = 1: the empty prefix (no elements taken) has sum 0. Without it, a subarray that starts at index 0 and sums to k would never be counted.',{wrote:0});
+ set(0,1);P(['mpp[0] = 1;'],'mpp[0] = 1: the empty prefix (no elements taken) has sum 0. Without it, a subarray that starts at index 0 and sums to k would never be counted.',{wrote:0});
  st.sum=0;P(['int sum = 0;'],'sum = 0: the running prefix sum, nums[0] + … + nums[i].');
  st.cnt=0;P(['int subarrays_count = 0;'],'subarrays_count = 0: the answer so far.');
  for(let i=0;i<n;i++){
   st.i=i;st.rem=undefined;st.got=undefined;
-  P(['for(int i = 0; i < n; i++)'],`i = ${i}: ${i} < ${n} is true, so the loop body runs.`,{chk:true});
+  P(['for(int i = 0; i < n; i++)'],`i = ${i}: ${i} < ${n} is true, so the loop body runs.`,{turn:true});
   st.sum+=nums[i];st.pre.push(st.sum);
   P(['sum += nums[i];'],`sum += nums[${i}] → sum = ${st.sum-nums[i]} + ${nums[i]} = ${st.sum}. That is the sum of nums[0..${i}].`,{add:true});
   st.rem=st.sum-K;
   P(['int rem = sum - k;'],`rem = sum - k = ${st.sum} - ${K} = ${st.rem}. Any earlier prefix with sum ${st.rem} leaves exactly ${K} for the part after it, up to index ${i}.`);
-  const e=mget(st.rem),c=e?e[1]:0;
-  // Every earlier prefix (index j, -1 = empty prefix) with sum rem gives the subarray nums[j+1..i].
-  const starts=[];if(st.rem===0)starts.push(0);st.pre.slice(0,i).forEach((p,j)=>{if(p===st.rem)starts.push(j+1)});
-  st.got=c;
-  if(!e)mset(st.rem,0,true);
-  st.cnt+=c;starts.forEach(s=>st.found.push([s,i]));
-  const subs=starts.map(s=>`nums[${s}..${i}] = ${list(nums.slice(s,i+1))}`).join(' and ');
+  const e=get(st.rem),c=e?e[1]:0,from=starts(nums,K,i);
+  st.got=c;if(!e)set(st.rem,0,true);
+  st.cnt+=c;from.forEach(a=>st.found.push([a,i]));
+  const subs=from.map(a=>`nums[${a}..${i}] = ${list(nums.slice(a,i+1))}`).join(' and ');
   P(['subarrays_count += mpp[rem];'],c
    ?`mpp[${st.rem}] = ${c}: ${c===1?'one earlier prefix has':c+' earlier prefixes have'} sum ${st.rem}${st.rem===0?' (the empty prefix from mpp[0] = 1)':''}. So ${c===1?'one subarray':c+' subarrays'} ending at i = ${i} add${c===1?'s':''} up to ${K}: ${subs}. subarrays_count = ${st.cnt-c} + ${c} = ${st.cnt}.`
    :`mpp[${st.rem}]: no earlier prefix has sum ${st.rem}, so no subarray ending at i = ${i} sums to ${K}. subarrays_count stays ${st.cnt}. Quirk: operator[] on a key that is missing inserts it with value 0, so mpp now holds ${st.rem}: 0. Harmless here, but it grows the map; mpp.count(rem) or mpp.find(rem) would only read.`,
-   {read:st.rem,hit:c>0,ghost:!e,newFound:starts.length});
-  const before=mget(st.sum)?mget(st.sum)[1]:0;
-  mset(st.sum,before+1);
+   {read:st.rem,ghost:!e,fresh:from.length});
+  const before=get(st.sum)?get(st.sum)[1]:0;
+  set(st.sum,before+1);
   P(['mpp[sum]++;'],`mpp[${st.sum}]++ → ${before} + 1 = ${before+1}. Record this prefix sum so later indices can pair with it. mpp = ${mstr(st.mp)}.`,{wrote:st.sum});
  }
  st.i=n;st.rem=undefined;st.got=undefined;
- P(['for(int i = 0; i < n; i++)'],`i = ${n}: ${n} < ${n} is false, so the loop ends.`,{chk:true,exit:true});
- st.res=st.cnt;
- const all=st.found.map(([a,b])=>list(nums.slice(a,b+1))).join(' and ');
- P(['return subarrays_count;'],`return ${st.cnt}. The subarrays that sum to ${K}: ${all}. One pass, so O(n log n) time with std::map (O(n) on average with unordered_map), and O(n) extra space for the map.`,{done:true});
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('sps-code'),lineEls=[],sl=document.getElementById('sps-slider');
-const AMB='#BA7517',CW=64,AX=170,AY=50,PY=156,MY=266,BX=i=>AX+i*CW,BM=i=>BX(i)+29;
-function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- const box=(x,y,w,v,k,dash)=>{const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  return `<rect x="${x}" y="${y}" width="${w}" height="46" rx="7" style="fill:${f};stroke:${b}${dash?';stroke-dasharray:4 3':''}"/>`+T(x+w/2,y+29,v,t,17,1)};
- // Subarrays ending at the current index that sum to k: brackets over nums.
- const fresh=s.newFound?s.found.slice(-s.newFound):[];
- fresh.forEach(([a,b],q)=>{const y=AY-14-q*12;h+=`<path d="M${BX(a)+2} ${y+8}V${y}H${BX(b)+56}V${y+8}" style="fill:none;stroke:var(--text-success);stroke-width:2"/>`});
- if(fresh.length)h+=T(BX(n-1)+80,AY-8,`sum = ${K}`,'var(--text-success)',12,1,'start');
- // nums
- h+=T(AX-16,AY+29,'nums','var(--text-secondary)',12,0,'end');
- nums.forEach((v,i)=>{const cur=s.i===i&&!s.exit,inSub=fresh.some(([a,b])=>i>=a&&i<=b);
-  h+=box(BX(i),AY,58,v,inSub?'success':cur?'accent':null);h+=T(BM(i),AY+64,i,cur?AMB:'var(--text-muted)',11,cur)});
- if(s.i!==undefined){const x=s.exit?BX(n)+29:BM(s.i);h+=T(x,AY+82,s.exit?`i = ${n}`:'i',AMB,12,1);if(s.exit)h+=T(x,AY+29,'end','var(--text-muted)',12)}
- // Prefix sums: the empty prefix, then one per index reached so far.
- h+=T(90,PY+20,'prefix','var(--text-secondary)',12,0,'end');h+=T(90,PY+36,'sum','var(--text-secondary)',12,0,'end');
- const preOf=j=>j<0?0:s.pre[j],match=j=>s.read!==undefined&&s.hit&&j<s.i&&preOf(j)===s.read;
- h+=box(BX(-1)+4,PY,50,0,match(-1)?'success':null,true);h+=T(BM(-1)+1,PY+64,'empty','var(--text-muted)',11);
- s.pre.forEach((p,j)=>{const now=j===s.i&&(s.add||s.wrote===p&&s.i===j);h+=box(BX(j),PY,58,p,match(j)?'success':now?'accent':null)});
- if(s.rem!==undefined)h+=T(BX(n)+16,PY+20,`rem = ${s.sum} - ${K} = ${s.rem}`,AMB,13,1,'start')+T(BX(n)+16,PY+40,'look for an earlier prefix = rem','var(--text-secondary)',12,0,'start');
- // The map, in key order like std::map.
- if(s.hasMap){h+=T(60,MY-14,`mpp  (prefix sum → times seen)  ·  size ${s.mp.length}`,'var(--text-secondary)',12,0,'start');
-  h+=T(52,MY+29,'key','var(--text-muted)',11,0,'end')+T(52,MY+81,'count','var(--text-muted)',11,0,'end');
-  if(!s.mp.length)h+=`<rect x="60" y="${MY}" width="${CW*4-6}" height="98" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/>`+T(72,MY+54,'empty','var(--text-muted)',12,0,'start');
-  s.mp.forEach(([k,c,g],q)=>{const x=60+q*CW,rd=s.read===k,wr=s.wrote===k,kind=rd?(s.hit?'success':'warning'):wr?'accent':null;
-   h+=box(x,MY,58,k,kind,g)+box(x,MY+52,58,c,kind,g);
-   if(rd)h+=T(x+29,MY+118,s.ghost?'inserted 0':'read','var(--text-'+(s.hit?'success':'warning')+')',11,1);
-   else if(wr)h+=T(x+29,MY+118,'++','var(--text-accent)',11,1)})}
- // The squirrel walks along nums, a number falls into the prefix sum, and every subarray found is an acorn.
- const svg=document.getElementById('sps-svg'),old=s.found.length-fresh.length;svg.innerHTML=h;
- cast('sps'+which,svg,{room:30,actors:[{who:'🐿️',feet:[s.i===undefined?BM(0)-CW:s.exit?BX(n)+29:BM(s.i),AY-6-(fresh.length?12*fresh.length+4:0)],mood:s.done||fresh.length?'happy':''}],
-  things:s.found.map(([a,b],q)=>({id:q,t:'🌰',at:[BX(n)+84+q*24,AY+92],size:20,from:q>=old?[BM(b),AY-14]:undefined})),
-  toss:s.add&&s.i<n?[{t:nums[s.i],from:[BM(s.i),AY+23],to:[BM(s.i),PY+23]}]:[],party:s.done});
- const cond=document.getElementById('sps-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
- if(s.chk)cond.innerHTML=pill(`i < n → ${s.i} < ${n}`,s.exit?'w':'t')+`<i>→ ${s.exit?'false, exit loop':'true'}</i>`;
- else if(s.read!==undefined)cond.innerHTML=pill(`mpp[${s.read}] = ${s.got}`,s.hit?'t':'w')+`<i>→ subarrays_count = ${s.cnt}</i>`;
- else if(s.done)cond.innerHTML=pill(`return ${s.res}`,'t');
- else if(s.wrote!==undefined)cond.innerHTML=pill(`mpp = ${mstr(s.mp)}`,'a');
- else cond.innerHTML='<i>prefix sum − k seen before → a subarray ending here sums to k</i>'}
-const fmt=v=>v===undefined?'–':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('sps-msg');m.textContent=s.msg;m.style.borderColor=s.done?'var(--border-success)':'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const v=[["n",s.n],["k",K],["i",s.i],["nums[i]",s.i!==undefined&&s.i<n?nums[s.i]:undefined],["sum",s.sum],["rem",s.rem],["mpp[rem]",s.got],["subarrays_count",s.cnt],["mpp.size()",s.hasMap?s.mp.length:undefined]];
- document.getElementById('sps-vars').innerHTML=v.map(([k,x])=>`<div class="sps-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div data-answer class="sps-var" style="grid-column:1 / -1;background:var(--bg-success)"><span style="color:var(--text-success)">return</span><b style="color:var(--text-success)">${s.res}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('sps-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('sps-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#sps-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- history.replaceState(null,'',k==='ex1'?location.pathname+location.search:'#'+k);render()}
-document.getElementById('sps-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('sps-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('sps-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('sps-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('sps-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('sps-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(location.hash==='#ex2'?'ex2':'ex1');
+ P(['for(int i = 0; i < n; i++)'],`i = ${n}: ${n} < ${n} is false, so the loop ends.`,{turn:true});
+ P(['return subarrays_count;'],`return ${st.cnt}. The subarrays that sum to ${K}: ${st.found.map(([a,b])=>list(nums.slice(a,b+1))).join(' and ')}. One pass, so O(n log n) time with std::map (O(n) on average with unordered_map), and O(n) extra space for the map.`,{res:st.cnt,done:true});
+ return S}
+const mstr=mp=>'{'+mp.map(e=>`${e[0]}: ${e[1]}`).join(', ')+'}';
+// What Observe shows for a day: the same picture as a step that looks back.
+function look(i,end){const t=totals(OB),all=i===undefined;
+ const f=[];for(let e=0;e<(all?end?5:0:i+1);e++)starts(OB,OK,e).forEach(a=>f.push([a,e]));
+ return {nums:OB,K:OK,n:5,i,pre:t.slice(1,all?end?6:1:i+2),sum:all?undefined:t[i+1],rem:all?undefined:t[i+1]-OK,read:all?undefined:t[i+1]-OK,mp:tally(all&&!end?[0]:t.slice(0,all?6:i+1)),hasMap:true,found:f,fresh:all?0:starts(OB,OK,i).length}}
+const AY=56,PY=150,MY=228,CW=58;
+function draw(step){
+ const free=V.free,T=V.text,s=free?{...step,...look(step.k,step.end)}:step,{nums,K}=s,n=nums.length,X=i=>179+i*CW,out=s.i===n,party=free?s.end&&V.picked===undefined:s.done,RX=X(n)-14;
+ const fresh=s.fresh?s.found.slice(-s.fresh):[],looks=s.read!==undefined,hit=looks&&fresh.length>0,total=j=>j<0?0:s.pre[j],match=j=>hit&&j<s.i&&total(j)===s.read;
+ let h=stairs.cells(V,{nums,X,w:52,y:AY,gone:()=>false,name:i=>free?`day ${i+1}`:i,kind:i=>fresh.some(([a,b])=>i>=a&&i<=b)?'success':s.i===i?'warning':'',pick:free?i=>`Parts that end at day ${i+1}`:undefined});
+ h+=T(136,AY+24,free?'acorns':'nums','',12,0,'end')+T(90,PY+(free?23:16),free?'total':'prefix','',12,0,'end')+(free?'':T(90,PY+31,'sum','',12,0,'end'));
+ fresh.forEach(([a,b],q)=>{const y=AY+61+q*9;h+=`<path d="M${X(a)-25} ${y-4}V${y}H${X(b)+25}V${y-4}" style="fill:none;stroke:var(--text-success);stroke-width:2"/>`});
+ h+=`<rect x="${X(-1)-23}" y="${PY}" width="46" height="36" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 3"/>`+T(X(-1),PY+50,free?'start':'empty','var(--text-muted)',11);
+ if(out)h+=T(X(n),AY+24,'end','var(--text-muted)',12)+T(X(n),AY+52,`i = ${n}`,V.AMB,12,1);
+ if(s.rem!==undefined)h+=T(RX,PY+15,free?`${s.sum} - ${K} = ${s.rem}`:`rem = ${s.sum} - ${K} = ${s.rem}`,V.AMB,13,1,'start')+T(RX,PY+32,free?hit?`was there ${fresh.length===1?'once':'twice'}`:'was never there':'look for an earlier prefix = rem',free?`var(--text-${hit?'success':'danger'})`:'',12,0,'start');
+ if(s.found.length||party)h+=T(RX,AY-8,free?`found up to here: ${s.found.length}`:`subarrays_count = ${s.cnt}`,'var(--text-success)',12,1,'start');
+ const mx=q=>89+q*CW,things=[];
+ if(s.hasMap){h+=T(60,MY-10,free?s.i===undefined&&s.end?'tally of all totals':'tally of the totals before this day':`mpp (prefix sum → times seen) · size ${s.mp.length}`,'',12,0,'start')+T(54,MY+20,free?'total':'key','var(--text-muted)',11,0,'end')+T(54,MY+54,free?'times':'count','var(--text-muted)',11,0,'end');
+  if(!s.mp.length)h+=`<rect x="64" y="${MY}" width="${CW*4-6}" height="66" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/>`+T(76,MY+37,'empty','var(--text-muted)',12,0,'start')}
+ // Totals fall out of the acorn row, tally entries come from the totals, and every part found is an acorn.
+ const chip=(w,H,k,t,dash)=>`<rect x="${-w/2}" y="${-H/2}" width="${w}" height="${H}" rx="7" style="${stairs.paint(k)}${dash?';stroke-dasharray:4 3':''}"/>`+T(0,6,t,k?`var(--text-${k})`:'var(--text-primary)',16,1);
+ for(let j=-1;j<s.pre.length;j++)things.push({id:`p${j}`,x:X(j),y:PY+18,from:[X(j),AY+19],lift:0,ms:420,hop:match(j)?8:0,art:chip(j<0?46:50,36,match(j)?'success':j===s.i&&(s.add||s.wrote!==undefined)?'accent':free&&j===s.i?'warning':'',total(j))});
+ s.mp.forEach(([k,c,ghost],q)=>{const rd=looks&&s.read===k,wr=s.wrote===k,kind=rd?hit?'success':'warning':wr?'accent':'';
+  things.push({id:`m${k}`,x:mx(q),y:MY+16,from:s.wrote===k&&s.i!==undefined?[X(s.i),PY+18]:undefined,lift:20,tilt:6,ms:420,hop:rd&&hit||wr?7:0,art:chip(50,32,kind,k,ghost)+`<g transform="translate(0 34)">${chip(50,32,kind,c,ghost)}</g>`});
+  if(rd||wr)h+=T(mx(q),MY+82,rd?s.ghost?'inserted 0':free?'look here':'read':'++',`var(--text-${kind})`,11,1)});
+ s.found.forEach(([a,b],q)=>{const now=q>=s.found.length-fresh.length;things.push({id:`a${q}`,x:RX+12+q*27,y:AY+16,from:[(X(a)+X(b))/2,AY+58],wait:now?380:0,lift:40,art:G.thing('🌰',22)})});
+ const miss=looks&&!hit,wx=s.i===undefined?free&&s.end?X(n-1):X(-1):X(s.i);
+ things.push({id:'who',x:wx,y:AY-3,art:G.actor('🐿️',party||hit?'happy':miss?'sad':s.add?'act':'',22),lift:16,tilt:8,bad:miss,hop:s.add||hit?7:0});
+ const say=hit?[`+${fresh.length}`,'success']:miss?[`no ${s.read} yet`,'danger']:null;
+ const v=G({key:`${nums}|${K}|${free}`,things,party,h:326,over:say?stairs.say(V,wx+24+say[0].length*3.65,8,...say):''});
+ return {svg:h+v.svg,play:v.play}}
+function cond(s){const {pill}=V;
+ if(V.free){if(s.k===undefined)return '<i>an earlier total that is 3 smaller → a part that adds up to 3</i>';const q=look(s.k);return pill(`${q.sum} - 3 = ${q.rem}`,q.fresh?'t':'w')+`<i>→ ${q.fresh?`${q.fresh} part${q.fresh>1?'s':''} end${q.fresh>1?'':'s'} here`:'no part ends here'}</i>`}
+ if(s.turn)return pill(`i &lt; n → ${s.i} &lt; ${s.n}`,s.i<s.n?'t':'w')+`<i>→ ${s.i<s.n?'true':'false, exit loop'}</i>`;
+ if(s.read!==undefined)return pill(`mpp[${s.read}] = ${s.got}`,s.got?'t':'w')+`<i>→ subarrays_count = ${s.cnt}</i>`;
+ if(s.wrote!==undefined)return pill(`mpp = ${mstr(s.mp)}`,'a');
+ return '<i>prefix sum − k seen before → a subarray ending here sums to k</i>'}
+const V=Observe.create({prefix:'sps',code,observations:OBS,draw,cond,height:326,skip:{text:'Skip iteration',to:s=>s.turn||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.ex1),pace:1800},{key:'ex2',tab:'Example 2: [1, 2, 3], k = 3',build:()=>dry(CASES.ex2),pace:1800}],
+ probe:i=>{const q=look(i);return {end:false,msg:`After day ${i+1} the total is ${q.sum}, so look for an earlier total of ${q.sum} - 3 = ${q.rem}. ${q.fresh?`It was there ${q.fresh===1?'once':'twice'}, so ${q.fresh===1?'one part ends':'two parts end'} here: ${parts(OB,OK,i)}.`:'It was never there, so no part that ends here adds up to 3.'}`}},
+ vars:s=>{if(V.free){const q=look(s.k,s.end);return [['day',s.k===undefined?undefined:s.k+1],['total',q.sum],['looking for',q.rem]]}
+  return [['n',s.n],['k',s.K],['i',s.i],['nums[i]',s.nums[s.i]],['sum',s.sum],['rem',s.rem],['mpp[rem]',s.got],['subarrays_count',s.cnt],['mpp.size()',s.hasMap?s.mp.length:undefined]]}});
+const L=V.line,G=stage(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

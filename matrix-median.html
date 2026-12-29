@@ -1,199 +1,187 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Matrix median</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script><script src="shared/grid.js"></script><script src="shared/number-strip.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.mm{padding:1rem 0;font-size:14px}
-.mm-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.mm-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.mm-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.mm-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.mm-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.mm-var b{font-weight:500;font-size:14px}
-.mm-vh{grid-column:1 / -1;font-size:11px;color:var(--text-muted);margin-top:4px}
-.mm-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.mm-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.mm-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.mm-cond span.f{background:var(--bg-danger);color:var(--text-danger)}
-.mm-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.mm-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.mm-cond i{font-style:normal;color:var(--text-muted)}
-.mm-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.mm-cases button{font-size:13px}
-.mm-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="mm" data-dry-run="matrix-median" data-prefix="mm">
-<h2 class="sr-only">Line-by-line dry run of the optimal matrix median: binary search on the answer value between the smallest first-column value and the largest last-column value. For each mid, an upper-bound binary search on every row counts the values less than or equal to mid; the answer is the smallest value whose count exceeds (n·m) / 2. Example 1: [1,2,3,4,5], [8,9,11,12,13], [21,23,25,27,29] gives 11. Example 2: [1,3,5], [2,6,9], [3,6,9] gives 5.</h2>
-<div class="mm-cases" id="mm-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="mm-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="mm-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="mm-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="mm-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="mm-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="mm-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="mm-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="mm-svg" viewBox="0 0 680 360" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="mm-cond" id="mm-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="mm-code" id="mm-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="mm-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="matrix-median" data-prefix="mm">
+<h2 class="sr-only">Find the median of a matrix with sorted rows without sorting it. First an observation view: guess a number, and a penguin counts row by row how many are not bigger. Then a line-by-line dry run of the binary search on the value, on two matrices.</h2>
 </div>
 <script>
-// Two inputs: the matrix from the user's example, then the odd example of the brute force page.
-const CASES={
- main:{tab:'Example 1: 3 × 5',mat:[[1,2,3,4,5],[8,9,11,12,13],[21,23,25,27,29]]},
- small:{tab:'Example 2: 3 × 3',mat:[[1,3,5],[2,6,9],[3,6,9]]},
-};
-const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "private:", "    // Function to find the upper bound of an element in a sorted row", "    int upperBound(vector<int>& arr, int x, int m) {", "        int low = 0, high = m - 1;", "        int ans = m; // Default answer is beyond the array size", "", "        // Apply binary search", "        while (low <= high) {", "            int mid = (low + high) / 2;", "", "            // If arr[mid] > x, it can be a possible upper bound", "            if (arr[mid] > x) {", "                ans = mid;", "                // Look for smaller upper bound on the left", "                high = mid - 1;", "            } else {", "                low = mid + 1;", "            }", "        }", "        return ans; // Return the upper bound", "    }", "", "    // Function to count how many elements in the matrix are less than or equal to x in each row", "    int countSmallEqual(vector<vector<int>>& matrix, int n, int m, int x) {", "        int cnt = 0;", "        for (int i = 0; i < n; i++) {", "            cnt += upperBound(matrix[i], x, m); // Count the elements in each row", "        }", "        return cnt; // Return total count", "    }", "", "public:", "    // Function to find the median element in a sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        int n = matrix.size(); // Number of rows", "        int m = matrix[0].size(); // Number of columns", "", "        int low = INT_MAX, high = INT_MIN;", "", "        // Initialize low and high to the first and last elements of the matrix", "        for (int i = 0; i < n; i++) {", "            low = min(low, matrix[i][0]);", "            high = max(high, matrix[i][m - 1]);", "        }", "", "        // We need the element at the (n*m)/2th position", "        int req = (n * m) / 2;", "", "        // Perform binary search to find the median", "        while (low <= high) {", "            int mid = low + (high - low) / 2;", "", "            // Count how many elements are less than or equal to mid", "            int smallEqual = countSmallEqual(matrix, n, m, mid);", "", "            // Adjust search bounds based on the count", "            if (smallEqual <= req) low = mid + 1;", "            else high = mid - 1;", "        }", "", "        return low; // The answer is the low value after the binary search", "    }", "};"];
-const IMAX=2147483647,IMIN=-2147483648;
-let mat,code,isCm,S,st,N,W,which,VMIN,VMAX,ANS;
-const list=a=>`[${a.join(', ')}]`;
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),rows:st.rows.slice(),ub:st.ub&&{...st.ub}},x||{}));
-const ub0=()=>({lo:0,hi:W-1,ans:W});
-function build(key){
- mat=CASES[key].mat;N=mat.length;W=mat[0].length;
- code=BASE.slice();isCm=code.map(t=>t.trim().startsWith('//'));
- const UB=LN('int upperBound('),CSL=LN('int countSmallEqual('),FM=LN('int findMedian(');
- const L={ubWhile:LN('while (low <= high)',UB),csFor:LN('for (int i = 0; i < n; i++)',CSL),fmFor:LN('for (int i = 0; i < n; i++)',FM),fmWhile:LN('while (low <= high)',FM)};
- const sorted=mat.flat().sort((a,b)=>a-b),total=sorted.length,req=Math.floor(total/2);
- VMIN=Math.min(...mat.map(R=>R[0]));VMAX=Math.max(...mat.map(R=>R[W-1]));
- S=[];st={rows:[]};
+const code=`#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+private:
+    // Function to find the upper bound of an element in a sorted row
+    int upperBound(vector<int>& arr, int x, int m) {
+        int low = 0, high = m - 1;
+        int ans = m; // Default answer is beyond the array size
+
+        // Apply binary search
+        while (low <= high) {
+            int mid = (low + high) / 2;
+
+            // If arr[mid] > x, it can be a possible upper bound
+            if (arr[mid] > x) {
+                ans = mid;
+                // Look for smaller upper bound on the left
+                high = mid - 1;
+            } else {
+                low = mid + 1;
+            }
+        }
+        return ans; // Return the upper bound
+    }
+
+    // Function to count how many elements in the matrix are less than or equal to x in each row
+    int countSmallEqual(vector<vector<int>>& matrix, int n, int m, int x) {
+        int cnt = 0;
+        for (int i = 0; i < n; i++) {
+            cnt += upperBound(matrix[i], x, m); // Count the elements in each row
+        }
+        return cnt; // Return total count
+    }
+
+public:
+    // Function to find the median element in a sorted matrix
+    int findMedian(vector<vector<int>>& matrix) {
+        int n = matrix.size(); // Number of rows
+        int m = matrix[0].size(); // Number of columns
+
+        int low = INT_MAX, high = INT_MIN;
+
+        // Initialize low and high to the first and last elements of the matrix
+        for (int i = 0; i < n; i++) {
+            low = min(low, matrix[i][0]);
+            high = max(high, matrix[i][m - 1]);
+        }
+
+        // We need the element at the (n*m)/2th position
+        int req = (n * m) / 2;
+
+        // Perform binary search to find the median
+        while (low <= high) {
+            int mid = low + (high - low) / 2;
+
+            // Count how many elements are less than or equal to mid
+            int smallEqual = countSmallEqual(matrix, n, m, mid);
+
+            // Adjust search bounds based on the count
+            if (smallEqual <= req) low = mid + 1;
+            else high = mid - 1;
+        }
+
+        return low; // The answer is the low value after the binary search
+    }
+};`;
+const CASES={main:[[1,2,3,4,5],[8,9,11,12,13],[21,23,25,27,29]],small:[[1,3,5],[2,6,9],[3,6,9]]},OB=CASES.main,IMAX=2147483647,IMIN=-2147483648;
+const list=a=>`[${a.join(', ')}]`,upTo=(mat,x)=>mat.map(R=>R.filter(v=>v<=x).length),sum=a=>a.reduce((x,y)=>x+y,0),fits=x=>sum(upTo(OB,x))>7;
+const OBS=[
+ {t:'The median has half before it',d:'Of 15 numbers, 7 stand before the median. So 8 or more are as big as the median or smaller.'},
+ {t:'Counting needs no sorting',d:'In a sorted row the small numbers stand in front. One fence per row tells how many.'},
+ {t:'A bigger guess never counts fewer',d:'So all guesses are too small up to a point, and good after it. Each count drops half of them.'},
+ {t:'Take the first one with enough',d:'The count only grows at a number of the matrix, so the first good guess is one of them.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,'15 numbers in three sorted rows. The penguin 🐧 wants the median: the one with 7 before it and 7 after it, when all stand in order. Putting them in one line and sorting works, but can they stay where they are? Click a number in the strip to guess, or press Next for a guided tour.');
+ O(15,'Guess 15. It is not even in the matrix, but we can count: 5 + 5 + 0 = 10 numbers are 15 or smaller. That is more than 7, so the median is among them. Observation 1: count, and the guess is either too small or good.',{known:1,now:0});
+ O(15,'The count is quick, too. Every row is sorted, so the small numbers stand in front and one fence splits the row. Halving finds the place of the fence. Observation 2: nothing has to be sorted or copied.',{known:2,now:1});
+ O(8,'Guess 8: 5 + 1 + 0 = 6. Only 6 numbers, so the median must be bigger, and every guess below 8 is out as well. Observation 3: a bigger guess never counts fewer, so each count drops half of the guesses.',{known:3,now:2});
+ O(10,'Guess 10: 5 + 2 + 0 = 7. Just one short, so 10 is too small as well.',{known:3});
+ O(11,'Guess 11: 5 + 3 + 0 = 8, enough. 11 is the first good one, so it is the median. Observation 4: the count can only grow at a number that is in the matrix, so the answer always is. Press Next to watch the code.',{known:4,now:3,all:true,end:true});
+ return S}
+function dry(mat){const S=[],N=mat.length,W=mat[0].length,st={known:4,mat,rows:[]};
+ const UB=L('int upperBound('),CSL=L('int countSmallEqual('),FM=L('int findMedian('),ubWhile=L('while (low <= high)',UB),csFor=L('for (int i = 0; i < n; i++)',CSL),fmFor=L('for (int i = 0; i < n; i++)',FM),fmWhile=L('while (low <= high)',FM);
+ const P=(ts,msg,x)=>S.push({...st,msg,lines:ts.map(t=>typeof t==='number'?t:L(t)),rows:st.rows.slice(),ub:st.ub&&{...st.ub},...x});
+ const sorted=mat.flat().sort((a,b)=>a-b),total=sorted.length,req=Math.floor(total/2),vmin=sorted[0],vmax=sorted[total-1];
  P([FM],`findMedian(matrix) with a ${N} × ${W} matrix. Every row is sorted: ${mat.map(list).join(', ')}. matrix is passed by reference, so no copy is made.`);
- st.n=N;P([LN('int n = matrix.size();',FM)],`n = matrix.size() = ${N} rows.`);
- st.m=W;P([LN('int m = matrix[0].size();',FM)],`m = matrix[0].size() = ${W} columns. ${N} × ${W} = ${total} values in all.`);
- st.low=IMAX;st.high=IMIN;P([LN('int low = INT_MAX, high = INT_MIN;',FM)],'low = INT_MAX and high = INT_MIN, so the first min and max always replace them. low and high are values here, not indices: the search is over the answer value.');
- mat.forEach((R,i)=>{const pl=st.low,ph=st.high;st.fi=i;st.low=Math.min(st.low,R[0]);st.high=Math.max(st.high,R[W-1]);
-  const f=v=>v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':v;
-  P([L.fmFor,LN('low = min(low',FM),LN('high = max(high',FM)],`i = ${i}: row ${i} is sorted, so its smallest value is matrix[${i}][0] = ${R[0]} and its largest is matrix[${i}][${W-1}] = ${R[W-1]}. low = min(${f(pl)}, ${R[0]}) = ${st.low}, high = max(${f(ph)}, ${R[W-1]}) = ${st.high}.`,{edge:i})});
- st.fi=undefined;st.lh=true;
- P([L.fmFor],`i = ${N}: ${N} < ${N} is false, so the loop ends. The median must lie between low = ${st.low} and high = ${st.high}. Only first and last columns were read: O(n).`);
- st.req=req;P([LN('int req = (n * m) / 2;',FM)],`req = (n · m) / 2 = ${total} / 2 = ${req}. In sorted order the median sits at index ${req}, so exactly ${req} values come before it. The answer is the smallest value x with more than ${req} values ≤ x.`+(total%2?` The constraints guarantee n · m is odd, so index ${req} is the one middle value.`:` Here n · m is even, which the constraints rule out: there are two middle values, and index ${req} is the upper one.`));
+ st.n=N;P([L('int n = matrix.size();',FM)],`n = matrix.size() = ${N} rows.`);
+ st.m=W;P([L('int m = matrix[0].size();',FM)],`m = matrix[0].size() = ${W} columns. ${N} × ${W} = ${total} values in all.`);
+ st.low=IMAX;st.high=IMIN;P([L('int low = INT_MAX, high = INT_MIN;',FM)],'low = INT_MAX and high = INT_MIN, so the first min and max always replace them. low and high are values here, not indices: the search is over the answer value.');
+ mat.forEach((R,i)=>{const pl=st.low,ph=st.high;st.low=Math.min(st.low,R[0]);st.high=Math.max(st.high,R[W-1]);
+  P([fmFor,L('low = min(low',FM),L('high = max(high',FM)],`i = ${i}: row ${i} is sorted, so its smallest value is matrix[${i}][0] = ${R[0]} and its largest is matrix[${i}][${W-1}] = ${R[W-1]}. low = min(${num(pl)}, ${R[0]}) = ${st.low}, high = max(${num(ph)}, ${R[W-1]}) = ${st.high}.`,{edge:i})});
+ st.lh=true;
+ P([fmFor],`i = ${N}: ${N} < ${N} is false, so the loop ends. The median must lie between low = ${st.low} and high = ${st.high}. Only first and last columns were read: O(n).`);
+ st.req=req;P([L('int req = (n * m) / 2;',FM)],`req = (n · m) / 2 = ${total} / 2 = ${req}. In sorted order the median sits at index ${req}, so exactly ${req} values come before it. The answer is the smallest value x with more than ${req} values ≤ x. The constraints guarantee n · m is odd, so index ${req} is the one middle value.`);
  while(true){
   const ok=st.low<=st.high;
-  P([L.fmWhile],ok?`low = ${st.low} ≤ high = ${st.high}: the range of candidate values is not empty, so search on.`:`low = ${st.low} > high = ${st.high}: no values left to try, so the loop ends.`,{chk:ok?'t':'f'});
+  P([fmWhile],ok?`low = ${st.low} ≤ high = ${st.high}: the range of candidate values is not empty, so search on.`:`low = ${st.low} > high = ${st.high}: no values left to try, so the loop ends.`,{chk:true,exit:!ok,k:undefined,rows:[],cnt:undefined,se:undefined});
   if(!ok)break;
-  st.mid=st.low+Math.floor((st.high-st.low)/2);st.se=undefined;st.rows=[];st.ub=undefined;st.ci=undefined;st.cnt=undefined;
-  P([LN('int mid = low + (high - low) / 2;',FM)],`mid = ${st.low} + (${st.high} - ${st.low}) / 2 = ${st.mid}. Is ${st.mid} too small or big enough to be the median? Count the values ≤ ${st.mid}.`);
+  st.k=st.low+Math.floor((st.high-st.low)/2);st.se=undefined;st.rows=[];st.ub=undefined;st.ci=undefined;st.cnt=undefined;
+  P([L('int mid = low + (high - low) / 2;',FM)],`mid = ${st.low} + (${st.high} - ${st.low}) / 2 = ${st.k}. Is ${st.k} too small or big enough to be the median? Count the values ≤ ${st.k}.`);
   st.cnt=0;
-  P([LN('int smallEqual = countSmallEqual(',FM),CSL,LN('int cnt = 0;',CSL)],`countSmallEqual(matrix, ${N}, ${W}, x = ${st.mid}) counts the values ≤ ${st.mid}, row by row. cnt = 0.`,{inCS:true});
+  P([L('int smallEqual = countSmallEqual(',FM),CSL,L('int cnt = 0;',CSL)],`countSmallEqual(matrix, ${N}, ${W}, x = ${st.k}) counts the values ≤ ${st.k}, row by row. cnt = 0.`);
   mat.forEach((R,i)=>{
-   st.ci=i;st.ub=ub0();
-   P([L.csFor,LN('cnt += upperBound(',CSL),UB,LN('int low = 0, high = m - 1;',UB),LN('int ans = m;',UB)],`i = ${i}: upperBound(matrix[${i}] = ${list(R)}, x = ${st.mid}, m = ${W}) finds the first index whose value is > ${st.mid}. That index equals how many values in the row are ≤ ${st.mid}. low = 0, high = ${W-1}, ans = m = ${W} (if no value is > ${st.mid}, all ${W} count).`,{inCS:true});
+   st.ci=i;st.ub={lo:0,hi:W-1,ans:W};
+   P([csFor,L('cnt += upperBound(',CSL),UB,L('int low = 0, high = m - 1;',UB),L('int ans = m;',UB)],`i = ${i}: upperBound(matrix[${i}] = ${list(R)}, x = ${st.k}, m = ${W}) finds the first index whose value is > ${st.k}. That index equals how many values in the row are ≤ ${st.k}. low = 0, high = ${W-1}, ans = m = ${W} (if no value is > ${st.k}, all ${W} count).`);
    const u=st.ub;
    while(u.lo<=u.hi){
-    u.mid=Math.floor((u.lo+u.hi)/2);const v=R[u.mid],big=v>st.mid,was={...u};
-    if(big){u.ans=u.mid;u.hi=u.mid-1}else u.lo=u.mid+1;
+    const at=Math.floor((u.lo+u.hi)/2),v=R[at],big=v>st.k,was={...u};
+    if(big){u.ans=at;u.hi=at-1}else u.lo=at+1;
     P(['while (low <= high)','int mid = (low + high) / 2;','if (arr[mid] > x)',...(big?['ans = mid;','high = mid - 1;']:['} else {','low = mid + 1;'])],
-     `low = ${was.lo} ≤ high = ${was.hi}, mid = (${was.lo} + ${was.hi}) / 2 = ${u.mid}. arr[${u.mid}] = ${v} ${big?'>':'≤'} x = ${st.mid}: `+(big?`${v} could be the first value above ${st.mid}, so ans = ${u.mid}; look left, high = ${u.hi}.`:`${v} still counts, so the first bigger value is to the right: low = ${u.lo}.`),
-     {inCS:true,ubm:{at:u.mid,lo:was.lo,hi:was.hi,big}});
+     `low = ${was.lo} ≤ high = ${was.hi}, mid = (${was.lo} + ${was.hi}) / 2 = ${at}. arr[${at}] = ${v} ${big?'>':'≤'} x = ${st.k}: `+(big?`${v} could be the first value above ${st.k}, so ans = ${at}; look left, high = ${u.hi}.`:`${v} still counts, so the first bigger value is to the right: low = ${u.lo}.`),
+     {ubm:{at,lo:was.lo,hi:was.hi,big}});
    }
-   u.mid=undefined;st.cnt+=u.ans;
-   P(['while (low <= high)','return ans;',LN('cnt += upperBound(',CSL)],`low = ${u.lo} > high = ${u.hi}, so the search ends. return ans = ${u.ans}: ${u.ans} value${u.ans===1?'':'s'} in row ${i} ${u.ans===1?'is':'are'} ≤ ${st.mid}. cnt += ${u.ans} → cnt = ${st.cnt}.`,{inCS:true,ubDone:true});
-   st.rows.push(u.ans);
+   st.cnt+=u.ans;st.rows.push(u.ans);
+   P(['while (low <= high)','return ans;',L('cnt += upperBound(',CSL)],`low = ${u.lo} > high = ${u.hi}, so the search ends. return ans = ${u.ans}: ${u.ans} value${u.ans===1?'':'s'} in row ${i} ${u.ans===1?'is':'are'} ≤ ${st.k}. cnt += ${u.ans} → cnt = ${st.cnt}.`,{ubDone:true});
   });
-  st.ci=N;st.ub=undefined;st.se=st.cnt;
-  P([L.csFor,LN('return cnt;',CSL),LN('int smallEqual = countSmallEqual(',FM)],`i = ${N}: the loop ends. return cnt = ${st.rows.join(' + ')} = ${st.cnt}. Back in findMedian: smallEqual = ${st.se} values are ≤ ${st.mid}.`,{csDone:true});
-  st.ci=undefined;
-  const le=st.se<=req,pl=st.low,ph=st.high;
-  if(le)st.low=st.mid+1;else st.high=st.mid-1;
-  P(le?[LN('if (smallEqual <= req) low = mid + 1;',FM)]:[LN('if (smallEqual <= req) low = mid + 1;',FM),LN('else high = mid - 1;',FM)],
-   le?`smallEqual = ${st.se} ≤ req = ${req}: only ${st.se} values are ≤ ${st.mid}, not enough to reach index ${req}. The median is bigger than ${st.mid}: low = ${st.mid} + 1 = ${st.low}.`
-     :`smallEqual = ${st.se} > req = ${req}: ${st.mid} already covers index ${req}, so the median is ${st.mid} or smaller. high = ${st.mid} - 1 = ${st.high}, and low keeps track of the smallest value that might still work.`,{dec:le?'low':'high',se2:st.se});
+  st.ub=undefined;st.ci=undefined;st.se=st.cnt;
+  P([csFor,L('return cnt;',CSL),L('int smallEqual = countSmallEqual(',FM)],`i = ${N}: the loop ends. return cnt = ${st.rows.join(' + ')} = ${st.cnt}. Back in findMedian: smallEqual = ${st.se} values are ≤ ${st.k}.`);
+  const le=st.se<=req;
+  if(le)st.low=st.k+1;else st.high=st.k-1;
+  P([L('if (smallEqual <= req) low = mid + 1;',FM),...(le?[]:[L('else high = mid - 1;',FM)])],
+   le?`smallEqual = ${st.se} ≤ req = ${req}: only ${st.se} values are ≤ ${st.k}, not enough to reach index ${req}. The median is bigger than ${st.k}: low = ${st.k} + 1 = ${st.low}.`
+     :`smallEqual = ${st.se} > req = ${req}: ${st.k} already covers index ${req}, so the median is ${st.k} or smaller. high = ${st.k} - 1 = ${st.high}, and low keeps track of the smallest value that might still work.`,{dec:le?'low':'high'});
  }
- ANS=st.low;st.res=ANS;st.mid=undefined;st.rows=[];st.se=undefined;st.cnt=undefined;
- const even=total%2===0,real=even?(sorted[req-1]+sorted[req])/2:ANS;
- if(even)st.even={real,lo:sorted[req-1]};
- P([LN('return low;',FM)],`return low = ${ANS}. low moved up only past values whose count was too small, and high moved down past values with enough, so low ends on the smallest value with more than ${req} values ≤ it: the value at sorted index ${req}, which is ${ANS}. ${ANS} is always a value from the matrix, even though many of the mid values tried were not.`+(even?` n · m = ${total} is even here, which the constraints rule out. This input has two middle values, ${sorted[req-1]} and ${sorted[req]}; like the brute force, the code returns the upper one. Their average would be ${real}, but the problem never asks for it.`:'')+` Time O(log(max − min) · n · log m): about log₂(${VMAX} − ${VMIN}) rounds, each with one binary search per row. Extra space O(1), against O(n·m) for the brute force’s copy and sort.`,{median:true,done:true});
- document.getElementById('mm-svg').setAttribute('viewBox',`0 0 680 ${GY+N*CS+40}`);
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('mm-code'),lineEls=[],sl=document.getElementById('mm-slider');
-const AMB='#BA7517',LX0=60,LX1=640,LY=56,GX=50,GY=132,CS=50,CX=c=>GX+c*CS,CY=r=>GY+r*CS,RX=394,RS=44,RXc=c=>RX+c*RS;
-const XV=v=>LX0+(Math.min(Math.max(v,VMIN),VMAX)-VMIN)/(VMAX-VMIN||1)*(LX1-LX0);
-function draw(s){let h='';const T=(x,y,t,c,sz,w,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" style="fill:${c||'var(--text-secondary)'};font-size:${sz||12}px;font-weight:${w?500:400}">${t}</text>`;
- // Number line of candidate values: every matrix value is a dot, the window is [low, high].
- h+=T(LX0,18,'candidate values','var(--text-secondary)',12,0,'start');
- h+=`<line x1="${LX0}" y1="${LY}" x2="${LX1}" y2="${LY}" style="stroke:var(--border-strong);stroke-width:1.5"/>`;
- if(s.lh&&s.low<=s.high)h+=`<rect x="${XV(s.low)-5}" y="${LY-9}" width="${XV(s.high)-XV(s.low)+10}" height="18" rx="9" style="fill:var(--bg-accent);stroke:var(--text-accent);stroke-width:1"/>`;
- const vals=[...new Set(mat.flat())];
- vals.forEach(v=>{const cnt=s.mid!==undefined&&s.rows.length&&v<=s.mid,ans=s.median&&v===s.res;
-  h+=`<circle cx="${XV(v)}" cy="${LY}" r="${ans?6:3.5}" style="fill:${ans?'var(--text-success)':cnt?'var(--text-accent)':'var(--text-muted)'}"/>`});
- h+=T(LX0,LY+22,VMIN,'var(--text-muted)',11)+T(LX1,LY+22,VMAX,'var(--text-muted)',11);
- if(s.mid!==undefined){h+=`<line x1="${XV(s.mid)}" y1="${LY-16}" x2="${XV(s.mid)}" y2="${LY+10}" style="stroke:${AMB};stroke-width:2"/>`+T(XV(s.mid),LY-22,`mid = ${s.mid}`,AMB,12,1)}
- if(s.lh){const a=XV(s.low),b=XV(s.high);
-  if(s.low>s.high||b-a<70)h+=T((a+b)/2,LY+40,`low = ${s.low}${s.low>s.high?' > ':', '}high = ${s.high}`,'var(--text-accent)',12,1);
-  else h+=T(a,LY+40,`low = ${s.low}`,'var(--text-accent)',12,1)+T(b,LY+40,`high = ${s.high}`,'var(--text-accent)',12,1)}
- if(s.median)h+=T(XV(s.res),LY-22,`answer ${s.res}`,'var(--text-success)',12,1);
- // The matrix. Rows already counted show which values are ≤ mid.
- for(let c=0;c<W;c++)h+=T(CX(c)+22,GY-8,c,'var(--text-muted)',11);
- if(s.mid!==undefined&&s.rows.length)h+=T(CX(W)+14,GY-8,`≤ ${s.mid}`,'var(--text-secondary)',11,0,'start');
- mat.forEach((R,r)=>{const cur=s.ci===r,done=r<s.rows.length,edge=s.edge===r;
-  h+=T(GX-10,CY(r)+28,r,cur?AMB:'var(--text-secondary)',12,cur,'end');
-  R.forEach((v,c)=>{const le=s.mid!==undefined&&v<=s.mid,ed=edge&&(c===0||c===W-1),ans=s.median&&v===s.res;
-   const k=ans?'success':ed?'accent':done?(le?'accent':null):null;
-   const f=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:done&&!le?'var(--text-muted)':'var(--text-primary)';
-   h+=`<rect${s.done&&ans?' data-answer':''} x="${CX(c)}" y="${CY(r)}" width="44" height="44" rx="7" style="fill:${f};stroke:${b}"/>`+T(CX(c)+22,CY(r)+28,v,t,15,1)});
-  if(done)h+=T(CX(W)+14,CY(r)+28,s.rows[r],'var(--text-accent)',14,1,'start');
-  if(cur&&s.ub)h+=`<rect x="${CX(0)-5}" y="${CY(r)-5}" width="${W*CS}" height="54" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`});
- if(s.cnt!==undefined&&s.rows.length)h+=T(GX,CY(N)+18,`cnt = ${s.rows.join(' + ')} = ${s.cnt}`+(s.req!==undefined?`   ·   req = ${s.req}`:''),'var(--text-secondary)',12,0,'start');
- // upperBound on the current row, with its own low / mid / high.
- if(s.ub){const R=mat[s.ci],u=s.ub,m=s.ubm,lo=m?m.lo:u.lo,hi=m?m.hi:u.hi;
-  h+=T(RX,GY-8,`upperBound(row ${s.ci}, x = ${s.mid})`,AMB,12,1,'start');
-  for(let c=0;c<=W;c++){const x=RXc(c),inR=c>=lo&&c<=hi,isM=m&&m.at===c,isA=u.ans===c&&!m;
-   if(c===W){h+=`<rect x="${x}" y="${GY}" width="38" height="38" rx="6" style="fill:none;stroke:${isA?'var(--text-success)':'var(--border-strong)'};stroke-dasharray:4 3"/>`+T(x+19,GY+24,'m',isA?'var(--text-success)':'var(--text-muted)',12);continue}
-   const v=R[c],k=isM?(m.big?'success':'accent'):isA?'success':null;
-   h+=`<rect x="${x}" y="${GY}" width="38" height="38" rx="6" style="fill:${k?`var(--bg-${k})`:'var(--surface-2)'};stroke:${isM?AMB:k?`var(--border-${k})`:'var(--border-strong)'};stroke-width:${isM?2:1};opacity:${inR||isA||c===u.ans?1:.45}"/>`+T(x+19,GY+24,v,k?`var(--text-${k})`:'var(--text-primary)',14,1)}
-  for(let c=0;c<=W;c++)h+=T(RXc(c)+19,GY+52,c,'var(--text-muted)',10);
-  const tags=[];if(lo<=W-1||lo===W)tags.push(['low',lo]);tags.push(['high',hi]);if(hi<0)h+=T(RXc(-1)+19,GY+52,-1,'var(--text-muted)',10);if(m)tags.push(['mid',m.at]);tags.push(['ans',u.ans]);
-  const used={};tags.forEach(([t,c])=>{const k=used[c]=(used[c]||0)+1;h+=T(RXc(c)+19,GY+54+k*14,t,t==='ans'?'var(--text-success)':t==='mid'?AMB:'var(--text-accent)',11,1)});
-  }
- if(s.ubDone)h+=T(RX,GY+134,`row ${s.ci}: ${s.ub.ans} value${s.ub.ans===1?'':'s'} ≤ ${s.mid}`,'var(--text-accent)',12,1,'start');
- if(s.median&&s.even)h+=T(RX,GY+20,'even count: outside constraints','var(--text-warning)',12,1,'start')+T(RX,GY+40,`returns the upper middle value, ${s.res}`,'var(--text-warning)',12,1,'start');
- const svg=document.getElementById('mm-svg'),row=s.ci??s.edge??(s.median?mat.findIndex(R=>R.includes(s.res)):undefined);svg.innerHTML=h;
- cast('mm'+which,svg,{actors:[{who:'🐧',feet:row===undefined||row<0||row>=N?[26,LY+14]:[17,CY(row)+42],size:20,mood:s.median&&!s.even?'happy':'',act:!!s.ubDone||s.edge!==undefined}],party:s.done&&!s.even});
- const cond=document.getElementById('mm-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
- if(s.chk)cond.innerHTML=pill(`low <= high → ${s.low} <= ${s.high}`,s.chk)+`<i>→ ${s.chk==='t'?'true':'false, exit loop'}</i>`;
- else if(s.ubm)cond.innerHTML=pill(`arr[${s.ubm.at}] > x → ${mat[s.ci][s.ubm.at]} > ${s.mid}`,s.ubm.big?'t':'f')+`<i>→ ${s.ubm.big?`ans = ${s.ubm.at}, high = ${s.ub.hi}`:`low = ${s.ub.lo}`}</i>`;
- else if(s.dec)cond.innerHTML=pill(`smallEqual <= req → ${s.se2} <= ${s.req}`,s.dec==='low'?'t':'f')+`<i>→ ${s.dec==='low'?`low = ${s.low}`:`high = ${s.high}`}</i>`;
- else if(s.out!==undefined)cond.innerHTML=pill(s.out,s.even?'w':'t')+(s.even?`<i>even count, outside constraints</i>`:'');
- else if(s.median)cond.innerHTML=pill(`return low = ${s.res}`,s.even?'w':'t');
- else cond.innerHTML='<i>binary search on the value: count values ≤ mid with one upper bound per row</i>'}
-const fmt=v=>v===undefined?'–':v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('mm-msg');m.textContent=s.msg;m.style.borderColor=s.done?(s.even?'var(--border-warning)':'var(--border-success)'):'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const u=s.ub,box=([k,x])=>`<div class="mm-var"><span>${k}</span><b>${fmt(x)}</b></div>`;
- const fm=[['low',s.low],['high',s.high],['mid',s.mid],['req',s.req],['smallEqual',s.se],['n · m',s.n!==undefined&&s.m!==undefined?s.n*s.m:undefined]];
- const cs=[['i',s.ci],['cnt',s.cnt],['x',s.cnt!==undefined?s.mid:undefined]];
- const ub=[['low',u&&(s.ubm?s.ubm.lo:u.lo)],['high',u&&(s.ubm?s.ubm.hi:u.hi)],['mid',s.ubm&&s.ubm.at],['ans',u&&u.ans]];
- const c=s.even?'warning':'success';
- document.getElementById('mm-vars').innerHTML='<div class="mm-vh">findMedian</div>'+fm.map(box).join('')+'<div class="mm-vh">countSmallEqual</div>'+cs.map(box).join('')+'<div class="mm-vh">upperBound</div>'+ub.map(box).join('')+(s.res!==undefined?`<div class="mm-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?' (even count, outside constraints)':''}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('mm-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('mm-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#mm-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- history.replaceState(null,'',k==='main'?location.pathname+location.search:'#'+k);render()}
-document.getElementById('mm-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('mm-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('mm-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('mm-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('mm-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('mm-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(location.hash==='#small'?'small':'main');
+ const a=st.low;Object.assign(st,{k:undefined,rows:[],se:undefined,cnt:undefined});
+ P([L('return low;',FM)],`return low = ${a}. low moved up only past values whose count was too small, and high moved down past values with enough, so low ends on the smallest value with more than ${req} values ≤ it: the value at sorted index ${req}, which is ${a}. ${a} is always a value from the matrix, even though many of the mid values tried were not. Time O(log(max − min) · n · log m): about log₂(${vmax} − ${vmin}) rounds, each with one binary search per row. Extra space O(1), against O(n·m) for the brute force’s copy and sort.`,{res:a,done:true});
+ return S}
+const num=v=>v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':v,GX=84,CW=44,CH=40,SY=196;
+function draw(s){
+ const free=V.free,T=V.text,mat=free?OB:s.mat,N=mat.length,W=mat[0].length,x=s.k,rows=free?(x===undefined?[]:upTo(mat,x)):s.rows,u=s.ub,req=(N*W)>>1,vmax=Math.max(...mat.flat());
+ const total=sum(rows),said=free?x!==undefined:!!s.dec,good=free?total>req:s.dec==='high',party=free?s.end&&V.picked===undefined:s.done,ans=free?(s.end?x:undefined):s.res;
+ const cur=u?s.ci:s.edge,rest=free?(x===undefined?0:N-1):cur!==undefined?cur:s.done?mat.findIndex(R=>R.includes(ans)):x===undefined?0:N-1;
+ const from=u&&!s.ubDone?rows.length:-1;
+ let h='';
+ if(rows.length&&!said)h+=T(GX,GX+70,`cnt = ${rows.join(' + ')}${rows.length>1?` = ${total}`:''}${s.req===undefined?'':` · req = ${s.req}`}`,'',12,0,'start');
+ // The guesses. Red: too few numbers up to it, green: enough.
+ h+=numberStrip({n:vmax,y:SY,label:free?'guess':'value',mid:x,hit:ans,fade:s.done,...(free?{pick:v=>`Guess ${v}`,tone:v=>s.all||V.seen.has(v)?fits(v)?'success':'danger':''}
+  :s.low===undefined||s.low===IMAX?{}:{low:s.low,high:s.high,below:'danger',above:'success',...(s.lh?{}:{tone:()=>''})})});
+ h+=V.legend([['danger','too small'],['success','enough'],['',free?'not known yet':'still in range']],V.AX,SY+94);
+ // The search for the fence in one row, with its own low, mid and high.
+ if(u){const R=mat[s.ci],m=s.ubm,lo=m?m.lo:u.lo,hi=m?m.hi:u.hi,RX=GX+W*CW+64,rx=c=>RX+c*42+19,put={};
+  h+=T(RX,2,`upperBound(row ${s.ci}, x = ${x})`,V.AMB,12,1,'start');
+  for(let c=0;c<=W;c++){const now=m&&m.at===c,k=now?(m.big?'success':'accent'):!m&&u.ans===c?'success':'',end=c===W;
+   h+=`<g style="opacity:${end||k||c===u.ans||c>=lo&&c<=hi?1:.45}"><rect x="${rx(c)-19}" y="12" width="38" height="34" rx="6" style="${end?`fill:none;stroke:var(--${k?'text-success':'border-strong'});stroke-dasharray:4 3`:stairs.paint(k)}${now?`;stroke:${V.AMB};stroke-width:2`:''}"/>${T(rx(c),34,end?'m':R[c],k?`var(--text-${k})`:end?'var(--text-muted)':'var(--text-primary)',14,1)}</g>`+T(rx(c),59,c,'var(--text-muted)',10)}
+  for(const [t,c,k] of [['low',lo,'accent'],['high',hi,'accent'],...(m?[['mid',m.at,'']]:[]),['ans',u.ans,'success']]){const q=put[c]=(put[c]||0)+1;h+=T(rx(c),60+q*14,t,k?`var(--text-${k})`:V.AMB,11,1)}
+  if(s.ubDone)h+=T(RX,146,`row ${s.ci}: ${u.ans} value${u.ans===1?'':'s'} ≤ ${x}`,'var(--text-accent)',12,1,'start')}
+ const text=free?`${rows.join(' + ')} = ${total}, ${good?'more than':total===req?'only':'fewer than'} ${req}`:`${s.se} ${good?'>':'≤'} ${req}: ${good?'enough':'too few'}`;
+ const g=M({key:`${mat}`,mat,x:GX,cw:CW,ch:CH,row:u?s.ci:undefined,party,h:310,over:said?stairs.say(V,GX+W*CW/2,GX+56,text,good?'success':'danger'):'',
+  kind:(r,c)=>{const v=mat[r][c];return ans!==undefined&&v===ans?'success':s.edge===r&&(c===0||c===W-1)?'accent':x!==undefined&&r<rows.length&&v<=x?'accent':''},hit:(r,c)=>mat[r][c]===ans,
+  things:({Y})=>{const things=[],step=free?300:0,line=(r,f)=>things.push({id:`f${r}`,x:GX+f*CW,y:Y(r),lift:0,ms:320,wait:r*step,calm:true,art:`<rect x="-2.5" y="-20" width="5" height="40" rx="2.5" style="fill:${V.AMB}"/>`});
+   rows.forEach((f,r)=>{line(r,f);things.push({id:`n${r}`,x:GX+W*CW+28,y:Y(r),from:[GX+f*CW,Y(r)],wait:r*step+(free?120:0),lift:18,hop:s.ubDone&&r===s.ci?6:0,art:`<rect x="-14" y="-14" width="28" height="28" rx="14" style="${stairs.paint('accent')}"/>`+T(0,5,f,'var(--text-accent)',14,1)})});
+   if(from>=0)line(from,u.ans);
+   const at=r=>[36,Y(r)+17];
+   things.push({id:'who',x:36,y:at(rest)[1],via:free&&x!==undefined&&!s.end?mat.slice(0,-1).map((_,r)=>at(r)):[],lift:free?8:14,ms:300,tilt:6,art:G.actor('🐧',said&&!good?'sad':party||said?'happy':s.ubDone||s.edge!==undefined?'act':'',21),bad:said&&!good,hop:s.ubDone||s.edge!==undefined||said&&good?7:0});
+   return things}});
+ return {svg:h+g.svg,play:g.play}}
+function cond(s){const {pill}=V;
+ if(V.free){if(s.k===undefined)return '<i>how many numbers are not bigger than the guess?</i>';const t=sum(upTo(OB,s.k));return pill(`${t} &gt; 7`,t>7?'t':'w')+`<i>→ ${t>7?`the median is ${s.k} or smaller`:`the median is bigger than ${s.k}`}</i>`}
+ if(s.ubm)return pill(`arr[${s.ubm.at}] &gt; x → ${s.mat[s.ci][s.ubm.at]} &gt; ${s.k}`,s.ubm.big?'t':'w')+`<i>→ ${s.ubm.big?`ans = ${s.ubm.at}, high = ${s.ub.hi}`:`low = ${s.ub.lo}`}</i>`;
+ if(s.dec)return pill(`smallEqual &lt;= req → ${s.se} &lt;= ${s.req}`,s.dec==='low'?'t':'w')+`<i>→ ${s.dec==='low'?`low = ${s.low}`:`high = ${s.high}`}</i>`;
+ return '<i>binary search on the value: count values ≤ mid with one upper bound per row</i>'}
+const V=Observe.create({prefix:'mm',code,observations:OBS,draw,cond,height:310,skip:{text:'Skip iteration',to:s=>s.chk||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.main),pace:1800},{key:'small',tab:'Example 2: 3 × 3',build:()=>dry(CASES.small),pace:1800}],
+ probe:x=>{const r=upTo(OB,x),t=sum(r);return {end:false,msg:`Guess ${x}: ${r.join(' + ')} = ${t} numbers are ${x} or smaller. ${t>7?`That is more than 7, so the median is ${x} or smaller. ${fits(x-1)?'Is there a smaller guess with enough?':`And ${x-1} is too small, so ${x} is the median.`}`:`That is not more than 7, so the median is bigger.`}`}},
+ vars:s=>{if(V.free){const t=s.k===undefined?undefined:sum(upTo(OB,s.k));return [['guess',s.k],['not bigger',t],['needed','more than 7']]}
+  const u=s.ub,m=s.ubm;
+  return u?[['x',s.k],['arr[mid]',m&&s.mat[s.ci][m.at]],['ans',u.ans],['low',m?m.lo:u.lo],['mid',m&&m.at],['high',m?m.hi:u.hi],['i',s.ci],['cnt',s.cnt],['req',s.req]]
+   :[['low',s.low===undefined?undefined:num(s.low)],['mid',s.k],['high',s.high===undefined?undefined:num(s.high)],['cnt',s.cnt],['smallEqual',s.se],['req',s.req]]}});
+const L=V.line,G=stage(V),M=grid(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>

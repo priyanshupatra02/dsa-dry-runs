@@ -1,169 +1,123 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/cast.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Matrix median, brute force</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/stairs.js"></script><script src="shared/grid.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
       </marker>
     </defs>
-  </svg><div id="vis-container"><style>
-.mmb{padding:1rem 0;font-size:14px}
-.mmb-code div{font-family:var(--font-mono);font-size:12px;padding:1px 8px;white-space:pre;border-radius:4px;color:var(--text-secondary);line-height:1.6}
-.mmb-code div.cm{color:var(--text-muted);font-style:italic;white-space:pre-wrap}
-.mmb-code div.on{background:var(--bg-accent);color:var(--text-accent)}
-.mmb-var{background:var(--bg-neutral);border-radius:var(--radius);padding:5px 8px}
-.mmb-var span{display:block;font-size:11px;color:var(--text-secondary)}
-.mmb-var b{font-weight:500;font-size:14px}
-.mmb-cond{font-family:var(--font-mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;min-height:28px}
-.mmb-cond span{padding:4px 8px;border-radius:6px;background:var(--bg-neutral);color:var(--text-secondary)}
-.mmb-cond span.t{background:var(--bg-success);color:var(--text-success)}
-.mmb-cond span.a{background:var(--bg-accent);color:var(--text-accent)}
-.mmb-cond i{font-style:normal;color:var(--text-muted)}
-.mmb-cond span.w{background:var(--bg-warning);color:var(--text-warning)}
-.mmb-cases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.mmb-cases button{font-size:13px}
-.mmb-cases button[aria-pressed=true]{background:var(--bg-accent)!important;color:var(--text-accent)!important;border-color:var(--border-accent)!important;font-weight:500}
-</style>
-<div class="mmb" data-dry-run="matrix-median" data-prefix="mmb">
-<h2 class="sr-only">Line-by-line dry run of the brute force matrix median: copy every value of the row-wise sorted matrix [1,3,5], [2,6,9], [3,6,9] into one list, sort it and return the middle element, 5. A second example, [1,4,9], [2,5,6], [3,7,8], [10,11,12], has 12 values, an even count that the constraints rule out (they guarantee n · m is odd): the code returns 7, the upper of the two middle values 6 and 7.</h2>
-<div class="mmb-cases" id="mmb-cases" role="group" aria-label="Test case"></div>
-<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-<button id="mmb-reset" aria-label="Reset"><i class="ti ti-refresh" aria-hidden="true"></i></button>
-<button id="mmb-prev"><i class="ti ti-arrow-left" aria-hidden="true"></i> Prev</button>
-<button id="mmb-next">Next <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
-<button id="mmb-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
-<input type="range" id="mmb-slider" aria-label="Step" min="0" max="1" step="1" value="0" style="flex:1;min-width:120px">
-<span id="mmb-count" style="font-size:13px;color:var(--text-secondary);min-width:80px;text-align:right">Step 1</span>
-</div>
-<div id="mmb-msg" style="background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:10px;min-height:68px;line-height:1.6">Loading</div>
-<svg id="mmb-svg" viewBox="0 0 680 372" width="100%" style="display:block;margin-bottom:10px"></svg>
-<div class="mmb-cond" id="mmb-cond"></div>
-<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start">
-<div class="mmb-code" id="mmb-code" style="border:0.5px solid var(--border);border-radius:12px;padding:8px 4px;overflow-x:auto"></div>
-<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px" id="mmb-vars"></div>
-</div>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="matrix-median" data-prefix="mmb">
+<h2 class="sr-only">Find the median of a matrix with sorted rows by putting all values in one list. First an observation view: a penguin lays the numbers in one line and sorts them. Then a line-by-line dry run, on an odd and on an even count of values.</h2>
 </div>
 <script>
-// Two inputs: an odd count (the constraints guarantee one) and an even count outside them.
-const CASES={
- main:{tab:'Example 1: 3 × 3 (odd count)',mat:[[1,3,5],[2,6,9],[3,6,9]]},
- even:{tab:'Example 2: 4 × 3 (even count, outside constraints)',mat:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},
-};
-const BASE=["#include <bits/stdc++.h>", "using namespace std;", "", "class Solution {", "public:", "    // Function to find the median of a row-wise sorted matrix", "    int findMedian(vector<vector<int>>& matrix) {", "        // Step 1: Flatten the matrix into a single list", "        vector<int> flattened;", "        for (auto& row : matrix) {", "            for (int val : row) {", "                flattened.push_back(val);", "            }", "        }", "", "        // Step 2: Sort the flattened list", "        sort(flattened.begin(), flattened.end());", "", "        // Step 3: Return the middle element because the constraints clearly states that (n * m) will always be odd", "        int n = flattened.size();", "        return flattened[n / 2];", "    }", "};"];
-let mat,code,isCm,S,st,N,W,FS,FY,which;
-const list=a=>`[${a.join(', ')}]`;
-// Steps point at code lines by their text, so blank and comment lines never shift them.
-const LN=(t,from)=>{const i=code.findIndex((c,j)=>j>=(from||0)&&!isCm[j]&&c.includes(t));if(i<0)throw new Error('no line '+t);return i};
-// flat: the flattened list, each value with the cell it came from, so the sort can show where values move.
-const P=(ts,msg,x)=>S.push(Object.assign({},st,{msg,lines:ts.map(t=>typeof t==='number'?t:LN(t)),flat:st.flat.map(f=>({...f})),copied:st.copied.slice()},x||{}));
-function build(k){
- mat=CASES[k].mat;N=mat.length;W=mat[0].length;
- const sortedAll=mat.flat().sort((a,b)=>a-b),total=sortedAll.length,ans=sortedAll[Math.floor(total/2)];
- code=BASE.slice();isCm=code.map(t=>t.trim().startsWith('//'));
- S=[];st={flat:[],copied:[]};
- P(['int findMedian('],`findMedian(matrix) with a ${N} × ${W} matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not. matrix is passed by reference: no copy is made.`,{inCall:true});
+const code=`#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    // Function to find the median of a row-wise sorted matrix
+    int findMedian(vector<vector<int>>& matrix) {
+        // Step 1: Flatten the matrix into a single list
+        vector<int> flattened;
+        for (auto& row : matrix) {
+            for (int val : row) {
+                flattened.push_back(val);
+            }
+        }
+
+        // Step 2: Sort the flattened list
+        sort(flattened.begin(), flattened.end());
+
+        // Step 3: Return the middle element because the constraints clearly states that (n * m) will always be odd
+        int n = flattened.size();
+        return flattened[n / 2];
+    }
+};`;
+const CASES={main:[[1,3,5],[2,6,9],[3,6,9]],even:[[1,4,9],[2,5,6],[3,7,8],[10,11,12]]},OB=CASES.main;
+const list=a=>`[${a.join(', ')}]`,inRows=mat=>mat.flatMap((R,r)=>R.map((v,c)=>({v,r,c}))),inOrder=mat=>inRows(mat).sort((a,b)=>a.v-b.v||a.r-b.r||a.c-b.c);
+const place=k=>inOrder(OB).findIndex(f=>f.r*3+f.c===k);
+const OBS=[
+ {t:'Rows are sorted, the whole is not',d:'Each new row starts small again. So the cell in the middle does not have to be the median.'},
+ {t:'One line gives one order',d:'Put all numbers in one line and sort it. Then each of them has a place.'},
+ {t:'The median is the middle place',d:'Of 9 numbers it is the 5th: 4 stand before it and 4 after it.'},
+ {t:'It works, but it is wasteful',d:'Every number is copied and sorted. That the rows were sorted already is never used.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,'Nine numbers in three rows, and each row is sorted from left to right. The penguin 🐧 wants the median: the number in the middle when all nine stand in order. Click a number to see its place, or press Next for a guided tour.');
+ O(undefined,'Put the rows behind each other in one line. 1, 3, 5 is fine, but then comes a 2. Observation 1: every row is sorted for itself, but the rows are not sorted against each other.',{known:1,now:0,line:'rows'});
+ O(undefined,'So sort the line: 1, 2, 3, 3, 5, 6, 6, 9, 9. Equal numbers just stand side by side. Observation 2: one line has one order, and every number gets a place in it.',{known:2,now:1,line:'sorted'});
+ O(2,'The 5 has 4 numbers before it and 4 after it. Observation 3: that is the middle, so 5 is the median.',{known:3,now:2});
+ O(2,'Done, but nine numbers were copied and sorted to read just one of them. Observation 4: the sorted rows did not help at all. The optimal page makes use of them. Press Next to watch the code.',{known:4,now:3,end:true});
+ return S}
+function dry(mat){const S=[],N=mat.length,W=mat[0].length,st={known:4,mat,flat:[],copied:0};
+ const P=(ts,msg,x)=>S.push({...st,msg,lines:ts.map(t=>L(t)),flat:st.flat.slice(),...x});
+ const all=inOrder(mat),ans=all[Math.floor(all.length/2)].v;
+ P(['int findMedian('],`findMedian(matrix) with a ${N} × ${W} matrix. Each row is sorted on its own (${mat.map(list).join(', ')}), but the columns and the matrix as a whole are not. matrix is passed by reference: no copy is made.`);
  st.has=true;P(['vector<int> flattened;'],'flattened starts as an empty vector. Step 1 copies every value of the matrix into it.');
  mat.forEach((R,r)=>{
-  st.r=r;st.row=R;st.c=undefined;st.val=undefined;
+  st.r=r;st.row=R;st.val=undefined;
   P(['for (auto& row : matrix)'],`Outer loop: row = matrix[${r}] = ${list(R)}. auto& makes row a reference to that row, not a copy.`);
   R.forEach((v,c)=>{
-   st.c=c;st.val=v;
-   P(['for (int val : row)'],`Inner loop: val = row[${c}] = ${v}, the value at matrix[${r}][${c}].`,{at:[r,c]});
-   st.flat.push({v,r,c});st.copied.push(r+','+c);
-   P(['flattened.push_back(val);'],`flattened.push_back(${v}). flattened = ${list(st.flat.map(f=>f.v))}, size ${st.flat.length}.`,{at:[r,c],push:true});
+   st.val=v;
+   P(['for (int val : row)'],`Inner loop: val = row[${c}] = ${v}, the value at matrix[${r}][${c}].`,{ring:[r,c]});
+   st.flat.push({v,r,c});st.copied++;
+   P(['flattened.push_back(val);'],`flattened.push_back(${v}). flattened = ${list(st.flat.map(f=>f.v))}, size ${st.flat.length}.`,{ring:[r,c],push:true});
   });
-  st.c=undefined;st.val=undefined;
-  P(['for (int val : row)'],`No values left in row ${r}, so the inner loop ends.`+(r<N-1?` Back to the outer loop for row ${r+1}.`:''),{rowDone:true});
+  st.val=undefined;
+  P(['for (int val : row)'],`No values left in row ${r}, so the inner loop ends.`+(r<N-1?` Back to the outer loop for row ${r+1}.`:''));
  });
  st.r=undefined;st.row=undefined;
  const before=st.flat.map(f=>f.v),dip=before.findIndex((v,i)=>i>0&&v<before[i-1]);
  const why=dip<0?'Already in order here, but that is luck: rows are sorted one by one, not against each other.':`Not sorted: each row was sorted, but ${before[dip]} (from matrix[${st.flat[dip].r}][${st.flat[dip].c}]) comes after the bigger ${before[dip-1]}.`;
- P(['for (auto& row : matrix)'],`No rows left, so the outer loop ends. All ${st.flat.length} values are in flattened, in row order: ${list(before)}. ${why}`,{loopDone:true});
- st.flat.sort((a,b)=>a.v-b.v||a.r-b.r||a.c-b.c);st.sorted=true;
+ P(['for (auto& row : matrix)'],`No rows left, so the outer loop ends. All ${st.flat.length} values are in flattened, in row order: ${list(before)}. ${why}`,{dip});
+ st.flat=all;st.sorted=true;
  P(['sort(flattened.begin(), flattened.end());'],`sort puts all ${st.flat.length} values in non-decreasing order: ${list(before)} → ${list(st.flat.map(f=>f.v))}. The small labels show the cell each value came from. This sort is the costly part: O(N log N) for N = n·m values.`,{sortStep:true});
  st.n=st.flat.length;
  P(['int n = flattened.size();'],`n = flattened.size() = ${st.n}${st.n%2?', an odd count.':', an even count.'}`);
  st.mid=Math.floor(st.n/2);
  // The constraints guarantee an odd count. The even example only shows what the code would do outside them.
  const even=st.n%2===0,lo=st.flat[st.mid-1].v,real=(lo+ans)/2;
- if(even)st.even={lo:st.mid-1,real};
- P(['return flattened[n / 2];'],even
+ P(['return flattened[n / 2];'],(even
   ?`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}, so this returns ${ans}. n is even here, which the constraints rule out: they guarantee n · m is odd, so a real input always has one middle value. This input has two, flattened[${st.mid-1}] = ${lo} and flattened[${st.mid}] = ${ans}, and the code returns the upper one. Their average would be ${real}, but the problem never asks for it.`
-  :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. The constraints guarantee n · m is odd, so there is always exactly one middle value and flattened[n / 2] is it.`,{res:ans,median:true});
- S[S.length-1].done=true;S[S.length-1].msg+=' Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.';
- // Layout: the list sits under the matrix and narrows its boxes when there are many values.
- FS=Math.min(52,Math.floor(600/total));FY=GY+N*CS+70;
- document.getElementById('mmb-svg').setAttribute('viewBox',`0 0 680 ${FY+(even?110:92)}`);
- codeEl.innerHTML='';lineEls.length=0;
- code.forEach((t,i)=>{const d=document.createElement('div');d.textContent=t||' ';if(isCm[i])d.className='cm';lineEls.push(d);codeEl.appendChild(d)});
- sl.max=S.length-1;
-}
-
-const codeEl=document.getElementById('mmb-code'),lineEls=[],sl=document.getElementById('mmb-slider');
-const CS=56,GX=60,GY=46,CX=c=>GX+c*CS,CY=r=>GY+r*CS,MX=c=>CX(c)+25,MY=r=>CY(r)+25,AMB='#BA7517',TX=GX+3*CS+58;
-const FX=60,BX=i=>FX+i*FS,BM=i=>BX(i)+(FS-6)/2;
-const note=(y,t,c,w)=>`<text x="${TX}" y="${y}" style="fill:${c||'var(--text-secondary)'};font-size:${w?13:12}px;font-weight:${w?500:400}">${t}</text>`;
-function draw(s){let h='';const cp={};s.copied.forEach(k=>cp[k]=1);const BW=FS-6;
- // Matrix, with the row being copied and the current cell marked.
- for(let c=0;c<W;c++)h+=`<text x="${MX(c)}" y="34" text-anchor="middle" style="fill:var(--text-secondary);font-size:12px">${c}</text>`;
- mat.forEach((R,r)=>{const cr=s.r===r;
-  h+=`<text x="${GX-10}" y="${MY(r)+5}" text-anchor="end" style="fill:${cr?AMB:'var(--text-secondary)'};font-size:12px;font-weight:${cr?500:400}">${cr?'row '+r:r}</text>`;
-  R.forEach((v,c)=>{const done=cp[r+','+c];
-   const f=done?'var(--bg-accent)':'var(--surface-2)',b=done?'var(--text-accent)':'var(--border-strong)',t=done?'var(--text-accent)':'var(--text-primary)';
-   h+=`<rect x="${CX(c)}" y="${CY(r)}" width="50" height="50" rx="7" style="fill:${f};stroke:${b}"/><text x="${MX(c)}" y="${MY(r)+6}" text-anchor="middle" style="fill:${t};font-size:17px;font-weight:500">${v}</text>`})});
- if(s.r!==undefined)h+=`<rect x="${CX(0)-6}" y="${CY(s.r)-6}" width="${W*CS+6}" height="62" rx="10" style="fill:none;stroke:${AMB};stroke-width:1.5;stroke-dasharray:4 4"/>`;
- if(s.at)h+=`<rect x="${CX(s.at[1])-3}" y="${CY(s.at[0])-3}" width="56" height="56" rx="9" style="fill:none;stroke:${AMB};stroke-width:2.5"/>`;
- // Right of the matrix: what the loops are doing.
- let y=40;
- if(s.r!==undefined){h+=note(y,`row = matrix[${s.r}] = ${list(s.row)}`,AMB,1);y+=24}
- if(s.val!==undefined){h+=note(y,`val = ${s.val}  (matrix[${s.r}][${s.c}])`,'var(--text-accent)',1);y+=24}
- if(!s.sorted&&s.flat.length)h+=note(y,`copied ${s.flat.length} of ${N*W} values`);
- if(s.sorted){h+=note(y,'sorted: rows mixed into one order');y+=20;h+=note(y,'labels show each value’s cell')}
- if(s.median){y+=26;h+=note(y,`code returns flattened[${s.mid}] = ${s.res}`,s.even?'var(--text-warning)':'var(--text-success)',1);
-  if(s.even){y+=22;h+=note(y,`even count: outside constraints`,'var(--text-warning)',1)}}
- // The flattened vector.
- if(s.has)h+=`<text x="${FX}" y="${FY-30}" style="fill:var(--text-secondary);font-size:12px">flattened${s.sorted?' (sorted)':''}  ·  size ${s.flat.length}</text>`;
- if(s.has&&!s.flat.length)h+=`<rect x="${FX}" y="${FY}" width="${N*W*FS-6}" height="${BW}" rx="7" style="fill:none;stroke:var(--border-strong);stroke-dasharray:4 4"/><text x="${FX+12}" y="${FY+BW/2+4}" style="fill:var(--text-muted);font-size:12px">empty</text>`;
- s.flat.forEach((f,i)=>{const last=s.push&&i===s.flat.length-1,mid=s.median&&i===s.mid,lo=s.median&&s.even&&i===s.even.lo,k=mid?(s.even?'warning':'success'):last?'accent':null;
-  const fl=k?`var(--bg-${k})`:'var(--surface-2)',b=k?(k==='accent'?'var(--text-accent)':`var(--border-${k})`):'var(--border-strong)',t=k?`var(--text-${k})`:'var(--text-primary)';
-  h+=`<text x="${BM(i)}" y="${FY-8}" text-anchor="middle" style="fill:${mid?`var(--text-${s.even?'warning':'success'})`:'var(--text-muted)'};font-size:11px">${i}</text>`;
-  h+=`<rect${s.done&&mid&&!s.even?' data-answer':''} x="${BX(i)}" y="${FY}" width="${BW}" height="${BW}" rx="7" style="fill:${fl};stroke:${b}"/><text x="${BM(i)}" y="${FY+BW/2+6}" text-anchor="middle" style="fill:${t};font-size:16px;font-weight:500">${f.v}</text>`;
-  if(lo)h+=`<rect x="${BX(i)-3}" y="${FY-3}" width="${BW+6}" height="${BW+6}" rx="9" style="fill:none;stroke:var(--text-success);stroke-width:2;stroke-dasharray:4 3"/>`;
-  h+=`<text x="${BM(i)}" y="${FY+BW+16}" text-anchor="middle" style="fill:var(--text-muted);font-size:10px">[${f.r}][${f.c}]</text>`});
- if(s.median){const yy=FY+BW+36;
-  h+=`<text x="${BM(s.mid)}" y="${yy}" text-anchor="middle" style="fill:var(--text-${s.even?'warning':'success'});font-size:12px;font-weight:500">n / 2 = ${s.mid}</text>`;
-  if(s.even)h+=`<text x="${BM(s.even.lo)}" y="${yy+18}" text-anchor="middle" style="fill:var(--text-success);font-size:12px;font-weight:500">n / 2 - 1 = ${s.even.lo}: the other middle value</text>`}
- // The penguin throws each value from its cell into the list.
- const svg=document.getElementById('mmb-svg'),end=s.flat.length-1;svg.innerHTML=h;
- cast('mmb'+which,svg,{actors:[{who:'🐧',feet:[GX+3*CS+22,CY(s.r!==undefined&&s.r<N?s.r:s.has&&s.flat.length?N-1:0)+48],size:20,mood:s.median&&!s.even?'happy':'',act:!!s.push}],
-  toss:s.push?[{t:s.val,from:[MX(s.at?s.at[1]:s.c),MY(s.at?s.at[0]:s.r)],to:[BM(end),FY+BW/2]}]:[],party:s.done&&!s.even});
- const cond=document.getElementById('mmb-cond'),pill=(t,c)=>`<span class="${c||''}">${t}</span>`;
- if(s.push)cond.innerHTML=pill(`flattened.push_back(${s.val})`,'a')+`<i>→ size ${s.flat.length}</i>`;
- else if(s.sortStep)cond.innerHTML=pill(`sort → ${list(s.flat.map(f=>f.v))}`,'a');
- else if(s.out!==undefined)cond.innerHTML=pill(`output: ${s.out}`,s.even?'w':'t')+(s.even?`<i>even count, outside constraints</i>`:'');
- else if(s.median)cond.innerHTML=pill(`n / 2 = ${s.n} / 2 = ${s.mid}`)+'<i>→</i>'+pill(`flattened[${s.mid}] = ${s.res}`,s.even?'w':'t')+(s.even?'<i>n is even: outside constraints</i>':'');
- else cond.innerHTML='<i>copy every value → sort → take the middle one</i>'}
-const fmt=v=>v===undefined?'–':Array.isArray(v)?list(v):String(v);
-let cur=0,timer=null;
-function render(){const s=S[cur];const m=document.getElementById('mmb-msg');m.textContent=s.msg;m.style.borderColor=s.done?(s.even?'var(--border-warning)':'var(--border-success)'):'var(--border)';
- lineEls.forEach((d,i)=>d.classList.toggle('on',s.lines.includes(i)));
- const v=[["row",s.row],["val",s.val],["flattened.size()",s.has?s.flat.length:undefined],["n",s.n],["n / 2",s.mid],["flattened[n / 2]",s.mid!==undefined?s.flat[s.mid].v:undefined]];
- const c=s.even?'warning':'success';
- document.getElementById('mmb-vars').innerHTML=v.map(([k,x])=>`<div class="mmb-var"><span>${k}</span><b>${fmt(x)}</b></div>`).join('')+(s.res!==undefined?`<div class="mmb-var" style="grid-column:1 / -1;background:var(--bg-${c})"><span style="color:var(--text-${c})">${s.out!==undefined?'output (cout)':'return'}</span><b style="color:var(--text-${c})">${s.res}${s.even?' (even count, outside constraints)':''}</b></div>`:'');
- draw(s);sl.value=cur;document.getElementById('mmb-count').textContent=`Step ${cur+1} / ${S.length}`}
-function stop(){clearInterval(timer);timer=null;document.getElementById('mmb-play').innerHTML='<i class="ti ti-player-play" aria-hidden="true"></i> Play'}
-function pick(k){stop();which=k;build(k);cur=0;
- document.querySelectorAll('#mmb-cases button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.case===k));
- history.replaceState(null,'',k==='main'?location.pathname+location.search:'#'+k);render()}
-document.getElementById('mmb-cases').innerHTML=Object.entries(CASES).map(([k,c])=>`<button data-case="${k}">${c.tab}</button>`).join('');
-document.getElementById('mmb-cases').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.case!==which)pick(b.dataset.case)};
-document.getElementById('mmb-next').onclick=()=>{stop();if(cur<S.length-1){cur++;render()}};
-document.getElementById('mmb-prev').onclick=()=>{stop();if(cur>0){cur--;render()}};
-document.getElementById('mmb-reset').onclick=()=>{stop();cur=0;render()};
-sl.oninput=()=>{stop();cur=+sl.value;render()};
-document.getElementById('mmb-play').onclick=function(){if(timer){stop();return}
-if(cur>=S.length-1)cur=0;this.innerHTML='<i class="ti ti-player-pause" aria-hidden="true"></i> Pause';
-timer=setInterval(()=>{if(cur<S.length-1){cur++;render()}else stop()},1400)};
-pick(location.hash==='#even'?'even':'main');
+  :`n / 2 = ${st.n} / 2 = ${st.mid} (integer division). flattened[${st.mid}] = ${ans}: ${st.mid} values sit on each side of it, so it is the median. return ${ans}. The constraints guarantee n · m is odd, so there is always exactly one middle value and flattened[n / 2] is it.`)+' Time O(n·m log(n·m)) for the sort, extra space O(n·m) for flattened. The rows being sorted was never used.',
+  {res:ans,done:true,luck:even,cp:'<i>even count, outside constraints</i>'});
+ return S}
+const CW=56,CH=42;
+function draw(s){
+ const free=V.free,T=V.text,mat=free?OB:s.mat,N=mat.length,W=mat[0].length,n=N*W,w=Math.min(52,Math.floor(600/n)),FY=14+N*CH+66,bx=i=>54+(i+.5)*w;
+ const flat=!free?s.flat:s.k!==undefined||s.line==='sorted'?inOrder(mat):s.line==='rows'?inRows(mat):[],pos=free&&s.k!==undefined?place(s.k):-1,mid=n>>1;
+ const dip=free&&s.line==='rows'&&s.k===undefined?3:s.dip,party=free?s.end&&V.picked===undefined:s.done&&!s.luck;
+ const tone=i=>i===dip?'danger':free?pos<0?'':i===pos?(i===mid?'success':'warning'):i<pos?'accent':'pro':s.done&&i===s.mid?(s.luck?'warning':'success'):s.push&&i===flat.length-1?'accent':'';
+ const row=free?(s.k===undefined?N-1:Math.floor(s.k/W)):s.r!==undefined?s.r:flat.length?N-1:0;
+ let h='';
+ // The line: a slot for every number, and its place in the list.
+ if(free?flat.length:s.has){h+=T(54,FY-42,free?'all numbers in one line':`flattened${s.sorted?' (sorted)':''} · size ${flat.length}`,'',12,0,'start');
+  for(let i=0;i<n;i++)h+=`<rect x="${bx(i)-w/2+3}" y="${FY-17}" width="${w-6}" height="34" rx="6" style="fill:none;stroke:var(--border-strong);stroke-dasharray:3 3"/>`+(i<flat.length?T(bx(i),FY-23,free?i+1:i,tone(i)?`var(--text-${tone(i)})`:'var(--text-muted)',11):'')}
+ if(pos>=0){if(pos)h+=T((bx(0)+bx(pos-1))/2,FY+36,pos===1?'1 before':`${pos} before`,'var(--text-accent)',12,1);if(pos<n-1)h+=T((bx(pos+1)+bx(n-1))/2,FY+36,`${n-1-pos} after`,'var(--text-pro)',12,1)}
+ if(s.done){h+=T(bx(s.mid),FY+52,`n / 2 = ${s.mid}`,`var(--text-${s.luck?'warning':'success'})`,12,1);
+  if(s.luck)h+=`<rect x="${bx(s.mid-1)-w/2+1}" y="${FY-19}" width="${w-2}" height="38" rx="8" style="fill:none;stroke:var(--text-success);stroke-width:2;stroke-dasharray:4 3"/>`+T(bx(s.mid-1),FY+68,`n / 2 - 1 = ${s.mid-1}: the other middle value`,'var(--text-success)',12,1)}
+ // Right of the matrix: what is going on.
+ const notes=[],note=(t,c,b)=>notes.push([t,c,b]);
+ if(free){if(pos>=0){note(`${flat[pos].v} is number ${pos+1} of ${n}`,'var(--text-primary)',1);note(pos===mid?'the middle: this is the median':pos<mid?'too far in front':'too far back',pos===mid?'var(--text-success)':'')}else if(s.line==='rows')note('2 comes after the bigger 5','var(--text-danger)',1);else if(s.line)note('now every number has a place')}
+ else{if(s.r!==undefined)note(`row = matrix[${s.r}] = ${list(s.row)}`,V.AMB,1);if(s.val!==undefined)note(`val = ${s.val}`,'var(--text-accent)',1);
+  if(!s.sorted&&flat.length)note(`copied ${flat.length} of ${n} values`);if(s.sorted){note('sorted: rows mixed into one order');note('labels show each value’s cell')}
+  if(s.done){note(`code returns flattened[${s.mid}] = ${s.res}`,s.luck?'var(--text-warning)':'var(--text-success)',1);if(s.luck)note('even count: outside constraints','var(--text-warning)',1)}}
+ notes.forEach(([t,c,b],i)=>{h+=T(54+W*CW+74,34+i*22,t,c,b?13:12,b,'start')});
+ const g=M({key:`${mat}`,mat,cw:CW,ch:CH,kind:(r,c)=>free?(r*W+c===s.k?tone(pos):''):r*W+c<s.copied?'accent':'',ring:s.ring,row:s.r,pick:free?(r,c)=>`Look at ${mat[r][c]}`:undefined,party,h:FY+80,
+  things:({X,Y})=>[...flat.map((f,i)=>({id:`${f.r}-${f.c}`,x:bx(i),y:FY,from:[X(f.c),Y(f.r)],lift:s.push?20:26,tilt:8,ms:s.push?420:560,wait:free&&!s.end?i*30:0,bad:i===dip,
+    art:`<rect x="${-w/2+3}" y="-17" width="${w-6}" height="34" rx="6" style="${stairs.paint(tone(i))}"/>`+T(0,6,f.v,tone(i)?`var(--text-${tone(i)})`:'var(--text-primary)',16,1)+(free?'':T(0,31,`[${f.r}][${f.c}]`,'var(--text-muted)',10))})),
+   {id:'who',x:54+W*CW+32,y:Y(row)+17,art:G.actor('🐧',dip>0?'sad':party||pos===mid&&free?'happy':s.push?'act':'',21),lift:16,bad:dip>0,hop:s.push||s.sortStep||pos>=0?7:0}]});
+ return {svg:h+g.svg,play:g.play,height:FY+80}}
+function cond(s){const {pill}=V;
+ if(V.free){if(s.k===undefined)return '<i>one line → sort it → take the middle one</i>';const p=place(s.k);return pill(`${p} before, ${8-p} after`,p===4?'t':'w')+`<i>→ ${p===4?'the median':'not the middle'}</i>`}
+ return s.push?pill(`flattened.push_back(${s.val})`,'a')+`<i>→ size ${s.flat.length}</i>`:s.sortStep?pill(`sort → ${list(s.flat.map(f=>f.v))}`,'a'):'<i>copy every value → sort → take the middle one</i>'}
+const V=Observe.create({prefix:'mmb',code,observations:OBS,draw,cond,
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.main),pace:1600},{key:'even',tab:'Example 2: even count, outside constraints',build:()=>dry(CASES.even),pace:1600}],
+ probe:k=>{const p=place(k),v=OB[Math.floor(k/3)][k%3];return {end:false,line:'sorted',msg:`${v} stands in place ${p+1} of 9: ${p} before it and ${8-p} after it. ${p===4?'Just as many on both sides, so this is the median.':`Not the middle, the median stands further to the ${p<4?'right':'left'}.`}`}},
+ vars:s=>{if(V.free){const p=s.k===undefined?undefined:place(s.k);return [['number',p===undefined?undefined:inOrder(OB)[p].v],['before it',p],['after it',p===undefined?undefined:8-p]]}
+  return [['row',s.row&&list(s.row)],['val',s.val],['flattened.size()',s.has?s.flat.length:undefined],['n',s.n],['n / 2',s.mid],['flattened[n / 2]',s.mid===undefined?undefined:s.flat[s.mid].v]]}});
+const L=V.line,G=stage(V),M=grid(V);
+V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
 </body></html>
