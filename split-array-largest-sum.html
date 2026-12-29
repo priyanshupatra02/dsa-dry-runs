@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Split array - largest sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Split array - largest sum</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -52,67 +52,101 @@ public:
 const s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,kids=c=>c===1?'1 child':`${c} children`;
 let a,k,n,MAXA,SUM,limits,BEST;
 function use(c){({a,k}=c);n=a.length;MAXA=Math.max(...a);SUM=a.reduce((x,y)=>x+y);limits=Array.from({length:SUM-MAXA+1},(_,i)=>MAXA+i);BEST=limits.find(x=>need(x)<=k)}
-const parts=x=>Observe.split(a,x),need=x=>parts(x).length,list=p=>a.slice(p.a,p.a+p.len).join(' + ');
-const verdict=x=>need(x)<=k?'enough children':`${need(x)-k} too many`;
+const parts=x=>Observe.split(a,x),need=x=>parts(x).length,list=p=>a.slice(p.a,p.a+p.len).join(' + '),sums=x=>parts(x).map(p=>p.sum).join(', ');
+// Who gets which rolls for a limit, and on which jar a roll was tried before it did not fit.
+const deal=x=>{const jars=parts(x).map(p=>Array.from({length:p.len},(_,i)=>p.a+i));return {jars,tries:Object.fromEntries(jars.slice(1).map((r,j)=>[r[0],j]))}};
+const verdict=x=>need(x)<=k?'enough':`${need(x)-k} too many`;
 const OBS=[
- {t:'A limit is easy to test',d:'Give a child piles until the next one goes over the limit, then call the next child. Count them.'},
- {t:'Only max to sum are worth trying',d:'Someone gets the biggest pile. At the total, one child gets everything.'},
+ {t:'A limit is easy to test',d:'Give a child rolls until the next one goes over the limit, then call the next child. Count them.'},
+ {t:'Only max to sum are worth trying',d:'Someone gets the biggest roll. At the total, one child gets everything.'},
  {t:'The row flips only once',d:'A higher limit never needs more children: too low, then high enough from there on.'},
  {t:'So one test drops half',d:'High enough: try lower. Too low: try higher.'},
 ];
 function observe(){use(MAIN_CASE);const S=[];
- const O=(x,lines,msg,y)=>S.push(Object.assign({k:x,lines,msg,known:S.length?S[S.length-1].known:0},y||{}));
- O(undefined,[MAIN],`Think of a = [${a.join(', ')}] as piles of candy in a row, shared by k = ${k} children. Each child gets one or more neighbouring piles: that is one subarray. The largest sum is what the luckiest child gets. How small can we make it? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
- O(MAXA,[C('if(allocatedPages + a[i] <= maxPages)'),C('studentCount++;')],`Allow at most ${MAXA} candies per child. Child 1 takes ${list(parts(MAXA)[0])} = ${parts(MAXA)[0].sum}, because the pile of 3 would make 6. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(MAXA)} children, ${verdict(MAXA)}. Observation 1: for a fixed limit, one walk along the piles counts the children.`,{known:1,now:0});
- O(SUM,[M('int low ='),M('int high =')],`Allow ${SUM}, the total: child 1 takes everything. More changes nothing. And below ${MAXA} nobody could take the pile of ${MAXA}, since a pile can't be split. Observation 2: the answer is somewhere in ${MAXA} to ${SUM}.`,{known:2,now:1});
- O(9,[M('int students ='),M('if(students > k)')],`Try limit 9: only ${need(9)} children are needed, but we must make exactly ${k} parts. No problem: cut a part in two and both halves are smaller, so the limit still holds. That is why "at most k" is a good enough test.`);
- O(undefined,[M('if(students > k)')],`Now fill in the children for every limit: ${limits.slice(0,6).map(need).join(', ')}, ... They never go up, for any piles: parts that respect a low limit respect a higher one too. Observation 3: ${BEST-1===MAXA?`${MAXA} is`:`${MAXA} to ${BEST-1} are`} too low, ${BEST} to ${SUM} are all high enough. One flip, and the answer is the first limit after it.`,{known:3,now:2,all:true});
- O(10,[M('while(low <= high)'),M('int mid ='),M('if(students > k)')],`We don't need every limit to find the flip. Test the middle, 10: ${need(10)} children, high enough. Then 11 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. That is binary search on the answer. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ const O=(x,msg,y)=>S.push({k:x,lines:[],msg,known:S.length?S[S.length-1].known:0,...y});
+ O(undefined,`${n} rolls of candy stand in a row, with ${Observe.and(a)} candies. k = ${k} children share them: each child gets one or more neighbouring rolls, and no roll is split. The luckiest child gets the largest sum. How small can we make it? Click any limit in the bottom row to try it, or press Next for a guided tour.`);
+ O(MAXA,`Allow at most ${MAXA} candies per child. Child 1 takes ${list(parts(MAXA)[0])} = ${parts(MAXA)[0].sum}, because the roll of 3 would make 6. Taking as much as allowed is always best: it leaves less for the others. That needs ${need(MAXA)} children, ${verdict(MAXA)}. Observation 1: for a fixed limit, one walk along the rolls counts the children.`,{known:1,now:0});
+ O(SUM,`Allow ${SUM}, the total: child 1 takes everything. More changes nothing. And below ${MAXA} nobody could take the roll of ${MAXA}, since a roll can't be split. Observation 2: the answer is somewhere in ${MAXA} to ${SUM}.`,{known:2,now:1});
+ O(9,`Try limit 9: only ${need(9)} children are needed, but all ${k} must get something. No problem: a child with several rolls hands some to a child without any. Nobody gets more that way, so the limit still holds. That is why "at most ${k} children" is a good enough test.`);
+ O(undefined,`Now fill in the children for every limit: ${limits.slice(0,6).map(need).join(', ')}, ... They never go up, for any rolls: shares that respect a low limit respect a higher one too. Observation 3: ${BEST-1===MAXA?`${MAXA} is`:`${MAXA} to ${BEST-1} are`} too low, ${BEST} to ${SUM} are all high enough. One flip, and the answer is the first limit after it.`,{known:3,now:2,all:true});
+ O(10,`We don't need every limit to find the flip. Test the middle, 10: ${need(10)} children, high enough. Then 11 to ${SUM} are high enough too, so drop them and look lower. Observation 4: each test drops half. Press Next to watch the code do it.`,{known:4,now:3,all:true});
  return S}
-function dry(c){use(c);const S=[],st={known:4};
- const P=(lines,msg,x)=>S.push(Object.assign({},st,{msg,lines},x||{}));
+// Step fields for draw(): jars, tries, i: the roll in hand, act: an extra move.
+function dry(c){use(c);const S=[],st={known:4},p=V.pill,verdictOf=ok=>`<i>→ ${ok}</i>`;
+ const P=(lines,msg,x)=>S.push({...st,msg,lines,...x});
  const left=()=>st.low>st.high?'Nothing is left to try.':`Try [${st.low}, ${st.high}] next.`;
  P([MAIN],`a = [${a.join(', ')}], k = ${k}. We look for the smallest possible largest sum when a is cut into ${k} parts. The code counts "students", our children.`);
- P([M('int n = a.size();')],`n = ${n} piles.`);
- st.low=MAXA;P([M('int low =')],`low = ${MAXA}: the biggest pile, because some part must contain it.`,{now:1});
- st.high=SUM;P([M('int high =')],`high = ${a.join(' + ')} = ${SUM}: everything in one part.`,{now:1});
+ st.n=n;P([M('int n = a.size();')],`n = a.size() = ${n}.`,{act:'wave'});
+ st.low=MAXA;P([M('int low =')],`low = ${MAXA}: the biggest roll, because some child must take it.`,{now:1,act:'big'});
+ st.high=SUM;P([M('int high =')],`high = ${a.join(' + ')} = ${SUM}: one child gets everything.`,{now:1,jars:[a.map((_,i)=>i)]});
  P([M('int ans = -1;')],'ans = -1: this variable is never used again. If the search runs, the code returns low instead.');
- if(k>n){P([M('if(k > n) return -1;')],`${k} > ${n} is true: ${n} numbers can't be cut into ${k} non-empty parts. Return -1 without searching.`,{done:true,res:-1});return S}
- P([M('if(k > n) return -1;')],`${k} > ${n} is false: ${n} numbers can be cut into ${k} non-empty parts.`);
+ const fewer=p(`k &gt; n → ${k} &gt; ${n}`,k>n?'d':'w')+verdictOf(k>n);
+ if(k>n){P([M('if(k > n) return -1;')],`${k} > ${n} is true: ${n} numbers can't be cut into ${k} non-empty parts, so a child would get nothing. Return -1 without searching.`,{done:true,res:-1,jars:a.map((_,i)=>[i]),act:'none'});return S}
+ P([M('if(k > n) return -1;')],`${k} > ${n} is false: ${n} numbers can be cut into ${k} non-empty parts.`,{test:fewer,act:'wave'});
  let it=0;
  while(true){
-  const ok=st.low<=st.high;st.k=st.c=st.load=st.team=undefined;
-  P([M('while(low <= high)')],ok?`low = ${st.low} ≤ high = ${st.high}: ${s_(st.high-st.low+1,'limit')} left to try, so keep searching.`:`low = ${st.low} > high = ${st.high}: nothing is left to try, so the loop ends. ${st.high<MAXA?`No limit below ${MAXA} can work`:`${st.high} is too low`}, ${st.low} is high enough.`,{chk:true,exit:!ok,now:2});
+  const ok=st.low<=st.high;Object.assign(st,{k:undefined,sc:undefined,load:undefined,students:undefined,jars:undefined});
+  P([M('while(low <= high)')],ok?`low = ${st.low} <= high = ${st.high} is true: ${s_(st.high-st.low+1,'limit')} left to try, so keep searching.`:`low = ${st.low} <= high = ${st.high} is false: nothing is left to try, so the loop ends. ${st.high<MAXA?`No limit below ${MAXA} can work`:`${st.high} is too low`}, ${st.low} is high enough.`,{chk:true,exit:!ok,now:2});
   if(!ok)break;
-  it++;const x=st.k=Math.floor((st.low+st.high)/2),T=parts(x);st.team=0;
-  P([M('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${x}. Test a limit of ${x} per child.`,{now:3});
-  st.c=1;st.load=0;P([M('int students ='),C('int countStudents('),C('int studentCount = 1')],`Call countStudents(a, ${x}): start with child 1, who has nothing yet.`,{now:0});
-  T.forEach((t,j)=>{st.c=j+1;st.load=t.sum;st.team=j+1;const e=t.a+t.len,next=a[e],lines=[C('for(int i = 0;'),C('if(allocatedPages + a[i] <= maxPages)')];
-   if(!j||t.len>1)lines.push(C('allocatedPages += a[i];'));if(j)lines.push(C('}else{'),C('studentCount++;'),C('allocatedPages = a[i];'));
-   P(lines,`${j?`a[${t.a}] did not fit, so studentCount = ${j+1} and the next child starts with it. `:''}Child ${j+1} takes ${t.len>1?`a[${t.a}] to a[${e-1}]: ${list(t)} = ${t.sum}`:`a[${t.a}] = ${t.sum}`}. ${next?`a[${e}] would make ${t.sum} + ${next} = ${t.sum+next} > ${x}.`:'That was the last pile.'}`,{turn:j,now:0})});
-  const no=st.c>k;
-  P([C('return studentCount;'),M('int students ='),M('if(students > k)')],`students = ${st.c}. ${st.c} > ${k} is ${no?`true: limit ${x} is too low, and so is every lower one.`:`false: limit ${x} is high enough, and so is every higher one.`}`,{cmp:true,now:2});
-  if(no){st.low=x+1;P([M('low = mid + 1;')],`low = mid + 1 = ${st.low}: drop ${x} and everything lower. ${left()}`,{now:3})}
-  else{st.high=x-1;P([M('}else{'),M('high = mid - 1;')],`high = mid - 1 = ${st.high}: ${x} works, but look for something lower. low stays, so ${x} is not lost: if nothing lower works, low climbs back up to it. ${left()}`,{now:3})}
+  it++;const x=st.k=Math.floor((st.low+st.high)/2);
+  P([M('int mid =')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${x}. Test a limit of ${x} per child.`,{now:3,test:p(`mid = (${st.low} + ${st.high}) / 2 = ${x}`,'a')});
+  Object.assign(st,{sc:1,load:0,jars:[[]]});
+  P([M('int students ='),C('int countStudents('),C('int studentCount = 1')],`Call countStudents(a, ${x}), so maxPages = ${x}. Start with child 1, who has nothing yet.`,{now:0,act:'call',test:p('studentCount = 1','a')+p('allocatedPages = 0')});
+  a.forEach((v,i)=>{const was=st.load,sum=was+v,fits=sum<=x,top=[C('for(int i = 0;'),C('if(allocatedPages + a[i] <= maxPages)')];
+   if(fits){st.load=sum;st.jars=[...st.jars.slice(0,-1),[...st.jars[st.jars.length-1],i]]}else{st.sc++;st.load=v;st.jars=[...st.jars,[i]]}
+   const test=p(`allocatedPages + a[i] &lt;= maxPages → ${was} + ${v} = ${sum} &lt;= ${x}`,fits?'t':'d')+verdictOf(fits?'true: same child':'false: next child');
+   if(fits)P([...top,C('allocatedPages += a[i];')],`i = ${i}: ${was} + ${v} = ${sum} <= ${x} is true. Child ${st.sc} takes a[${i}]: allocatedPages = ${sum}.`,{i,test,now:0});
+   else P([...top,C('}else{'),C('studentCount++;'),C('allocatedPages = a[i];')],`i = ${i}: ${was} + ${v} = ${sum} <= ${x} is false. The jar of child ${st.sc-1} would go over the limit, so a[${i}] goes to child ${st.sc}: studentCount = ${st.sc}, allocatedPages = ${v}.`,{i,test,now:0,tries:{[i]:st.sc-2}})});
+  st.students=st.sc;const no=st.sc>k,test=p(`students &gt; k → ${st.sc} &gt; ${k}`,no?'d':'t')+verdictOf(no?'true: limit too low':'false: limit high enough');
+  P([C('return studentCount;'),M('int students =')],`All rolls are handed out: countStudents returns ${st.sc}, so students = ${st.sc}.`,{act:'count',test:p(`students = ${st.sc}`,'a')});
+  if(no){st.low=x+1;P([M('if(students > k)'),M('low = mid + 1;')],`${st.sc} > ${k} is true: limit ${x} is too low, and so is every lower one. low = mid + 1 = ${st.low}. ${left()}`,{cmp:true,now:3,test,act:'shrug'})}
+  else{st.high=x-1;P([M('if(students > k)'),M('}else{'),M('high = mid - 1;')],`${st.sc} > ${k} is false: limit ${x} is high enough, but look for something lower. high = mid - 1 = ${st.high}. low stays, so ${x} is not lost: if nothing lower works, low climbs back up to it. ${left()}`,{cmp:true,now:3,test,act:'cheer'})}
  }
- Object.assign(st,{res:st.low,k:st.low,team:need(st.low),c:need(st.low)});
- P([M('return low;')],`return low = ${st.low}: the parts ${parts(st.low).map(p=>`[${a.slice(p.a,p.a+p.len).join(', ')}]`).join(', ')} have sums ${parts(st.low).map(p=>p.sum).join(', ')}. ${s_(it,'limit')} tested. Each test walks past all n numbers, so the time is O(n log(sum - max)), with O(1) extra space.`,{done:true});
+ Object.assign(st,{res:st.low,k:st.low,jars:deal(st.low).jars});
+ P([M('return low;')],`return low = ${st.low}: the parts ${parts(st.low).map(p=>`[${a.slice(p.a,p.a+p.len).join(', ')}]`).join(', ')} have sums ${sums(st.low)}. ${s_(it,'limit')} tested. Each test walks past all n numbers, so the time is O(n log(sum - max)), with O(1) extra space.`,{done:true});
  return S}
-function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,all=x?parts(x):[],team=x?all.slice(0,s.team===undefined?all.length:s.team):[],counting=team.length<all.length,fits=team.length<=k;
- const row=V.piles({sizes:a,groups:team,limit:x,turn:s.turn,every:V.free,name:i=>`a[${i}]=${a[i]}`,unit:'🍬',size:.66,max:34});
- let g=T(10,V.TOP,'candy','',12,0,'start')+(x?T(AX+AW,V.TOP,`limit ${x} · one outline = one child = one subarray`,AMB,12,1,'end'):'')+row.svg;
- g+=V.slots({label:'sums',items:team.map(p=>p.sum),limit:k,name:`k = ${k}`,w:44,kind:i=>i>=k?'danger':fits&&!counting?'success':'warning',
-  sum:team.length?counting?`${kids(team.length)} so far`:`${kids(team.length)}: ${verdict(x)}`:'',sumColor:counting?AMB:fits?'var(--text-success)':'var(--text-danger)'});
- g+=V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:v=>need(v)<=k,words:['too low','high enough'],hint:'click a limit to try it',aria:v=>`Try limit ${v}`});
- return {svg:g,actor:{at:row.at,faces:['🧒','😋',s.res===-1||team.length&&!counting&&!fits?'🤷':'🧒'],stops:row.stops}}}
-function cond(s){const x=s.k;if(!x||s.team===0)return '<i>children for a limit: take piles in order, call the next child when a pile does not fit</i>';
- if(s.turn!==undefined)return V.pill(`studentCount = ${s.c}`,'a')+V.pill(`allocatedPages = ${s.load} &lt;= ${x}`);
- const c=need(x);return V.pill(`students = ${c}`,'a')+'<i>&gt;</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c>k?'true: too low':'false: high enough',c>k?'d':'t')}
-const V=Observe.create({prefix:'sa',code,observations:OBS,draw,cond,
- views:[{key:'observe',tab:'1. Observe',build:observe,pace:5000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1600},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1600},{key:'many',tab:'Extra: k > n',build:()=>dry(MANY),pace:2000}],
- probe:(x,found)=>({lines:[C('if(allocatedPages + a[i] <= maxPages)'),C('return studentCount;')],msg:`Limit ${x}: the sums are ${parts(x).map(p=>p.sum).join(', ')}. That takes ${kids(need(x))}, and we have ${k}. ${need(x)>k?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer children, so ${BEST} is the answer.`:'That works. Is there a lower limit that works too?'}`}),
- vars:s=>V.free?[['limit',s.k],['children needed',s.k?need(s.k):undefined],['k',k]]:[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['allocatedPages',s.done?undefined:s.load],['studentCount',s.done?undefined:s.c],['k',k]]});
-const C=V.line,MAIN=C('int largestSubarraySumMinimized('),M=t=>C(t,MAIN);
+// A roll is as tall as its number, so the height of a jar's content is its sum and the limit is a line across all jars.
+const TABLE=80,FLOOR=340,TALL=165,WIDE=46,ROWS=112,WOOD='#9A6A43',CANDY=['#E0527E','#C9781A','#3B82D6','#8B62C9','#2E9E6B'],WHO=['🧒','👧','👦'];
+function roll(i,U){const v=a[i],h=v*U,w=WIDE/2,c=CANDY[i%CANDY.length],f=Math.min(1,h/17);
+ return Array.from({length:v},(_,q)=>`<rect x="${-w}" y="${-h/2+q*U+.6}" width="${WIDE}" height="${U-1.2}" rx="4" fill="${c}"/><rect x="${-w+4}" y="${-h/2+q*U+2.2}" width="${WIDE-8}" height="1.8" rx=".9" fill="#fff" opacity=".35"/>`).join('')
+  +`<g transform="translate(-9 ${-1.6*f}) scale(${f})"><g class="tk-smile">${Sprites.face('',{white:true})}</g><g class="tk-worry" opacity="0">${Sprites.face('sad',{white:true})}</g></g><text x="11" y="4" text-anchor="middle" style="fill:#fff;font-size:12px;font-weight:600">${v}</text>`}
+function draw(s){const {text:T,AX,AW,AMB}=V,x=s.k,free=V.free,given=free&&x?deal(x):{jars:s.jars||[],tries:s.tries||{}},{jars,tries}=given,act=s.act,U=Math.min(14,TALL/SUM);
+ const c=jars.length,out=jars.flat().length,all=out===n,over=c>k,judged=free?!!x:act==='cheer'||act==='shrug'||act==='count',won=s.done&&s.res!==-1||s.end;
+ const cols=Math.max(k,need(MAXA)),CW=AW/cols,mid=j=>AX+CW*(j+.5)+18,LX=AX+CW*k,X=i=>AX+AW/n*(i+.5),sum=j=>(jars[j]||[]).reduce((t,i)=>t+a[i],0),tall=i=>a[i]*U,owner=[];
+ // The array itself, with an outline around each part.
+ let base=T(10,V.TOP,'candy','',12,0,'start')+T(10,TABLE+29,'a','',12,0,'start')+T(10,FLOOR+20,'sums','',12,0,'start');
+ const note=!x||!c?x?[`limit ${x} per child`,AMB]:null:!all?out||act==='call'?[`${kids(c)} so far`,AMB]:null:judged||s.done?[`${kids(c)}: ${verdict(x)}`,over?'var(--text-danger)':'var(--text-success)']:[`${kids(c)} so far`,AMB];
+ if(note)base+=T(AX+AW,V.TOP,note[0],note[1],12,1,'end');
+ a.forEach((v,i)=>{const on=s.i===i;base+=`<rect x="${X(i)-22}" y="${TABLE+12}" width="44" height="26" rx="6" style="fill:var(--${on?'bg-accent':'surface-2'});stroke:var(--${on?'border-accent':'border-strong'})"/>`+T(X(i),TABLE+30,v,'var(--text-primary)',15,1)+(free?'':T(X(i),TABLE+55,`[${i}]`,'',11));
+  if(on)base+=`<path d="M${X(i)-4} ${TABLE+65}h8l-4 -6z" style="fill:var(--text-accent)"/>`+T(X(i),TABLE+77,'i','var(--text-accent)',12,1)});
+ jars.forEach((r,j)=>{if(!r.length)return;const l=X(r[0])-28,w=X(r[r.length-1])+28-l;base+=`<rect x="${l}" y="${TABLE+7}" width="${w}" height="36" rx="10" style="fill:none;stroke:${j>=k?'var(--text-danger)':AMB};stroke-width:1.5"/>`});
+ let under=`<rect x="${AX}" y="${TABLE}" width="${AW}" height="5" rx="2" fill="${WOOD}"/><rect x="${AX}" y="${FLOOR}" width="${AW}" height="5" rx="2" fill="${WOOD}"/>`,top='';
+ const things=[],pose=[];
+ for(let j=0;j<Math.max(k,c);j++){const m=mid(j),w=WIDE/2+6,h=TALL+4,late=j>=k,used=sum(j)>0,on=late?` data-on="kid${j}"`:'';
+  (jars[j]||[]).reduce((b,i)=>{owner[i]=j;pose[i]=[m,FLOOR-b*U-tall(i)/2];return b+a[i]},0);
+  under+=`<path${on} d="M${m-w} ${FLOOR-h}V${FLOOR-5}q0 4 4 4H${m+w-4}q4 0 4 -4V${FLOOR-h}" style="fill:var(--surface-2);fill-opacity:.55;stroke:${late?'var(--text-danger)':'var(--border-strong)'};stroke-width:1.5"/>`;
+  if(used)top+=`<g data-on="r${jars[j][jars[j].length-1]}">${T(m,FLOOR+20,x?`${sum(j)}/${x}`:sum(j),late?'var(--text-danger)':s.i!==undefined&&j===c-1?AMB:'var(--text-primary)',12,1)}</g>`}
+ a.forEach((v,i)=>{const h=tall(i),t=tries[i];
+  if(owner[i]!==undefined)under+=`<rect x="${X(i)-WIDE/2}" y="${TABLE-h}" width="${WIDE}" height="${h}" rx="4" style="fill:none;stroke:var(--border-strong);stroke-dasharray:3 3;opacity:.7"/>`;
+  let via;if(t!==undefined){const m=mid(t),b=sum(t),y=FLOOR-b*U-h/2;via=[[m,y,true]];
+   top+=`<g data-on="r${i}"><rect x="${m-WIDE/2}" y="${y-h/2}" width="${WIDE}" height="${h}" rx="4" style="fill:var(--bg-danger);stroke:var(--text-danger);stroke-dasharray:4 3"/>${T(m,y+4,free?`${b+v} &gt; ${x}`:`${b} + ${v}`,'var(--text-danger)',11,1)}${free?'':T(m,y-h/2-5,`${b+v} &lt;= ${x} ✗`,'var(--text-danger)',11,1)}</g>`}
+  const q=pose[i]||[X(i),TABLE-h/2];
+  things.push({id:`r${i}`,x:q[0],y:q[1],art:roll(i,U),via,tilt:8,after:i&&owner[i]!==undefined&&(free||!s.tries&&s.i===undefined)?`r${i-1}`:undefined,wait:i&&owner[i]!==undefined&&s.i===undefined?-280:0,hop:act==='big'&&v===MAXA?16:0})});
+ // The limit slides up and down, and lights up when a roll goes over it.
+ if(x)things.push({id:'limit',x:AX,y:FLOOR-x*U,lift:0,calm:true,art:`<line data-flash="${a.map((_,i)=>`r${i}`).join(' ')}" x1="0" y1="0" x2="${AW}" y2="0" style="stroke:${AMB};stroke-width:2;stroke-dasharray:7 4"/>`+T(10-AX,-5,'limit',AMB,11,0,'start')+T(10-AX,12,x,AMB,13,1,'start')});
+ for(let j=0;j<Math.max(k,c);j++){const late=j>=k,turn=s.i!==undefined&&j===c-1,none=act==='none'&&j>=c;
+  const mood=none||judged&&over&&act!=='count'&&late?'sad':won&&j<c||judged&&!over&&act!=='count'&&j<c?'happy':turn?'act':j<c?'':'asleep';
+  things.push({id:`kid${j}`,x:mid(j)-WIDE/2-30,y:FLOOR,art:G.actor(WHO[j%WHO.length],mood,30),op:mood==='asleep'?.55:1,bad:late||none,from:[AX+AW+30,FLOOR],lift:0,wait:late?450:0,hop:act==='call'&&!j||act==='count'&&j<c?9:0})}
+ top+=`<line data-flash="${Array.from({length:c},(_,j)=>`kid${j}`).join(' ')}" x1="${LX}" y1="${FLOOR-TALL}" x2="${LX}" y2="${FLOOR+8}" style="stroke:var(--text-pro);stroke-width:2"/>`+T(Math.min(LX,AX+AW-14),FLOOR-TALL-6,`k = ${k}`,'var(--text-pro)',12,1);
+ const v=G({key:V.view+a.join(),under,things,over:top,hop:act==='wave'?a.map((_,i)=>`r${i}`):undefined,party:won&&V.picked===undefined});
+ return {svg:base+v.svg+`<g transform="translate(0 ${ROWS})">${V.row(s,{label:'limit',sub:'need',values:limits,val:need,unit:'',good:q=>need(q)<=k,words:['too low','high enough'],hint:'click a limit to try it',aria:q=>`Try limit ${q}`})}</g>`,play:v.play}}
+function cond(s){if(s.test)return s.test;const x=s.k;if(!x||!V.free)return '<i>children for a limit: take rolls in order, call the next child when a roll does not fit</i>';
+ const c=need(x);return V.pill(kids(c),'a')+'<i>&lt;=</i>'+V.pill(`k = ${k}`,'p')+'<i>→</i>'+V.pill(c<=k?'true: high enough':'false: too low',c<=k?'t':'d')}
+const V=Observe.create({prefix:'sa',height:372+ROWS,code,observations:OBS,draw,cond,skip:{text:'Skip iteration',to:s=>s.chk},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN_CASE),pace:1900},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1900},{key:'many',tab:'Extra: k > n',build:()=>dry(MANY),pace:2000}],
+ probe:(x,found)=>({lines:[],msg:`Limit ${x}: the sums are ${sums(x)}. That takes ${kids(need(x))}, and we have ${k}. ${need(x)>k?'Too many. Try a higher limit.':x===BEST&&found>2?`That works. Limit ${BEST-1} is too low, and lower limits never need fewer children, so ${BEST} is the answer.`:'That works. Is there a lower limit that works too?'}`}),
+ vars:s=>V.free?[['limit',s.k],['children needed',s.k?need(s.k):undefined],['k',k]]:[['n',s.n],['k',k],['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['i',s.i],['allocatedPages',s.done?undefined:s.load],['studentCount',s.done?undefined:s.sc],['students',s.done?undefined:s.students]]});
+const C=V.line,MAIN=C('int largestSubarraySumMinimized('),M=t=>C(t,MAIN),G=stage(V);
 V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
