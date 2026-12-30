@@ -290,7 +290,7 @@ window.DRY_RUNS = [
         problems: [
           {
             id: 'row-with-max-1s',
-            name: 'Row with maximum number of 1s',
+            name: "Find row with maximum 1's",
             input: 'mat = [[0,0,0,1,1], [0,0,0,0,1], [0,1,1,1,1], [0,0,1,1,1]]; [[1,1,1], [0,0,1], [0,0,0]]; [[0,0], [0,0]]; [[0,0,1], [0,1,1], [0,1,1]]',
             approaches: [
               { href: 'row-with-max-1s-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n · m)' },

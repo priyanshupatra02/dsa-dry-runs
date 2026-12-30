@@ -1,4 +1,4 @@
-// Row with maximum number of 1s as an animated scene, used by its three pages. Load in <head> after observe.js,
+// Find row with maximum 1's as an animated scene, used by its three pages. Load in <head> after observe.js,
 // sprites.js, track.js and stage.js, and call it with the page's V: const A = acornRows(V).
 //
 // The matrix is a garden: a 1 is an acorn, a 0 is a leaf. The squirrel stands on the cell being looked at.
