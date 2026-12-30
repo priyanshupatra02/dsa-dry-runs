@@ -206,6 +206,7 @@
   // Folder names above a row, so "2d" or "binary" matches everything inside.
   const path = n => { const out = []; for (let d = n.parentElement.closest('details'); d; d = d.parentElement.closest('details')) out.push(d.querySelector(':scope > summary .label').textContent); return out.join(' '); };
   const hay = new Map(rows.map(r => [r, norm(path(r) + ' ' + r.textContent)]));
+  const names = new Map(rows.map(r => [r, norm(r.querySelector('.name').textContent)]));
   // Every clickable link currently on screen, in page order.
   const visibleLinks = () => [...document.querySelectorAll('#list a')].filter(a => a.offsetParent !== null);
   const saved = new Map(); // folder open state from before a search
@@ -214,17 +215,20 @@
     const terms = norm(q.value).trim().split(' ').filter(Boolean);
     const searching = terms.length > 0;
     const matches = s => terms.every(t => s.includes(t));
+    // Several words that all sit in a question's name ask for that question, not for everything in a folder.
+    const named = terms.length > 1 && rows.some(r => matches(names.get(r)));
     let shown = 0, first = null;
     for (const a of document.querySelectorAll('a.first')) a.classList.remove('first');
     for (const r of rows) {
-      const hit = matches(hay.get(r));
+      const hit = matches((named ? names : hay).get(r));
       r.closest('li').hidden = !hit;
       if (!hit) continue;
       shown++;
       if (!first) {
         // Prefer the approach the query names (e.g. "priority"), else the first link in the row.
         const links = r.matches('a') ? [r] : [...r.querySelectorAll('a')];
-        first = links.find(a => terms.some(t => norm(a.textContent).includes(t))) || links[0];
+        const rest = terms.filter(t => !names.get(r).includes(t)); // words the name does not explain
+        first = links.find(a => rest.some(t => norm(a.textContent).includes(t))) || links[0];
       }
     }
     // Deepest folders first, so a group's visibility is known before its topic's.
