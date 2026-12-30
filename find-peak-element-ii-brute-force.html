@@ -65,14 +65,20 @@ function dry(mat){const N=mat.length,M=mat[0].length,S=[],st={known:4,mat,hist:[
  const R=st.pos;
  P(['return ans;'],`return ans = [${R.join(', ')}]. ${st.maxi} is the largest value, so it beats ${nbrs(mat,...R).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. Every cell was looked at once: O(n × m).`,{res:`[${R.join(', ')}]`,done:true});
  return S}
+// Right of the matrix: the biggest so far, or the comparison with the four neighbours.
+const TX=472,TY=72;
 function draw(s){
- const free=V.free,mat=free?BIG:s.mat,N=mat.length,W=mat[0].length,inside=!free&&!s.done&&s.row<N&&s.col<W,best=!free&&s.pos&&s.pos[0]>=0?s.pos:undefined;
+ const T=V.text,free=V.free,mat=free?BIG:s.mat,N=mat.length,W=mat[0].length,inside=!free&&!s.done&&s.row<N&&s.col<W,best=!free&&s.pos&&s.pos[0]>=0?s.pos:undefined;
  const spot=free?(s.k===undefined?undefined:cell(s.k)):s.done?s.pos:undefined,around=spot?nbrs(mat,...spot):[],more=spot?around.filter(o=>o.v>mat[spot[0]][spot[1]]):[],is=(at,r,c)=>!!at&&at[0]===r&&at[1]===c,at=spot||(inside?[s.row,s.col]:[!free&&s.row<N?s.row:undefined]);
- return M({key:`${V.view} ${mat}`,mat,row:at[0],col:at[1],hit:spot&&!more.length?spot:undefined,done:s.done,
+ const v=spot&&mat[spot[0]][spot[1]],up=s.test&&s.test.up;let notes='',y=free?48:TY+68;const note=(t,c,b)=>{notes+=T(TX-25,y,t,c,b?14:12,b,'start');y+=22};
+ if(!free){notes+=T(TX-25,TY-46,'biggest so far','var(--text-primary)',12,1,'start')+M.slot(TX,TY,'maxi',V.AMB);if(!s.done){note(!s.pos?'':`ans = [${s.pos.join(', ')}]`);note(`numbers checked: ${s.looked} of ${N*W}`)}}
+ if(spot&&!s.trip){note(more.length?`${v} is not a peak`:`${v} is a peak`,more.length?V.AMB:'var(--text-success)',1);around.forEach(o=>note(`${o.n}: ${o.out?'nothing there':`${o.v} ${o.v>v?'>':'<'} ${v}, ${o.v>v?'bigger':'smaller'}`}`,o.v>v?V.AMB:''))}
+ if(s.trip){note('4 → 5 → 9','var(--text-success)',1);note('the biggest changes 2 times')}
+ return M({key:`${V.view} ${mat}`,mat,notes,row:at[0],col:at[1],hit:spot&&!more.length?spot:undefined,done:s.done,
   kind:(r,c)=>is(spot,r,c)?'danger':is(best,r,c)?'accent':'',
   // A number that was checked and lost is out. At the end the neighbours of the peak show again.
   gone:(r,c)=>free?false:s.done?!around.some(o=>o.r===r&&o.c===c):r*W+c<s.looked&&!(inside&&r===s.row&&c===s.col),
-  look:inside?[s.row,s.col]:free&&spot&&(more.length||s.trip)?spot:undefined,via:s.trip?[[0,0],[0,2]]:undefined,
+  look:inside?[s.row,s.col]:free&&spot&&(more.length||s.trip)?spot:undefined,lookKind:s.trip?'success':'',things:({copy,bounce})=>[...(best?[copy(`m${best.join('-')}`,...best,TX,TY,{kind:s.done?'success':'accent'})]:[]),...(inside&&s.test.k==='cell'&&!up?[bounce(s.row,s.col,TX+58,TY)]:[])],via:s.trip?[[0,0],[0,2]]:undefined,
   arrows:more.map(o=>[spot,[o.r,o.c]]),pick:free?{cells:true,name:(r,c)=>`Compare ${mat[r][c]} with its neighbours`}:undefined,
   legend:[...(free?[]:[['accent','biggest so far']]),['danger','not a peak'],['success','a peak']].filter(l=>free||l[0]!=='danger')})}
 function cond(s){const {pill}=V,t=s.test;

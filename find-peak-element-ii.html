@@ -110,16 +110,35 @@ function dry(x){use(x);const S=[],st={known:4,looked:[]};
  }
  return S}
 // Red: the biggest of its column but no peak. The arrow goes to its bigger neighbour.
-function draw(s){const free=V.free,c0=s.k,lo=free?s.lo:s.low||0,hi=free?s.hi:s.high===undefined?m-1:s.high,scan=!free&&s.i!==undefined&&!s.over;
- const top=c0===undefined?undefined:free?topRow(c0):s.row!==undefined?s.row:s.index>=0?s.index:undefined,judged=top!==undefined&&(free?!!s.sides:!!(s.cmp||s.done)),peak=judged&&way(c0)==='peak';
- const past=s.looked.filter(c=>c!==c0||judged).filter(c=>way(c)!=='peak'),cols=[];
+// Right of the matrix: the biggest of the column between its left and right neighbour, where to go, and the columns checked so far.
+const TX=[472,554,636],TY=72,HY=212;
+function draw(s){const T=V.text,free=V.free,c0=s.k,lo=free?s.lo:s.low||0,hi=free?s.hi:s.high===undefined?m-1:s.high,scan=!free&&s.i!==undefined&&!s.over;
+ const top=c0===undefined?undefined:free?topRow(c0):s.row!==undefined?s.row:s.index>=0?s.index:undefined,v=top===undefined?undefined:mat[top][c0],judged=v!==undefined&&(free?!!s.sides:!!(s.cmp||s.done)),peak=judged&&way(c0)==='peak';
+ const left=free?judged?side(top,c0-1):undefined:s.left,right=free?judged?side(top,c0+1):undefined:s.right;
+ const past=s.looked.filter(c=>c!==c0||judged).filter(c=>way(c)!=='peak'),checked=s.looked.filter(c=>c!==c0||(free?judged:s.cmp==='else'||s.done)),cols=[];
  if(!free){if(s.low!==undefined)cols.push({id:'low',c:s.low});if(s.high!==undefined)cols.push({id:'high',c:s.high});
   // mid runs from low to high and settles half way.
   if(c0!==undefined)cols.push({id:'mid',c:c0,from:s.low,via:s.aim&&s.low<s.high?[s.high]:[]})}
- return M({key:`${V.view} ${mat}`,mat,cols,col:c0,row:scan?s.i:top,rowName:scan?`i = ${s.i}`:undefined,hit:peak?[top,c0]:undefined,done:s.done,
+ const mid=`m${top}-${c0}`,r_=`r${top}-${c0+1}`,on=(id,t)=>`<g data-on="${id}">${t}</g>`;
+ let notes=T(TX[1],TY-46,c0===undefined?'':s.call||v===undefined?`column ${c0}: biggest so far`:`biggest in column ${c0}`,'var(--text-primary)',12,1)
+  +(s.call?'':M.slot(TX[0],TY,'left')+M.slot(TX[2],TY,'right'))+M.slot(TX[1],TY,s.call?'maxi':free?'biggest':'mat[row][mid]',V.AMB)
+  +T(TX[0]-25,HY-36,`columns checked: ${checked.length}, at most ${most}`,'',11,0,'start');
+ for(let i=0;i<most;i++)notes+=M.slot(TX[i],HY,'');
+ let over=checked.map((c,i)=>on(`h${c}`,T(TX[i],HY+42,way(c)==='peak'?'a peak':`go ${way(c)}`,way(c)==='peak'?'var(--text-success)':'',11))).join('');
+ // Each sign shows as soon as its neighbour is there.
+ const sign=(q,id,x,flip)=>q===undefined?'':on(id,T(x,TY+6,q>v===!flip?'>':'<',q>v?V.AMB:'var(--text-secondary)',17,1));
+ if(v!==undefined)over+=sign(left,`l${top}-${c0-1}`,(TX[0]+TX[1])/2)+sign(right,r_,(TX[1]+TX[2])/2,true);
+ if(judged){const w=way(c0);over+=on(r_,T(TX[1],TY+68,peak?`both smaller: ${v} is a peak`:w==='left'?`← ${left} > ${v}: go left`:`${right} > ${v}: go right →`,peak?'var(--text-success)':V.AMB,13,1))}
+ return M({key:`${V.view} ${mat}`,mat,cols,col:c0,row:scan?s.i:top,rowName:scan?`i = ${s.i}`:undefined,hit:peak?[top,c0]:undefined,done:s.done,notes,over,
   kind:(r,c)=>past.includes(c)&&topRow(c)===r?'danger':r===top&&c===c0?'accent':'',gone:(r,c)=>c<lo||c>hi,
-  look:scan?[s.i,c0]:top!==undefined&&!peak?[top,c0]:undefined,via:free&&s.scan?mat.map((_,r)=>[r,c0]):undefined,
+  look:scan?[s.i,c0]:v!==undefined&&(!peak||free&&s.scan)?[top,c0]:undefined,lookKind:peak?'success':'',via:free&&s.scan?mat.map((_,r)=>[r,c0]):undefined,
   arrows:past.map(c=>[[topRow(c),c],[topRow(c),c+(way(c)==='left'?-1:1)]]),
+  things:({copy,bounce,empty})=>{const list=[],nb=(q,id,c,x,after)=>{if(q!==undefined)list.push(q===NO?empty(id,free?'none':'INT_MIN',top,c,x,TY,{after}):copy(id,top,c,x,TY,{after}))};
+   if(v!==undefined)list.push(copy(mid,top,c0,TX[1],TY,{kind:peak?'success':judged?'danger':'accent'}));
+   if(scan&&!(s.test[0]>s.test[1]))list.push(bounce(s.i,c0,TX[1]+58,TY));
+   nb(left,`l${top}-${c0-1}`,c0-1,TX[0],mid);nb(right,r_,c0+1,TX[2],free?`l${top}-${c0-1}`:mid);
+   checked.forEach((c,i)=>list.push(copy(`h${c}`,topRow(c),c,TX[i],HY,{kind:way(c)==='peak'?'success':'danger',after:r_,...(c===c0?{from:[TX[1],TY]}:{})})));
+   return list},
   pick:free?{name:(_,c)=>`Find the biggest number of column ${c}`}:undefined,
   legend:[['accent','biggest in col'],['danger','not a peak'],['success','a peak']]})}
 function cond(s){const p=V.pill,c=s.k;
