@@ -94,11 +94,12 @@ shared/book-shelf.js           Animated books, desks and limit strip of the book
 shared/gas-road.js             Animated road, stations, car and measuring tapes of the gas station problem, used by its three pages
 shared/track.js                Flights, landings, shakes and hops for the animated scenes: used by book-shelf.js, gas-road.js and cow-field.js
 shared/tape.js                 Measuring tape for the scenes drawn to scale: gas-road.js and cow-field.js
-shared/stage.js                Animated scenes from a list of things: they fly, land, shake and hop between steps. Used by most Observe pages and by the six files below
+shared/stage.js                Animated scenes from a list of things: they fly, land, shake and hop between steps. Used by most Observe pages and by the seven files below
 shared/stairs.js               An array as a staircase with a character that jumps from step to step: rotated arrays, floor and ceil, single element
 shared/mountain.js             An array as a mountain range with a goat and flags, used by both Find peak element pages
 shared/two-cuts.js             Two sorted rows of cards cut at one wall, used by the median and the kth element of two sorted arrays
-shared/grid.js                 A matrix with things and a character moving on it, used by both Matrix median pages and Find peak element II brute force
+shared/grid.js                 A matrix with things and a character moving on it, used by both Matrix median pages
+shared/tiles.js                A matrix of coloured tiles with gliding low / mid / high and row pointers and a tray to compare tiles, used by both Find peak element II pages
 shared/acorn-rows.js           Matrix of acorns and leaves with a squirrel, trays and a flag, used by the three Find row with maximum 1's pages
 shared/share-out.js            Things shared out to people under a limit line: split array (candy rolls) and painter's partition (boards)
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root, Nth root and matrix median pages
