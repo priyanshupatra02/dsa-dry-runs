@@ -7,7 +7,7 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="matrix-median" data-prefix="mmb">
-<h2 class="sr-only">Find the median of a matrix with sorted rows by putting all values in one list. First an observation view: a penguin lays the numbers in one line and sorts them. Then a line-by-line dry run, on an odd and on an even count of values.</h2>
+<h2 class="sr-only">Find the median of a matrix with sorted rows by putting all values in one list. First an observation view: the numbers go in one line and get sorted. Then a line-by-line dry run, on an odd and on an even count of values.</h2>
 </div>
 <script>
 const code=`#include <bits/stdc++.h>
@@ -43,7 +43,7 @@ const OBS=[
  {t:'It works, but it is wasteful',d:'Every number is copied and sorted. That the rows were sorted already is never used.'},
 ];
 function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
- O(undefined,'Nine numbers in three rows, and each row is sorted from left to right. The penguin 🐧 wants the median: the number in the middle when all nine stand in order. Click a number to see its place, or press Next for a guided tour.');
+ O(undefined,'Nine numbers in three rows, and each row is sorted from left to right. Find the median: the number in the middle when all nine stand in order. Click a number to see its place, or press Next for a guided tour.');
  O(undefined,'Put the rows behind each other in one line. 1, 3, 5 is fine, but then comes a 2. Observation 1: every row is sorted for itself, but the rows are not sorted against each other.',{known:1,now:0,line:'rows'});
  O(undefined,'So sort the line: 1, 2, 3, 3, 5, 6, 6, 9, 9. Equal numbers just stand side by side. Observation 2: one line has one order, and every number gets a place in it.',{known:2,now:1,line:'sorted'});
  O(2,'The 5 has 4 numbers before it and 4 after it. Observation 3: that is the middle, so 5 is the median.',{known:3,now:2});
@@ -88,7 +88,6 @@ function draw(s){
  const flat=!free?s.flat:s.k!==undefined||s.line==='sorted'?inOrder(mat):s.line==='rows'?inRows(mat):[],pos=free&&s.k!==undefined?place(s.k):-1,mid=n>>1;
  const dip=free&&s.line==='rows'&&s.k===undefined?3:s.dip,party=free?s.end&&V.picked===undefined:s.done&&!s.luck;
  const tone=i=>i===dip?'danger':free?pos<0?'':i===pos?(i===mid?'success':'warning'):i<pos?'accent':'pro':s.done&&i===s.mid?(s.luck?'warning':'success'):s.push&&i===flat.length-1?'accent':'';
- const row=free?(s.k===undefined?N-1:Math.floor(s.k/W)):s.r!==undefined?s.r:flat.length?N-1:0;
  let h='';
  // The line: a slot for every number, and its place in the list.
  if(free?flat.length:s.has){h+=T(54,FY-42,free?'all numbers in one line':`flattened${s.sorted?' (sorted)':''} · size ${flat.length}`,'',12,0,'start');
@@ -102,11 +101,10 @@ function draw(s){
  else{if(s.r!==undefined)note(`row = matrix[${s.r}] = ${list(s.row)}`,V.AMB,1);if(s.val!==undefined)note(`val = ${s.val}`,'var(--text-accent)',1);
   if(!s.sorted&&flat.length)note(`copied ${flat.length} of ${n} values`);if(s.sorted){note('sorted: rows mixed into one order');note('labels show each value’s cell')}
   if(s.done){note(`code returns flattened[${s.mid}] = ${s.res}`,s.luck?'var(--text-warning)':'var(--text-success)',1);if(s.luck)note('even count: outside constraints','var(--text-warning)',1)}}
- notes.forEach(([t,c,b],i)=>{h+=T(54+W*CW+74,34+i*22,t,c,b?13:12,b,'start')});
+ notes.forEach(([t,c,b],i)=>{h+=T(54+W*CW+30,34+i*22,t,c,b?13:12,b,'start')});
  const g=M({key:`${mat}`,mat,cw:CW,ch:CH,kind:(r,c)=>free?(r*W+c===s.k?tone(pos):''):r*W+c<s.copied?'accent':'',ring:s.ring,row:s.r,pick:free?(r,c)=>`Look at ${mat[r][c]}`:undefined,party,h:FY+80,
   things:({X,Y})=>[...flat.map((f,i)=>({id:`${f.r}-${f.c}`,x:bx(i),y:FY,from:[X(f.c),Y(f.r)],lift:s.push?20:26,tilt:8,ms:s.push?420:560,wait:free&&!s.end?i*30:0,bad:i===dip,
-    art:`<rect x="${-w/2+3}" y="-17" width="${w-6}" height="34" rx="6" style="${stairs.paint(tone(i))}"/>`+T(0,6,f.v,tone(i)?`var(--text-${tone(i)})`:'var(--text-primary)',16,1)+(free?'':T(0,31,`[${f.r}][${f.c}]`,'var(--text-muted)',10))})),
-   {id:'who',x:54+W*CW+32,y:Y(row)+17,art:G.actor('🐧',dip>0?'sad':party||pos===mid&&free?'happy':s.push?'act':'',21),lift:16,bad:dip>0,hop:s.push||s.sortStep||pos>=0?7:0}]});
+    art:`<rect x="${-w/2+3}" y="-17" width="${w-6}" height="34" rx="6" style="${stairs.paint(tone(i))}"/>`+T(0,6,f.v,tone(i)?`var(--text-${tone(i)})`:'var(--text-primary)',16,1)+(free?'':T(0,31,`[${f.r}][${f.c}]`,'var(--text-muted)',10))}))]});
  return {svg:h+g.svg,play:g.play,height:FY+80}}
 function cond(s){const {pill}=V;
  if(V.free){if(s.k===undefined)return '<i>one line → sort it → take the middle one</i>';const p=place(s.k);return pill(`${p} before, ${8-p} after`,p===4?'t':'w')+`<i>→ ${p===4?'the median':'not the middle'}</i>`}
@@ -116,7 +114,7 @@ const V=Observe.create({prefix:'mmb',code,observations:OBS,draw,cond,
  probe:k=>{const p=place(k),v=OB[Math.floor(k/3)][k%3];return {end:false,line:'sorted',msg:`${v} stands in place ${p+1} of 9: ${p} before it and ${8-p} after it. ${p===4?'Just as many on both sides, so this is the median.':`Not the middle, the median stands further to the ${p<4?'right':'left'}.`}`}},
  vars:s=>{if(V.free){const p=s.k===undefined?undefined:place(s.k);return [['number',p===undefined?undefined:inOrder(OB)[p].v],['before it',p],['after it',p===undefined?undefined:8-p]]}
   return [['row',s.row&&list(s.row)],['val',s.val],['flattened.size()',s.has?s.flat.length:undefined],['n',s.n],['n / 2',s.mid],['flattened[n / 2]',s.mid===undefined?undefined:s.flat[s.mid].v]]}});
-const L=V.line,G=stage(V),M=grid(V);
+const L=V.line,M=grid(V);
 V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>

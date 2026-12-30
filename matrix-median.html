@@ -7,7 +7,7 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="matrix-median" data-prefix="mm">
-<h2 class="sr-only">Find the median of a matrix with sorted rows without sorting it. First an observation view: guess a number, and a penguin counts row by row how many are not bigger. Then a line-by-line dry run of the binary search on the value, on two matrices.</h2>
+<h2 class="sr-only">Find the median of a matrix with sorted rows without sorting it. First an observation view: guess a number and count row by row how many are not bigger. Then a line-by-line dry run of the binary search on the value, on two matrices.</h2>
 </div>
 <script>
 const code=`#include <bits/stdc++.h>
@@ -86,7 +86,7 @@ const OBS=[
  {t:'Take the first one with enough',d:'The count only grows at a number of the matrix, so the first good guess is one of them.'},
 ];
 function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
- O(undefined,'15 numbers in three sorted rows. The penguin 🐧 wants the median: the one with 7 before it and 7 after it, when all stand in order. Putting them in one line and sorting works, but can they stay where they are? Click a number in the strip to guess, or press Next for a guided tour.');
+ O(undefined,'15 numbers in three sorted rows. Find the median: the one with 7 before it and 7 after it, when all stand in order. Putting them in one line and sorting works, but can they stay where they are? Click a number in the strip to guess, or press Next for a guided tour.');
  O(15,'Guess 15. It is not even in the matrix, but we can count: 5 + 5 + 0 = 10 numbers are 15 or smaller. That is more than 7, so the median is among them. Observation 1: count, and the guess is either too small or good.',{known:1,now:0});
  O(15,'The count is quick, too. Every row is sorted, so the small numbers stand in front and one fence splits the row. Halving finds the place of the fence. Observation 2: nothing has to be sorted or copied.',{known:2,now:1});
  O(8,'Guess 8: 5 + 1 + 0 = 6. Only 6 numbers, so the median must be bigger, and every guess below 8 is out as well. Observation 3: a bigger guess never counts fewer, so each count drops half of the guesses.',{known:3,now:2});
@@ -139,14 +139,13 @@ function dry(mat){const S=[],N=mat.length,W=mat[0].length,st={known:4,mat,rows:[
  const a=st.low;Object.assign(st,{k:undefined,rows:[],se:undefined,cnt:undefined});
  P([L('return low;',FM)],`return low = ${a}. low moved up only past values whose count was too small, and high moved down past values with enough, so low ends on the smallest value with more than ${req} values ≤ it: the value at sorted index ${req}, which is ${a}. ${a} is always a value from the matrix, even though many of the mid values tried were not. Time O(log(max − min) · n · log m): about log₂(${vmax} − ${vmin}) rounds, each with one binary search per row. Extra space O(1), against O(n·m) for the brute force’s copy and sort.`,{res:a,done:true});
  return S}
-const num=v=>v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':v,GX=84,CW=44,CH=40,SY=196;
+const num=v=>v===IMAX?'INT_MAX':v===IMIN?'INT_MIN':v,GX=64,CW=44,CH=40,SY=196;
 function draw(s){
  const free=V.free,T=V.text,mat=free?OB:s.mat,N=mat.length,W=mat[0].length,x=s.k,rows=free?(x===undefined?[]:upTo(mat,x)):s.rows,u=s.ub,req=(N*W)>>1,vmax=Math.max(...mat.flat());
  const total=sum(rows),said=free?x!==undefined:!!s.dec,good=free?total>req:s.dec==='high',party=free?s.end&&V.picked===undefined:s.done,ans=free?(s.end?x:undefined):s.res;
- const cur=u?s.ci:s.edge,rest=free?(x===undefined?0:N-1):cur!==undefined?cur:s.done?mat.findIndex(R=>R.includes(ans)):x===undefined?0:N-1;
  const from=u&&!s.ubDone?rows.length:-1;
  let h='';
- if(rows.length&&!said)h+=T(GX,GX+70,`cnt = ${rows.join(' + ')}${rows.length>1?` = ${total}`:''}${s.req===undefined?'':` · req = ${s.req}`}`,'',12,0,'start');
+ if(rows.length&&!said)h+=T(GX,154,`cnt = ${rows.join(' + ')}${rows.length>1?` = ${total}`:''}${s.req===undefined?'':` · req = ${s.req}`}`,'',12,0,'start');
  // The guesses. Red: too few numbers up to it, green: enough.
  h+=numberStrip({n:vmax,y:SY,label:free?'guess':'value',mid:x,hit:ans,fade:s.done,...(free?{pick:v=>`Guess ${v}`,tone:v=>s.all||V.seen.has(v)?fits(v)?'success':'danger':''}
   :s.low===undefined||s.low===IMAX?{}:{low:s.low,high:s.high,below:'danger',above:'success',...(s.lh?{}:{tone:()=>''})})});
@@ -159,13 +158,11 @@ function draw(s){
   for(const [t,c,k] of [['low',lo,'accent'],['high',hi,'accent'],...(m?[['mid',m.at,'']]:[]),['ans',u.ans,'success']]){const q=put[c]=(put[c]||0)+1;h+=T(rx(c),60+q*14,t,k?`var(--text-${k})`:V.AMB,11,1)}
   if(s.ubDone)h+=T(RX,146,`row ${s.ci}: ${u.ans} value${u.ans===1?'':'s'} ≤ ${x}`,'var(--text-accent)',12,1,'start')}
  const text=free?`${rows.join(' + ')} = ${total}, ${good?'more than':total===req?'only':'fewer than'} ${req}`:`${s.se} ${good?'>':'≤'} ${req}: ${good?'enough':'too few'}`;
- const g=M({key:`${mat}`,mat,x:GX,cw:CW,ch:CH,row:u?s.ci:undefined,party,h:310,over:said?stairs.say(V,GX+W*CW/2,GX+56,text,good?'success':'danger'):'',
+ const g=M({key:`${mat}`,mat,x:GX,cw:CW,ch:CH,row:u?s.ci:undefined,party,h:310,over:said?stairs.say(V,GX+W*CW/2,140,text,good?'success':'danger',`n${N-1}`):'',
   kind:(r,c)=>{const v=mat[r][c];return ans!==undefined&&v===ans?'success':s.edge===r&&(c===0||c===W-1)?'accent':x!==undefined&&r<rows.length&&v<=x?'accent':''},hit:(r,c)=>mat[r][c]===ans,
   things:({Y})=>{const things=[],step=free?300:0,line=(r,f)=>things.push({id:`f${r}`,x:GX+f*CW,y:Y(r),lift:0,ms:320,wait:r*step,calm:true,art:`<rect x="-2.5" y="-20" width="5" height="40" rx="2.5" style="fill:${V.AMB}"/>`});
    rows.forEach((f,r)=>{line(r,f);things.push({id:`n${r}`,x:GX+W*CW+28,y:Y(r),from:[GX+f*CW,Y(r)],wait:r*step+(free?120:0),lift:18,hop:s.ubDone&&r===s.ci?6:0,art:`<rect x="-14" y="-14" width="28" height="28" rx="14" style="${stairs.paint('accent')}"/>`+T(0,5,f,'var(--text-accent)',14,1)})});
    if(from>=0)line(from,u.ans);
-   const at=r=>[36,Y(r)+17];
-   things.push({id:'who',x:36,y:at(rest)[1],via:free&&x!==undefined&&!s.end?mat.slice(0,-1).map((_,r)=>at(r)):[],lift:free?8:14,ms:300,tilt:6,art:G.actor('🐧',said&&!good?'sad':party||said?'happy':s.ubDone||s.edge!==undefined?'act':'',21),bad:said&&!good,hop:s.ubDone||s.edge!==undefined||said&&good?7:0});
    return things}});
  return {svg:h+g.svg,play:g.play}}
 function cond(s){const {pill}=V;
@@ -180,7 +177,7 @@ const V=Observe.create({prefix:'mm',code,observations:OBS,draw,cond,height:310,s
   const u=s.ub,m=s.ubm;
   return u?[['x',s.k],['arr[mid]',m&&s.mat[s.ci][m.at]],['ans',u.ans],['low',m?m.lo:u.lo],['mid',m&&m.at],['high',m?m.hi:u.hi],['i',s.ci],['cnt',s.cnt],['req',s.req]]
    :[['low',s.low===undefined?undefined:num(s.low)],['mid',s.k],['high',s.high===undefined?undefined:num(s.high)],['cnt',s.cnt],['smallEqual',s.se],['req',s.req]]}});
-const L=V.line,G=stage(V),M=grid(V);
+const L=V.line,M=grid(V);
 V.start();
 </script></div><script src="shared/problems.js"></script>
 <script src="shared/dry-run.js"></script>
