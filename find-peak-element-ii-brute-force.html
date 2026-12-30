@@ -7,7 +7,7 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="find-peak-element-ii" data-prefix="pgb">
-<h2 class="sr-only">Find a peak in a matrix by looking for its largest value. First an observation view: a coloured tile is compared with its neighbours. Then a line-by-line dry run of the scan, on two matrices.</h2>
+<h2 class="sr-only">Find a peak in a matrix by looking for its largest value. First an observation view: a number is compared with its neighbours. Then a line-by-line dry run of the scan, on two matrices.</h2>
 </div>
 <script>
 const code=`//BRUTE APPROACH - finding the largest element
@@ -38,15 +38,15 @@ const cell=k=>[Math.floor(k/6),k%6],bigger=k=>{const [r,c]=cell(k);return nbrs(B
 const OBS=[
  {t:'Up to four neighbours decide',d:'Above, below, left and right. One bigger neighbour is enough, and it is no peak.'},
  {t:'The biggest one is always a peak',d:'Nothing in the whole matrix is bigger, so no neighbour can be either.'},
- {t:'One frame finds the biggest',d:'Go over the tiles once, and move the frame whenever a bigger one comes.'},
- {t:'But every tile is visited',d:'There are more peaks than one, and any of them would do. So this does more than needed.'},
+ {t:'One pass finds the biggest',d:'Go over the numbers once and remember the biggest so far.'},
+ {t:'But every number is visited',d:'There are more peaks than one, and any of them would do. So this does more than needed.'},
 ];
 function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
- O(undefined,'24 tiles, and a warmer colour means a bigger number. Find a peak: a tile bigger than the ones above, below, left and right of it. Outside the matrix there is nothing. Two neighbours are never equal, and any peak will do. Click a tile to compare it with its neighbours, or press Next for a guided tour.');
+ O(undefined,'24 numbers. Find a peak: a number bigger than the ones above, below, left and right of it. Outside the matrix there is nothing. Two neighbours are never equal, and any peak will do. Click a number to compare it with its neighbours, or press Next for a guided tour.');
  O(1,'Try the 2 in the top row. The 4 on the left, the 5 on the right and the 9 below are all bigger. Observation 1: one bigger neighbour is enough to say no.',{known:1,now:0});
- O(7,'Now the 9. No tile in the whole matrix is bigger, so its neighbours can’t be bigger either. Observation 2: the biggest tile is always a peak.',{known:2,now:1});
- O(7,'So nobody has to compare neighbours. Go over the tiles row by row with one frame: it goes to 4, then 5, then 9, and stays there. Observation 3: one frame finds the biggest.',{known:3,now:2,trip:true});
- O(7,'That took a look at all 24 tiles, although the 4 in the corner is a peak too. Observation 4: any peak will do, so there must be a shorter way. That is the optimal page. Press Next to watch the code.',{known:4,now:3,end:true});
+ O(7,'Now the 9. No number in the whole matrix is bigger, so its neighbours can’t be bigger either. Observation 2: the biggest number is always a peak.',{known:2,now:1});
+ O(7,'So nobody has to compare neighbours. Go over the numbers row by row and remember the biggest so far: 4, then 5, then 9, and nothing beats that. Observation 3: one pass finds the biggest.',{known:3,now:2,trip:true});
+ O(7,'That took a look at all 24 numbers, although the 4 in the corner is a peak too. Observation 4: any peak will do, so there must be a shorter way. That is the optimal page. Press Next to watch the code.',{known:4,now:3,end:true});
  return S}
 function dry(mat){const N=mat.length,M=mat[0].length,S=[],st={known:4,mat,hist:[],looked:0};
  const P=(ts,msg,x)=>S.push({...st,msg,lines:ts.map(t=>L(t)),hist:st.hist.slice(),...x});
@@ -65,25 +65,16 @@ function dry(mat){const N=mat.length,M=mat[0].length,S=[],st={known:4,mat,hist:[
  const R=st.pos;
  P(['return ans;'],`return ans = [${R.join(', ')}]. ${st.maxi} is the largest value, so it beats ${nbrs(mat,...R).map(o=>`${o.n} ${o.v}`).join(', ')}: a peak. Every cell was looked at once: O(n × m).`,{res:`[${R.join(', ')}]`,done:true});
  return S}
-// maxi and its tile, right of the matrix.
-const TX=520,TY=92,H=292;
 function draw(s){
- const free=V.free,T=V.text,mat=free?BIG:s.mat,N=mat.length,W=mat[0].length,inside=!free&&!s.done&&s.row<N&&s.col<W,best=!free&&s.pos&&s.pos[0]>=0?s.pos:undefined;
- const spot=free?(s.k===undefined?undefined:cell(s.k)):s.done?s.pos:undefined,compare=spot&&!s.trip,v=spot&&mat[spot[0]][spot[1]],around=compare?nbrs(mat,...spot):[],no=around.some(o=>o.v>v),up=s.test&&s.test.up;
- const by=(r,c)=>around.find(q=>q.r===r&&q.c===c),me=(r,c)=>!!spot&&spot[0]===r&&spot[1]===c;
- let h='',y=free?40:TY+84;const note=(t,c,b)=>{h+=T(free?450:TX-58,y,t,c,b?14:12,b,'start');y+=22};
- if(!free){h+=M.slot(TX,TY,s.maxi===undefined?'maxi':`maxi = ${s.maxi}`,V.AMB)+T(TX,TY-54,'biggest so far','var(--text-primary)',13,1);
-  if(!s.done){note(best?`ans = [${best.join(', ')}]`:s.pos?'ans = [-1, -1]':'');note(`tiles checked: ${s.looked} of ${N*W}`)}}
- if(compare){note(no?`${v} is not a peak`:`${v} is a peak`,no?V.AMB:'var(--text-success)',1);around.forEach(o=>note(`${o.n}: ${o.out?'nothing there':`${o.v} ${o.v>v?'>':'<'} ${v}`}`,o.v>v?V.AMB:''))}
- if(s.trip){note('4 → 5 → 9','var(--text-success)',1);note('the frame moves 2 times')}
- const g=M({key:`${V.view} ${mat}`,mat,keyY:H-10,h:H,party:s.done,
-  pick:free?{cells:true,name:(r,c)=>`Compare ${mat[r][c]} with its neighbours`}:undefined,
-  cols:!free&&s.col<W?[{id:'mid',text:'col',c:s.col}]:[],rows:!free&&!s.done&&s.row<N?[{id:'row',text:'row',r:s.row}]:[],
-  size:(r,c)=>!free&&!s.done&&r*W+c>=s.looked?.8:me(r,c)&&compare?(no?1:1.16):by(r,c)?(by(r,c).v>v?1.08:.84):1,
-  hop:(r,c)=>inside&&r===s.row&&c===s.col?6:compare&&by(r,c)&&by(r,c).v>v?9:0,
-  best:spot?{at:spot,good:!no,via:s.trip?[[0,0],[0,2]]:undefined}:best?{at:best}:undefined,
-  things:({copy,bounce})=>[...(best?[copy(`m${best.join('-')}`,...best,TX,TY,{after:'best'})]:[]),...(inside&&s.test.k==='cell'&&!up?[bounce(s.row,s.col,TX+62,TY)]:[])]});
- return {svg:h+g.svg,play:g.play,height:H}}
+ const free=V.free,mat=free?BIG:s.mat,N=mat.length,W=mat[0].length,inside=!free&&!s.done&&s.row<N&&s.col<W,best=!free&&s.pos&&s.pos[0]>=0?s.pos:undefined;
+ const spot=free?(s.k===undefined?undefined:cell(s.k)):s.done?s.pos:undefined,around=spot?nbrs(mat,...spot):[],more=spot?around.filter(o=>o.v>mat[spot[0]][spot[1]]):[],is=(at,r,c)=>!!at&&at[0]===r&&at[1]===c,at=spot||(inside?[s.row,s.col]:[!free&&s.row<N?s.row:undefined]);
+ return M({key:`${V.view} ${mat}`,mat,row:at[0],col:at[1],hit:spot&&!more.length?spot:undefined,done:s.done,
+  kind:(r,c)=>is(spot,r,c)?'danger':is(best,r,c)?'accent':'',
+  // A number that was checked and lost is out. At the end the neighbours of the peak show again.
+  gone:(r,c)=>free?false:s.done?!around.some(o=>o.r===r&&o.c===c):r*W+c<s.looked&&!(inside&&r===s.row&&c===s.col),
+  look:inside?[s.row,s.col]:free&&spot&&(more.length||s.trip)?spot:undefined,via:s.trip?[[0,0],[0,2]]:undefined,
+  arrows:more.map(o=>[spot,[o.r,o.c]]),pick:free?{cells:true,name:(r,c)=>`Compare ${mat[r][c]} with its neighbours`}:undefined,
+  legend:[...(free?[]:[['accent','biggest so far']]),['danger','not a peak'],['success','a peak']].filter(l=>free||l[0]!=='danger')})}
 function cond(s){const {pill}=V,t=s.test;
  if(V.free){if(s.k===undefined)return '<i>is any neighbour bigger?</i>';const b=bigger(s.k);return pill(b.length?`bigger: ${b.map(o=>o.v).join(', ')}`:'no neighbour is bigger',b.length?'w':'t')+`<i>→ ${b.length?'no peak':'a peak'}</i>`}
  if(!t)return '<i>the largest value in the matrix is always a peak</i>';
@@ -91,7 +82,7 @@ function cond(s){const {pill}=V,t=s.test;
 const V=Observe.create({prefix:'pgb',code,observations:OBS,draw,cond,skip:{text:'Skip to next row',to:s=>s.test&&s.test.k==='row'||s.done},
  views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(BIG),pace:1600},{key:'ex2',tab:'Example 2: 3 × 3',build:()=>dry(EX2),pace:1600}],
  table:{head:['#','row','col','old maxi','new maxi'],rows:s=>s.hist},
- probe:k=>{const [r,c]=cell(k),v=BIG[r][c],b=bigger(k),where={top:'above',bottom:'below',left:'on the left',right:'on the right'};return {end:false,trip:false,msg:`This tile is ${v}. ${b.length?`${b.map(o=>`${o.v} ${where[o.n]}`).join(' and ')} ${b.length>1?'are':'is'} bigger, so this is not a peak.`:`No neighbour is bigger, so this is a peak${v===9?', and the biggest of all':', although it is not the biggest of all'}.`}`}},
+ probe:k=>{const [r,c]=cell(k),v=BIG[r][c],b=bigger(k),where={top:'above',bottom:'below',left:'on the left',right:'on the right'};return {end:false,trip:false,msg:`This number is ${v}. ${b.length?`${b.map(o=>`${o.v} ${where[o.n]}`).join(' and ')} ${b.length>1?'are':'is'} bigger, so this is not a peak.`:`No neighbour is bigger, so this is a peak${v===9?', and the biggest of all':', although it is not the biggest of all'}.`}`}},
  vars:s=>V.free?[['row',s.k===undefined?undefined:cell(s.k)[0]],['column',s.k===undefined?undefined:cell(s.k)[1]],['value',s.k===undefined?undefined:BIG[cell(s.k)[0]][cell(s.k)[1]]]]
   :[['n',s.n],['m',s.m],['row',s.row],['col',s.col],['mat[row][col]',s.row<s.n&&s.col<s.m?s.mat[s.row][s.col]:undefined],['maxi',s.maxi],['ans[0]',s.pos&&s.pos[0]],['ans[1]',s.pos&&s.pos[1]]]});
 const L=V.line,M=tiles(V);

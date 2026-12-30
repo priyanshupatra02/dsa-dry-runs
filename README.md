@@ -99,7 +99,7 @@ shared/stairs.js               An array as a staircase with a character that jum
 shared/mountain.js             An array as a mountain range with a goat and flags, used by both Find peak element pages
 shared/two-cuts.js             Two sorted rows of cards cut at one wall, used by the median and the kth element of two sorted arrays
 shared/grid.js                 A matrix with things and a character moving on it, used by both Matrix median pages
-shared/tiles.js                A matrix of coloured tiles with gliding low / mid / high and row pointers and a tray to compare tiles, used by both Find peak element II pages
+shared/tiles.js                A plain matrix with state colours, arrows and gliding low / mid / high pointers, used by both Find peak element II pages
 shared/acorn-rows.js           Matrix of acorns and leaves with a squirrel, trays and a flag, used by the three Find row with maximum 1's pages
 shared/share-out.js            Things shared out to people under a limit line: split array (candy rolls) and painter's partition (boards)
 shared/number-strip.js         Strip of the numbers 1 to n with a ruler and low / mid / high, used by the square root, Nth root and matrix median pages
