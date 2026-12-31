@@ -1,0 +1,92 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Z-Score</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script><script src="shared/mark-bars.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="z-score" data-prefix="zs">
+<h2 class="sr-only">Z-Score by trying every x from 1 to n. First an observation view on [62, 69, 79, 85, 45] with k = 20: the marks are bars, and a line at x times k rises across them. Then a line-by-line dry run of the code on [45, 60, 70, 80, 90, 95] with k = 10, on Example 1 and on Example 2.</h2>
+</div>
+<script>
+const code=`#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    // Function to calculate the Z-score based on the marks and threshold multiplier k
+    int ZScore(vector<int>& marks, int k) {
+        int n = marks.size();
+        int z = 0;
+
+        // Iterate over all possible Z-scores from 1 to n
+        for (int x = 1; x <= n; x++) {
+            int threshold = x * k;  // Calculate the threshold for current Z-score
+            int count = 0;
+
+            // Count how many marks are greater than or equal to the threshold
+            for (int mark : marks) {
+                if (mark >= threshold) {
+                    count++;
+                }
+            }
+
+            // If count of marks greater than or equal to the threshold is greater than or equal to x,
+            // update the Z-score
+            if (count >= x) {
+                z = x;
+            }
+        }
+
+        return z;  // Return the calculated Z-score
+    }
+};`;
+const MAIN={marks:[45,60,70,80,90,95],k:10},EX1={marks:[62,69,79,85,45],k:20},EX2={marks:[93,64,91,85],k:45};
+let marks,K,n,last;
+const list=a=>`[${a.join(', ')}]`,enough=x=>marks.filter(m=>m>=x*K).length,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+function use(c){marks=c.marks;K=c.k;n=last=marks.length}
+const OBS=[
+ {t:'x sets two things',d:'How many subjects are needed, and how high the line x * k is.'},
+ {t:'A bigger x is harder twice',d:'More subjects needed, and a higher line to reach. Once an x fails, every bigger x fails too.'},
+ {t:'x never passes n',d:'x subjects are needed and there are only n, so trying 1 to n is enough.'},
+ {t:'Count once per x',d:'n values of x with n marks each: O(n^2). Keep the last x that works.'},
+];
+function observe(){use(EX1);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`Marks in ${n} subjects and k = ${K}. The Z-Score is the biggest x for which at least x subjects have at least x * k marks. How do we find it? Click an x to try it, or press Next for a guided tour.`);
+ O(2,'Try x = 2: at least 2 subjects need 2 * 20 = 40 or more. All 5 reach the line, so 2 works. Observation 1: x says how many subjects are needed and also how high the line is.',{known:1,now:0});
+ O(4,'Try x = 4: the line goes up to 80 and only 85 reaches it. 1 subject, but 4 are needed. Too few. Observation 2: with a bigger x the line is higher and more subjects are needed, so x = 5 has to fail as well.',{known:2,now:1});
+ O(5,'x = 5 needs all 5 subjects at 100, and none is there. x = 6 would need 6 subjects, but there are only 5. Observation 3: no x above the number of subjects can work.',{known:3,now:2});
+ O(3,'Try x = 3: the line is at 60. 62, 69, 79 and 85 reach it: 4 subjects, 3 needed. Enough, and 4 was not, so the Z-Score is 3. Observation 4: count for each x and keep the last one that works. Press Next to watch the code do it.',{known:4,now:3,all:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4};
+ const P=(lines,msg,x)=>S.push({...st,lines,msg,...x});
+ P([L('int ZScore(')],`marks = ${list(marks)} and k = ${K}. Find the biggest x for which at least x marks are x * ${K} or more.`);
+ st.n=n;P([L('int n = marks.size();')],`n = ${n} subjects, so x can be ${n} at most.`);
+ st.top=0;P([L('int z = 0;')],'z = 0: no x has worked yet.');
+ for(let x=1;x<=n;x++){const t=x*K;Object.assign(st,{k:x,threshold:t,line:true,count:0,j:undefined,ptr:undefined});
+  P([L('for (int x = 1'),L('int threshold = x * k;'),L('int count = 0;')],`x = ${x}: threshold = ${x} * ${K} = ${t}, and count starts at 0. At least ${s_(x,'mark')} must be ${t} or more.`,{head:true});
+  st.ptr='mark';marks.forEach((m,j)=>{const up=m>=t;st.j=j;if(up)st.count++;
+   P([L('for (int mark : marks)'),L('if (mark >= threshold)'),...(up?[L('count++;')]:[])],up?`mark = ${m}: ${m} >= ${t}, so count = ${st.count}.`:`mark = ${m}: below ${t}, so count stays ${st.count}.`,{test:[m,t],up})});
+  st.ptr=undefined;const ok=st.count>=x;if(ok)st.top=x;
+  P([L('if (count >= x)'),...(ok?[L('z = x;')]:[])],ok?`count = ${st.count} >= x = ${x}: enough, so z = ${x}.`:`count = ${st.count} is less than x = ${x}: too few, so z stays ${st.top}.${x<n?' No bigger x can work either, but this code tries them all.':''}`,{cmp:true});
+ }
+ Object.assign(st,{k:undefined,threshold:undefined,line:false,count:undefined,j:undefined});
+ P([L('for (int x = 1')],`x = ${n+1}: ${n+1} <= ${n} is false, so the loop ends.`);
+ P([L('return z;')],`return z = ${st.top}. ${n} values of x with ${n} marks each: O(n^2) time and O(1) extra space. Working x values come first and failing ones after, so a binary search on x would need only O(n * log(n)).`,{done:true,res:st.top,hit:st.top});
+ return S}
+function cond(s){const p=V.pill;
+ if(V.free){if(s.k===undefined)return '<i>do at least x subjects reach x * k?</i>';const c=enough(s.k);return p(`count &gt;= x → ${c} &gt;= ${s.k}`,c>=s.k?'t':'w')+`<i>→ ${c>=s.k?'enough':'too few'}</i>`}
+ if(s.test)return p(`mark &gt;= threshold → ${s.test[0]} &gt;= ${s.test[1]}`,s.test[0]>=s.test[1]?'t':'d');
+ if(s.cmp)return p(`count &gt;= x → ${s.count} &gt;= ${s.k}`,s.count>=s.k?'t':'w')+`<i>→ ${s.count>=s.k?`z = ${s.k}`:'too few'}</i>`;
+ return '<i>for each x, count the marks on or above x * k</i>'}
+const V=Observe.create({prefix:'zs',code,observations:OBS,draw:s=>B({marks,k:K,last,s,ans:'z'}),cond,skip:{text:'Skip iteration',to:s=>s.head||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1800},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1800},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1800}],
+ probe:x=>{const c=enough(x);return {msg:`x = ${x}: the line is at ${x} * ${K} = ${x*K}. ${s_(c,'subject')} ${c===1?'is':'are'} on or above it, and ${x} ${x===1?'is':'are'} needed. ${c<x?`Too few, so the Z-Score is below ${x}.`:x<last&&enough(x+1)>x?'Enough. Does a bigger x work too?':`Enough, and the next x is not, so ${x} is the Z-Score.`}`}},
+ vars:s=>V.free?[['x',s.k],['line x * k',s.k===undefined?undefined:s.k*K],['count',s.k===undefined?undefined:enough(s.k)]]
+  :[['x',s.k],['threshold',s.threshold],['count',s.count],['mark',s.test?s.test[0]:undefined],['z',s.top],['n',s.n]]});
+const L=V.line,B=markBars(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

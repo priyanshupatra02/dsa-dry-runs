@@ -1,0 +1,91 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Neighbours within k distance (Linear Search)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="neighbours-within-k-distance" data-prefix="nb">
+<h2 class="sr-only">Neighbours within k distance with linear search. First an observation view on [10, 3, 6, 9, 4] with k = 4: compare a number with all others and see how many looks that takes. Then a line-by-line dry run of the two loops on [1, 5, 9, 12, 15] with k = 4, on Example 1 and on Example 2.</h2>
+</div>
+<script>
+const code=`//linear search
+class Solution {
+public:
+    vector<int> neighboursWithKDistance(vector<int>& nums, int k) {
+        int n = nums.size();
+        vector<int> ans(nums.size(), 0);
+        //iterating x
+        for(int x = 0; x < n; x++){
+            //iterating y
+            for(int y = 0; y < n; y++){
+                if((nums[y] - k) <= nums[x] && nums[x] <= (nums[y] + k)){
+                    ans[x]++;
+                }
+            }
+        }
+
+        return ans;
+    }
+};`;
+const MAIN={nums:[1,5,9,12,15],k:4},EX1={nums:[1,4,7,8,9],k:3},EX2={nums:[10,3,6,9,4],k:4};
+let nums,K,n;
+function use(c){nums=c.nums;K=c.k;n=nums.length}
+const near=(i,j)=>Math.abs(nums[i]-nums[j])<=K,friends=i=>nums.filter((_,j)=>near(i,j)),count=i=>friends(i).length,list=a=>`[${a.join(', ')}]`;
+const OBS=[
+ {t:'Neighbours fill one range',d:'x is a neighbour of y when it lies between y - k and y + k.'},
+ {t:'Every number counts itself',d:'It is 0 away from itself, so no count is ever below 1.'},
+ {t:'It works both ways',d:'When a is a neighbour of b, b is a neighbour of a. Two loops look at each such pair twice.'},
+ {t:'n looks for each number',d:'That makes n * n looks, O(n^2). Sorting first needs far fewer: see the optimal approach.'},
+];
+function observe(){use(EX2);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`${n} numbers and k = ${K}. For each number, count its neighbours: all numbers that are at most ${K} away from it, itself included. The direct way: compare it with every number. Click a number to see its neighbours, or press Next for a guided tour.`);
+ O(0,'Take 10 and look at all 5 numbers. Its neighbours lie between 10 - 4 = 6 and 10 + 4 = 14: 10, 6 and 9, so the count is 3. Observation 1: one range decides who is a neighbour.',{known:1,now:0});
+ O(1,'Take 3: its range is -1 to 7. In it are 3, 6 and 4, again 3 neighbours. One of them is 3 itself. Observation 2: a number is always in its own range.',{known:2,now:1});
+ O(2,'Take 6: all 5 numbers are at most 4 away. 6 counts 10, and before that 10 counted 6. Observation 3: being neighbours works both ways, so this pair is looked at twice.',{known:3,now:2});
+ O(3,`Take 9: 10, 6 and 9 make 3. Every number needs ${n} looks, so all of them need ${n} x ${n} = ${n*n}. Observation 4: twice as many numbers means four times as many looks. Press Next to watch the code do it.`,{known:4,now:3});
+ return S}
+function dry(c){use(c);const S=[],st={known:4};
+ const P=(lines,msg,x)=>S.push({...st,counts:st.counts&&st.counts.slice(),lines,msg,...x});
+ P([L('vector<int> neighboursWithKDistance(')],`nums = ${list(nums)} and k = ${K}. For each number, count the numbers at most ${K} away from it, itself included.`);
+ st.n=n;P([L('int n = nums.size();')],`n = ${n} numbers.`);
+ st.counts=nums.map(()=>0);P([L('vector<int> ans(')],`ans has ${n} places, all 0. ans[x] will count the neighbours of nums[x].`);
+ nums.forEach((v,x)=>{Object.assign(st,{x,k:x,y:undefined});
+  P([L('for(int x = 0')],`x = ${x}: count the neighbours of nums[${x}] = ${v}. y will go over all ${n} numbers.`,{head:true});
+  nums.forEach((w,y)=>{const a=w-K<=v,b=v<=w+K;st.y=y;if(a&&b)st.counts[x]++;
+   P([L('for(int y = 0'),L('if((nums[y] - k)'),...(a&&b?[L('ans[x]++;')]:[])],`y = ${y}: the range of nums[${y}] = ${w} is ${w-K} to ${w+K}. ${a&&b?`${v} is in it, so ans[${x}] goes up to ${st.counts[x]}.${x===y?' This is the number itself.':''}`:`${v} is ${a?'above':'below'} it, so ${w} is not a neighbour.`}`,{test:[a,b]})})});
+ Object.assign(st,{x:undefined,k:undefined,y:undefined});
+ P([L('for(int x = 0')],`x = ${n}: ${n} < ${n} is false, so the loop ends.`);
+ P([L('return ans;')],`return ${list(st.counts)}. It took ${n} x ${n} = ${n*n} looks, so the time is O(n^2). Besides ans there is no extra space.`,{done:true,res:list(st.counts)});
+ return S}
+// Top: the numbers, with the frame on nums[x] and y walking below. Bottom: the count under each number.
+const NY=36,RY=166;
+function draw(s){const T=V.text,{X,W,box,cell,label,DASH}=C,free=V.free,i=s.k,on=i!==undefined,counts=free?nums.map((_,j)=>V.seen.has(j)||j===i?count(j):undefined):s.counts,upto=free?n-1:s.y===undefined?-1:s.y;
+ let h=label(NY,free?'numbers':'nums')+T(X(n)-W/2,NY+5,`k = ${K}`,'var(--text-primary)',13,1,'start');
+ nums.forEach((v,j)=>{const seen=on&&j<=upto,yes=seen&&near(i,j);
+  h+=(free?'':T(X(j),NY-34,j,j===i?V.AMB:'var(--text-muted)',11,j===i))+`<g${free?` data-k="${j}" role="button" tabindex="0" aria-label="Show the neighbours of ${v}"`:''} style="opacity:${seen&&!yes?.4:1}">${cell(X(j),NY,v,yes?'accent':'')}</g>`});
+ const c=free?i:s.y;if(c!==undefined)h+=T((X(0)+X(n-1))/2,NY+88,`${free?`range of ${nums[c]}`:`range of nums[y] = ${nums[c]}`}: ${nums[c]-K} to ${nums[c]+K}`,V.AMB,12,1);
+ if(counts){h+=label(RY,free?'neighbours':'ans');nums.forEach((_,j)=>{h+=box(X(j),RY,W,DASH)+(!free&&!counts[j]?T(X(j),RY+6,0,'var(--text-muted)',15):'')})}
+ const things=[];
+ if(on)things.push(C.frame(i,NY));
+ if(!free&&s.y!==undefined)things.push(C.pointer('y',s.y,NY+56,{from:0}));
+ if(s.done)h+=nums.map((_,j)=>cell(X(j),RY,counts[j],'success')).join('')+C.ring(RY,n);
+ else if(counts)counts.forEach((v,j)=>{if(v)things.push({id:`c${j}`,x:X(j),y:RY,art:cell(0,0,v,'success'),from:[X(free?j:s.y??j),NY],lift:14,tilt:0,after:free?'look':'y',hop:!free&&j===i&&s.test&&s.test[0]&&s.test[1]?6:0})});
+ const g=G({key:V.view,things});
+ return {svg:h+V.legend([['accent','neighbour'],['success','count']],X(0)-W/2,210)+g.svg,play:g.play}}
+function cond(s){
+ if(V.free)return s.k===undefined?'<i>which numbers are at most k away?</i>':V.pill(`${nums[s.k]-K} &lt;= x &lt;= ${nums[s.k]+K}`,'t')+`<i>→ ${Observe.and(friends(s.k))}</i>`;
+ if(!s.test)return '<i>compare every number with every number</i>';
+ const v=nums[s.x],w=nums[s.y];
+ return V.both([[`${w} - ${K} &lt;= ${v}`,s.test[0]],[`${v} &lt;= ${w} + ${K}`,s.test[1]]],'a neighbour','not a neighbour')}
+const V=Observe.create({prefix:'nb',code,observations:OBS,draw,cond,height:228,skip:{text:'Skip iteration',to:s=>s.head||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1800},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1800},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1800}],
+ probe:i=>{const f=friends(i),c=f.length;return {msg:`${nums[i]}: its range is ${nums[i]} - ${K} = ${nums[i]-K} to ${nums[i]} + ${K} = ${nums[i]+K}. ${c===n?`All ${n} numbers are in it`:`In it: ${Observe.and(f)}`}, so ${nums[i]} has ${c} neighbours, itself included. That took ${n} looks.`}},
+ vars:s=>V.free?[['number',s.k===undefined?undefined:nums[s.k]],['range',s.k===undefined?undefined:`${nums[s.k]-K} to ${nums[s.k]+K}`],['neighbours',s.k===undefined?undefined:count(s.k)]]
+  :[['x',s.x],['nums[x]',s.x===undefined?undefined:nums[s.x]],['ans[x]',s.x===undefined?undefined:s.counts[s.x]],['y',s.y],['nums[y]',s.y===undefined?undefined:nums[s.y]],['k',K],['n',s.n]]});
+const L=V.line,G=stage(V),C=cells(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

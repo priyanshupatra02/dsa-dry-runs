@@ -147,6 +147,15 @@ window.DRY_RUNS = [
               { href: 'single-element-sorted-array.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
             ],
           },
+          {
+            id: 'neighbours-within-k-distance',
+            name: 'Neighbours within k distance',
+            input: 'nums = [1, 5, 9, 12, 15], k = 4; [1, 4, 7, 8, 9], k = 3; [10, 3, 6, 9, 4], k = 4',
+            approaches: [
+              { href: 'neighbours-within-k-distance-linear-search.html', label: 'Brute Force Approach (Linear Search)', tab: 'Brute Force (Linear Search)', time: 'O(n²)' },
+              { href: 'neighbours-within-k-distance.html', label: 'Optimal Approach (Sorting + Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n)' },
+            ],
+          },
         ],
       },
       {
@@ -207,6 +216,15 @@ window.DRY_RUNS = [
             approaches: [
               { href: 'kth-missing-positive-number-brute-force.html', label: 'Brute Force Approach', tab: 'Brute Force', time: 'O(n)', input: 'arr = [2, 3, 4, 7, 11], k = 5; arr = [1, 2, 3, 4], k = 2; arr = [5, 7, 9], k = 3' },
               { href: 'kth-missing-positive-number.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(log n)' },
+            ],
+          },
+          {
+            id: 'z-score',
+            name: 'Z-Score',
+            input: 'marks = [45, 60, 70, 80, 90, 95], k = 10; [62, 69, 79, 85, 45], k = 20; [93, 64, 91, 85], k = 45',
+            approaches: [
+              { href: 'z-score-linear-search.html', label: 'Brute Force Approach (Linear Search)', tab: 'Brute Force (Linear Search)', time: 'O(n · max / k)' },
+              { href: 'z-score.html', label: 'Optimal Approach (Try x up to n)', tab: 'Optimal (x up to n)', time: 'O(n²)' },
             ],
           },
         ],

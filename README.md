@@ -30,6 +30,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Search in rotated sorted array - II | Ex 1: `nums = [7, 8, 1, 2, 3, 3, 3, 4, 5, 6], k = 3`<br>Ex 2: same nums, `k = 10`<br>Ex 3: same nums, `k = 7`<br>Duplicates: `nums = [3, 1, 2, 3, 3, 3, 3], k = 1` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/search-rotated-sorted-array-ii.html), O(log n), worst O(n), with an Observe view |
 | Find out how many times the array is rotated | Ex 1: `nums = [4, 5, 6, 7, 0, 1, 2, 3]`<br>Ex 2: `nums = [3, 4, 5, 1, 2]`<br>Ex 3: `nums = [4, 5, 1, 2]`<br>Right half sorted: `nums = [5, 1, 2, 3, 4]` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/find-out-how-many-times-the-array-is-rotated.html), O(log n), with an Observe view |
 | Single element in sorted array | Ex 1: `nums = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6]`<br>Ex 2: `nums = [1, 1, 3, 5, 5]`<br>Single is last: `nums = [1, 1, 2, 2, 3]`, with a [buggy version](https://priyanshupatra02.github.io/dsa-dry-runs/single-element-sorted-array.html#last-bug) to compare | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/single-element-sorted-array.html), O(log n), with an Observe view |
+| Neighbours within k distance | `nums = [1, 5, 9, 12, 15], k = 4`<br>Ex 1: `nums = [1, 4, 7, 8, 9], k = 3`<br>Ex 2: `nums = [10, 3, 6, 9, 4], k = 4` | 1. [Brute Force Approach (Linear Search)](https://priyanshupatra02.github.io/dsa-dry-runs/neighbours-within-k-distance-linear-search.html), O(n²), with an Observe view<br>2. [Optimal Approach (Sorting + Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/neighbours-within-k-distance.html), O(n log n), with an Observe view |
 
 ### Binary Search: On answers
 
@@ -42,6 +43,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Minimum days to make M bouquets | Ex 1: `nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3`<br>Too few roses: `nums = [1, 10, 3, 10, 2], m = 3, k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/minimum-days-to-make-m-bouquets.html), O(n log(max)), with an Observe view before the dry run |
 | Capacity to ship packages within D days | `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/capacity-to-ship-packages.html), O(n log(sum)), with an Observe view before the dry run |
 | Kth missing positive number | Ex 1: `arr = [2, 3, 4, 7, 11], k = 5`<br>After the array: `arr = [1, 2, 3, 4], k = 2`<br>Before the array (brute force only): `arr = [5, 7, 9], k = 3` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number-brute-force.html), O(n), with an Observe view<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number.html), O(log n), with an Observe view before the dry run |
+| Z-Score | `marks = [45, 60, 70, 80, 90, 95], k = 10`<br>Ex 1: `marks = [62, 69, 79, 85, 45], k = 20`<br>Ex 2: `marks = [93, 64, 91, 85], k = 45` | 1. [Brute Force Approach (Linear Search)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score-linear-search.html), O(n · max / k), with an Observe view<br>2. [Optimal Approach (Try x up to n)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score.html), O(n²), with an Observe view |
 
 ### Binary Search: FAQs
 
@@ -110,6 +112,8 @@ shared/two-arrays.js           Two arrays under each other with their pointers, 
 shared/drink-shelf.js          Fridge shelf and basket of Merge two sorted arrays, used by its three pages
 shared/fish-school.js          Fish row, hunting fish and count box of Reverse pairs, used by both of its pages
 shared/ghost-street.js         Houses and ghosts of Kth missing positive number, used by both of its pages
+shared/cells.js                Plain cells, frame and pointers for a 1D array, used by the neighbours and Z-Score pages
+shared/mark-bars.js            Marks as bars with the line x * k, used by both Z-Score pages
 shared/max-product.js          Maximum product subarray triangle, used by its three pages, and the steps of the two slower ones
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```

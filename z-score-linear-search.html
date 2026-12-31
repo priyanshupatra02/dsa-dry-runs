@@ -1,0 +1,84 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Z-Score (Linear Search)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script><script src="shared/mark-bars.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="z-score" data-prefix="zl">
+<h2 class="sr-only">Z-Score with a linear search up to the best mark divided by k. First an observation view on [62, 69, 79, 85, 45] with k = 20: the marks are bars, and a line at x times k rises across them until it passes the best mark. Then a line-by-line dry run of the code on [45, 60, 70, 80, 90, 95] with k = 10, on Example 1 and on Example 2.</h2>
+</div>
+<script>
+const code=`//Linear search - O(n^2)
+class Solution {
+public:
+    int ZScore(vector<int>& marks, int k) {
+        int n = marks.size();
+        int low = 1;
+        int high = ceil((*max_element(marks.begin(), marks.end())) / k);
+        int ans = 0;
+        for(int i = low; i <= high; i++){
+            int count = 0;
+            int x = i; //number of subjects we need
+            int total_marks =  k * x;
+            for(int j = 0; j < n; j++){
+                if(marks[j] >= total_marks) count++;
+            }
+            if(x <= count) ans = x;
+        }
+        return ans;
+    }
+};`;
+const MAIN={marks:[45,60,70,80,90,95],k:10},EX1={marks:[62,69,79,85,45],k:20},EX2={marks:[93,64,91,85],k:45};
+let marks,K,n,last;
+const list=a=>`[${a.join(', ')}]`,enough=x=>marks.filter(m=>m>=x*K).length,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const best=()=>Math.max(...marks);
+// The dry run shows exactly the x values from low to high.
+function use(c,wide){marks=c.marks;K=c.k;n=marks.length;last=wide||Math.floor(best()/K)}
+const OBS=[
+ {t:'x sets two things',d:'How many subjects are needed, and how high the line x * k is.'},
+ {t:'A bigger x is harder twice',d:'More subjects needed, and a higher line to reach. Once an x fails, every bigger x fails too.'},
+ {t:'The best mark is the limit',d:'A line above the best mark is reached by nobody. So x goes up to best mark / k, rounded down.'},
+ {t:'The limit can be far too big',d:'With high marks and a small k it is much more than n, yet x can never pass n. The optimal approach stops there.'},
+];
+function observe(){use(EX1,5);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`Marks in ${n} subjects and k = ${K}. The Z-Score is the biggest x for which at least x subjects have at least x * k marks. The direct way: try 1, 2, 3 and so on. But where can we stop? Click an x to try it, or press Next for a guided tour.`);
+ O(2,'Try x = 2: at least 2 subjects need 2 * 20 = 40 or more. All 5 reach the line, so 2 works. Observation 1: x says how many subjects are needed and also how high the line is.',{known:1,now:0});
+ O(4,'Try x = 4: the line goes up to 80 and only 85 reaches it. 1 subject, but 4 are needed. Too few. Observation 2: with a bigger x the line is higher and more subjects are needed, so every bigger x has to fail as well.',{known:2,now:1});
+ O(5,'x = 5: the line is at 100, above the best mark, 85. Nobody reaches it. Observation 3: 85 / 20 is 4 and a bit, so no x above 4 can work.',{known:3,now:2});
+ O(3,'Try x = 3: 62, 69, 79 and 85 reach 60. 4 subjects, 3 needed, so the Z-Score is 3. Observation 4: the limit comes from the marks, not from the number of subjects. With k = 1 this search would run up to x = 85, although 5 subjects never give more than 5. Press Next to watch the code do it.',{known:4,now:3,all:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4},hi=last,most=best();
+ const P=(lines,msg,x)=>S.push({...st,lines,msg,...x});
+ P([L('int ZScore(')],`marks = ${list(marks)} and k = ${K}. Find the biggest x for which at least x marks are x * ${K} or more.`);
+ st.n=n;P([L('int n = marks.size();')],`n = ${n} subjects.`);
+ st.lo=1;P([L('int low = 1;')],'low = 1: the smallest x to try.');
+ st.hi=hi;P([L('int high = ceil(')],`The best mark is ${most}, and ${most} / ${K} = ${hi}. Both are ints, so C++ drops the fraction before ceil sees it, and ceil changes nothing. That is fine: x = ${hi+1} would need ${(hi+1)*K} marks, and nobody has that. high = ${hi}.`,{best:true});
+ st.top=0;P([L('int ans = 0;')],'ans = 0: no x has worked yet.');
+ for(let x=1;x<=hi;x++){const t=x*K;Object.assign(st,{k:x,total:t,line:true,count:0,j:undefined,ptr:undefined});
+  P([L('for(int i = low'),L('int count = 0;'),L('int x = i;'),L('int total_marks =')],`i = ${x}, so x = ${x}: total_marks = ${K} * ${x} = ${t}, and count starts at 0. At least ${s_(x,'mark')} must be ${t} or more.`,{head:true});
+  st.ptr='j';marks.forEach((m,j)=>{const up=m>=t;st.j=j;if(up)st.count++;
+   P([L('for(int j = 0'),L('if(marks[j] >= total_marks)')],up?`j = ${j}: marks[${j}] = ${m} >= ${t}, so count = ${st.count}.`:`j = ${j}: marks[${j}] = ${m} is below ${t}, so count stays ${st.count}.`,{test:[m,t],up})});
+  st.ptr=undefined;const ok=x<=st.count;if(ok)st.top=x;
+  P([L('if(x <= count)')],ok?`x = ${x} <= count = ${st.count}: enough, so ans = ${x}.`:`x = ${x} is more than count = ${st.count}: too few, so ans stays ${st.top}.${x>n?` There are only ${n} subjects, so x = ${x} never had a chance.`:x<hi?' No bigger x can work either, but this code tries them all.':''}`,{cmp:true});
+ }
+ Object.assign(st,{k:undefined,total:undefined,line:false,count:undefined,j:undefined});
+ P([L('for(int i = low')],`i = ${hi+1}: ${hi+1} <= ${hi} is false, so the loop ends.`);
+ P([L('return ans;')],`return ans = ${st.top}. ${hi} values of x with ${n} marks each. The time is O(n * (best mark / k)), not O(n^2) as the first comment says: it depends on how big the marks are. Extra space is O(1).`,{done:true,res:st.top,hit:st.top});
+ return S}
+function cond(s){const p=V.pill;
+ if(V.free){if(s.k===undefined)return '<i>do at least x subjects reach x * k?</i>';const c=enough(s.k);return p(`count &gt;= x → ${c} &gt;= ${s.k}`,c>=s.k?'t':'w')+`<i>→ ${c>=s.k?'enough':'too few'}</i>`}
+ if(s.test)return p(`marks[j] &gt;= total_marks → ${s.test[0]} &gt;= ${s.test[1]}`,s.test[0]>=s.test[1]?'t':'d');
+ if(s.cmp)return p(`x &lt;= count → ${s.k} &lt;= ${s.count}`,s.count>=s.k?'t':'w')+`<i>→ ${s.count>=s.k?`ans = ${s.k}`:'too few'}</i>`;
+ return '<i>for each x, count the marks on or above x * k</i>'}
+const V=Observe.create({prefix:'zl',code,observations:OBS,draw:s=>B({marks,k:K,last,s,ans:'ans'}),cond,skip:{text:'Skip iteration',to:s=>s.head||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:1800},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:1800},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:1800}],
+ probe:x=>{const c=enough(x);return {msg:`x = ${x}: the line is at ${x} * ${K} = ${x*K}. ${s_(c,'subject')} ${c===1?'is':'are'} on or above it, and ${x} ${x===1?'is':'are'} needed. ${c<x?`Too few, so the Z-Score is below ${x}.`:x<last&&enough(x+1)>x?'Enough. Does a bigger x work too?':`Enough, and the next x is not, so ${x} is the Z-Score.`}`}},
+ vars:s=>V.free?[['x',s.k],['line x * k',s.k===undefined?undefined:s.k*K],['count',s.k===undefined?undefined:enough(s.k)]]
+  :[['x',s.k],['total_marks',s.total],['count',s.count],['j',s.ptr?s.j:undefined],['marks[j]',s.test?s.test[0]:undefined],['ans',s.top],['low',s.lo],['high',s.hi],['n',s.n]]});
+const L=V.line,B=markBars(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

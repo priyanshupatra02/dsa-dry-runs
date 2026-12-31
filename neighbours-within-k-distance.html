@@ -1,0 +1,131 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Neighbours within k distance</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="neighbours-within-k-distance" data-prefix="nk">
+<h2 class="sr-only">Neighbours within k distance with sorting and binary search. First an observation view on [10, 3, 6, 9, 4] with k = 4: see why the neighbours of a number stand together once the numbers are sorted, and why two ends are enough to count them. Then a line-by-line dry run of the code on [1, 5, 9, 12, 15] with k = 4, on Example 1 and on Example 2.</h2>
+</div>
+<script>
+const code=`#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    // Function to find the number of neighbors within k distance for each element
+    vector<int> neighboursWithKDistance(vector<int>& nums, int k) {
+        int n = nums.size();
+        vector<pair<int, int>> arr;  // {value, original index}
+
+        // Store each value along with its original index
+        for (int i = 0; i < n; i++) {
+            arr.push_back({nums[i], i});
+        }
+
+        sort(arr.begin(), arr.end());  // Sort by value to enable binary search
+
+        vector<int> res(n, 0);  // Initialize result vector with zeroes
+
+        // Traverse through each element in the array
+        for (int i = 0; i < n; i++) {
+            int val = nums[i];
+            int low = val - k, high = val + k;
+
+            // Find the range of elements within [low, high] using binary search
+            int left = lower_bound(arr.begin(), arr.end(), make_pair(low, -1)) - arr.begin();
+            int right = upper_bound(arr.begin(), arr.end(), make_pair(high, INT_MAX)) - arr.begin();
+
+            // The number of neighbors within k distance for nums[i]
+            res[i] = right - left;
+        }
+
+        return res;  // Return the result vector
+    }
+};`;
+const MAIN={nums:[1,5,9,12,15],k:4},EX1={nums:[1,4,7,8,9],k:3},EX2={nums:[10,3,6,9,4],k:4};
+let nums,K,n,order;
+// order: the original indexes in sorted order.
+function use(c){nums=c.nums;K=c.k;n=nums.length;order=nums.map((_,i)=>i).sort((a,b)=>nums[a]-nums[b]||a-b)}
+const at=p=>nums[order[p]],near=(i,j)=>Math.abs(nums[i]-nums[j])<=K,friends=i=>nums.filter((_,j)=>near(i,j)),count=i=>friends(i).length,list=a=>`[${a.join(', ')}]`;
+// Halving, as lower_bound and upper_bound do it: the first place where stop(value) holds, and the places looked at.
+function halve(stop){let first=0,len=n;const looks=[];while(len>0){const half=len>>1,mid=first+half;looks.push(mid);if(stop(at(mid)))len=half;else{first=mid+1;len-=half+1}}return {pos:first,looks}}
+const ends=i=>[halve(v=>v>=nums[i]-K),halve(v=>v>nums[i]+K)];
+const OBS=[
+ {t:'Neighbours fill one range',d:'x is a neighbour of y when it lies between y - k and y + k. The number itself always counts.'},
+ {t:'Sorted, they stand together',d:'In sorted order nothing outside the range can stand between two neighbours.'},
+ {t:'Two ends give the count',d:'Find the first number inside the range and the first one past it. Subtract their positions.'},
+ {t:'Halving finds each end',d:'Sort once, then two binary searches per number: O(n * log(n)) instead of n * n.'},
+];
+function observe(){use(EX2);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,sorted:S.length?S[S.length-1].sorted:false,...x});
+ O(undefined,`${n} numbers and k = ${K}. For each number, count its neighbours: all numbers that are at most ${K} away from it, itself included. Comparing every number with every number takes ${n} x ${n} = ${n*n} looks. Can we do with fewer? Click a number to see its neighbours, or press Next for a guided tour.`);
+ O(0,'Take 10. Its neighbours lie between 10 - 4 = 6 and 10 + 4 = 14. These are 10, 6 and 9, so the count is 3. Observation 1: the neighbours of a number are the numbers in one range.',{known:1,now:0});
+ O(1,'Take 3: its range is -1 to 7. In the given order the neighbours 3, 6 and 4 are scattered, with 9 in between, so every number has to be checked. Now sort: 3, 4 and 6 stand side by side. Observation 2: in sorted order the neighbours stand together.',{known:2,now:1,sorted:true});
+ O(3,'Take 9: its range is 5 to 13. The first number inside is 6, at position 2. No number is past 13, so the other end is position 5, just after the last number. 5 - 2 = 3 neighbours. Observation 3: only the two ends matter, not what is between them.',{known:3,now:2,sorted:true});
+ O(2,'Take 6: its range is 2 to 10, and all 5 numbers are in it. Sorted numbers allow binary search, so each end takes about log2(n) looks. Observation 4: sort once, then find two ends per number. Each count is written under its own number, in the given order. Press Next to watch the code do it.',{known:4,now:3,sorted:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4,arr:[],counts:undefined};
+ const P=(lines,msg,x)=>S.push({...st,arr:st.arr.slice(),counts:st.counts&&st.counts.slice(),lines,msg,...x});
+ const fill=L('for (int i = 0'),main=L('for (int i = 0',fill+1),shut=L('int right =');
+ P([L('vector<int> neighboursWithKDistance(')],`nums = ${list(nums)} and k = ${K}. For each number, count the numbers at most ${K} away from it, itself included.`);
+ st.n=n;P([L('int n = nums.size();')],`n = ${n} numbers.`);
+ st.made=true;P([L('vector<pair<int, int>> arr;')],'arr is an empty list of pairs {value, original index}.');
+ nums.forEach((v,i)=>{st.arr.push(i);P([fill,L('arr.push_back(')],`i = ${i}: push {${v}, ${i}} into arr. nums itself stays as it is.`,{i})});
+ const moved=order.some((o,p)=>o!==p);
+ st.arr=order.slice();P([L('sort(arr.begin()')],`Sort arr by value: ${order.map(o=>nums[o]).join(', ')}. ${moved?'Each pair keeps its original index.':'It was sorted already, so nothing moves.'} From now on binary search works on arr.`,{sorted:true});
+ st.sorted=true;st.counts=nums.map(()=>undefined);P([L('vector<int> res(n, 0);')],`res has ${n} places, all 0. res[i] will hold the count for nums[i], so the answers keep the order of nums.`);
+ nums.forEach((v,i)=>{const lo=v-K,hi=v+K,[a,b]=ends(i),l=a.pos,r=b.pos,looks=e=>Observe.and(e.looks.map(at));
+  Object.assign(st,{i,k:i,val:v,lo:undefined,hi:undefined,left:undefined,right:undefined});
+  P([main,L('int val = nums[i];')],`i = ${i}: val = nums[${i}] = ${v}. Count the neighbours of ${v}.`,{head:true});
+  st.lo=lo;st.hi=hi;P([L('int low = val - k')],`low = ${v} - ${K} = ${lo} and high = ${v} + ${K} = ${hi}. Every value from ${lo} to ${hi} is a neighbour. low and high are values here, not positions.`);
+  st.left=l;P([L('int left = lower_bound(')],`lower_bound halves arr: it looks at ${looks(a)}. The first value that is at least ${lo} is ${at(l)}, so left = ${l}.${i?'':' The -1 in the pair is smaller than every index, so a pair with the value low itself is not skipped.'}`,{looks:a.looks,end:'left'});
+  st.right=r;P([shut],`upper_bound halves arr: it looks at ${looks(b)}. ${r<n?`The first value above ${hi} is ${at(r)}, so right = ${r}.`:`No value is above ${hi}, so right = n = ${n}, just past the last pair.`}${i?'':' INT_MAX is bigger than every index, so pairs with the value high itself still count.'}`,{looks:b.looks,end:'right'});
+  st.counts[i]=r-l;P([L('res[i] = right - left;')],`res[${i}] = right - left = ${r} - ${l} = ${r-l}. The neighbours of ${v} are ${Observe.and(order.slice(l,r).map(o=>nums[o]))}.`,{got:true})});
+ Object.assign(st,{i:undefined,k:undefined,val:undefined,lo:undefined,hi:undefined,left:undefined,right:undefined});
+ P([main],`i = ${n}: ${n} < ${n} is false, so the loop ends. Every number has its count.`);
+ P([L('return res;')],`return ${list(st.counts)}. Sorting takes O(n * log(n)), and so do the two binary searches per number. arr needs O(n) extra space. The original index in each pair is stored but never read: the loop goes over nums, so sorting the plain values would be enough.`,{done:true,res:list(st.counts)});
+ return S}
+// Top: the numbers as given. Middle: the sorted ones, with left and right below. Bottom: the count under each given number.
+const NY=36,AY=146,RY=262;
+function draw(s){const T=V.text,{X,W,box,cell,label,DASH}=C,free=V.free,i=s.k,on=i!==undefined,side=X(n)-W/2;
+ const lo=free?on?nums[i]-K:undefined:s.lo,hi=free?on?nums[i]+K:undefined:s.hi,[left,right]=free&&on&&s.sorted?ends(i).map(e=>e.pos):[s.left,s.right];
+ const arr=free?s.sorted?order:[]:s.arr,row=free||s.made,counts=free?nums.map((_,j)=>V.seen.has(j)||j===i?count(j):undefined):s.counts,now=free?i:s.i;
+ let h=label(NY,free?'numbers':'nums')+T(side,NY+5,`k = ${K}`,'var(--text-primary)',13,1,'start');
+ nums.forEach((v,j)=>{h+=(free?'':T(X(j),NY-34,j,j===now?V.AMB:'var(--text-muted)',11,j===now))+`<g${free?` data-k="${j}" role="button" tabindex="0" aria-label="Show the neighbours of ${v}"`:''}>${cell(X(j),NY,v,free&&on&&near(i,j)?'accent':'')}</g>`});
+ if(lo!==undefined)h+=T((X(0)+X(n-1))/2,AY-48,`range of ${nums[i]}: ${lo} to ${hi}`,V.AMB,12,1);
+ // The sorted row: empty places first, the pairs fly in.
+ if(row){h+=label(AY,free?'in order':s.sorted?'arr (sorted)':'arr',free?'':'value, index');
+  for(let p=0;p<(s.sorted?n+1:n);p++)h+=box(X(p),AY,W,DASH)+(free&&!s.sorted?'':T(X(p),AY+42,p,'var(--text-muted)',11));
+  if(s.sorted)h+=T(X(n),AY+4,'end','var(--text-muted)',11)}
+ if(counts){h+=label(RY,free?'neighbours':'res');nums.forEach((_,j)=>{h+=box(X(j),RY,W,DASH)+(!free&&counts[j]===undefined?T(X(j),RY+6,0,'var(--text-muted)',15):'')})}
+ if(free?left!==undefined:s.got)h+=T(side,RY+5,`${free?'':'right - left = '}${right} - ${left} = ${right-left}`,'var(--text-primary)',12,1,'start');
+ const things=[];
+ if(now!==undefined)things.push(C.frame(now,NY));
+ arr.forEach((o,p)=>{const inside=left!==undefined&&right!==undefined&&p>=left&&p<right,out=left!==undefined&&p<left||right!==undefined&&p>=right;
+  things.push({id:`a${o}`,x:X(p),y:AY,op:out?.35:1,art:cell(0,0,nums[o],inside?'accent':'',free?undefined:o),from:[X(o),NY],lift:18,tilt:0,ms:460})});
+ // left starts at the front, right at the end, and both pass the places the search looks at.
+ const pointer=(id,p,from)=>{if(p!==undefined)things.push(C.pointer(id,p,AY+72,{from,via:s.end===id?s.looks:[],after:free?'look':undefined}))};
+ pointer('left',left,0);pointer('right',right,n);
+ if(s.looks)h+=[...new Set(s.looks)].map(p=>`<circle cx="${X(p)}" cy="${AY-W/2-8}" r="3" style="fill:${V.AMB}"/>`).join('');
+ if(s.done)h+=nums.map((_,j)=>cell(X(j),RY,counts[j],'success')).join('')+C.ring(RY,n);
+ else if(counts)counts.forEach((v,j)=>{if(v!==undefined)things.push({id:`c${j}`,x:X(j),y:RY,art:cell(0,0,v,'success'),from:left!==undefined?[(X(left)+X(right-1))/2,AY]:[X(j),NY],lift:14,tilt:0,after:free&&left!==undefined?'right':'look'})});
+ const g=G({key:V.view,things});
+ return {svg:h+V.legend([['accent','neighbour'],['success','count'],...(free?[]:[[`fill:${V.AMB}`,'looked at']])],X(0)-W/2,306)+g.svg,play:g.play}}
+function cond(s){const p=V.pill;
+ if(V.free)return s.k===undefined?'<i>which numbers are at most k away?</i>':p(`${nums[s.k]-K} &lt;= x &lt;= ${nums[s.k]+K}`,'t')+`<i>→ ${Observe.and(friends(s.k))}</i>`;
+ if(s.end==='left')return p(`first value &gt;= ${s.lo} → ${at(s.left)}`,'t')+`<i>→ left = ${s.left}</i>`;
+ if(s.end==='right')return p(`first value &gt; ${s.hi} → ${s.right<n?at(s.right):'none'}`,s.right<n?'t':'w')+`<i>→ right = ${s.right}</i>`;
+ if(s.got)return p(`right - left → ${s.right} - ${s.left}`,'t')+`<i>→ res[${s.i}] = ${s.right-s.left}</i>`;
+ return '<i>sort once, then find both ends of the range with binary search</i>'}
+const V=Observe.create({prefix:'nk',code,observations:OBS,draw,cond,height:324,skip:{text:'Skip iteration',to:s=>s.head||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6000},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:2200},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:2200},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:2200}],
+ probe:i=>{const f=friends(i),c=f.length;return {msg:`${nums[i]}: its range is ${nums[i]} - ${K} = ${nums[i]-K} to ${nums[i]} + ${K} = ${nums[i]+K}. ${c===n?`All ${n} numbers are in it`:`In it: ${Observe.and(f)}`}, so ${nums[i]} has ${c} neighbours, itself included.`}},
+ vars:s=>V.free?[['number',s.k===undefined?undefined:nums[s.k]],['range',s.k===undefined?undefined:`${nums[s.k]-K} to ${nums[s.k]+K}`],['neighbours',s.k===undefined?undefined:count(s.k)]]
+  :[['i',s.i],['val',s.val],['k',K],['low',s.lo],['high',s.hi],['n',s.n],['left',s.left],['right',s.right],['res[i]',s.got?s.right-s.left:undefined]]});
+const L=V.line,G=stage(V),C=cells(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
