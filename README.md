@@ -43,7 +43,7 @@ Interactive, step-by-step dry runs of data structures and algorithms problems. E
 | Minimum days to make M bouquets | Ex 1: `nums = [7, 7, 7, 7, 13, 11, 12, 7], m = 2, k = 3`<br>Too few roses: `nums = [1, 10, 3, 10, 2], m = 3, k = 2` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/minimum-days-to-make-m-bouquets.html), O(n log(max)), with an Observe view before the dry run |
 | Capacity to ship packages within D days | `weights = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], days = 5` | [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/capacity-to-ship-packages.html), O(n log(sum)), with an Observe view before the dry run |
 | Kth missing positive number | Ex 1: `arr = [2, 3, 4, 7, 11], k = 5`<br>After the array: `arr = [1, 2, 3, 4], k = 2`<br>Before the array (brute force only): `arr = [5, 7, 9], k = 3` | 1. [Brute Force Approach](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number-brute-force.html), O(n), with an Observe view<br>2. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/kth-missing-positive-number.html), O(log n), with an Observe view before the dry run |
-| Z-Score | `marks = [45, 60, 70, 80, 90, 95], k = 10`<br>Ex 1: `marks = [62, 69, 79, 85, 45], k = 20`<br>Ex 2: `marks = [93, 64, 91, 85], k = 45` | 1. [Linear Search 1 (x up to max / k)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score-linear-search.html), O(n · max / k), with an Observe view<br>2. [Linear Search 2 (x up to n)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score.html), O(n²), with an Observe view |
+| Z-Score | `marks = [45, 60, 70, 80, 90, 95], k = 10`<br>Ex 1: `marks = [62, 69, 79, 85, 45], k = 20`<br>Ex 2: `marks = [93, 64, 91, 85], k = 45` | 1. [Linear Search 1 (x up to max / k)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score-linear-search.html), O(n · max / k), with an Observe view<br>2. [Linear Search 2 (x up to n)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score.html), O(n²), with an Observe view<br>3. [Optimal Approach (Binary Search)](https://priyanshupatra02.github.io/dsa-dry-runs/z-score-binary-search.html), O(n log n), with an Observe view |
 
 ### Binary Search: FAQs
 
@@ -113,7 +113,7 @@ shared/drink-shelf.js          Fridge shelf and basket of Merge two sorted array
 shared/fish-school.js          Fish row, hunting fish and count box of Reverse pairs, used by both of its pages
 shared/ghost-street.js         Houses and ghosts of Kth missing positive number, used by both of its pages
 shared/cells.js                Plain cells, frame and pointers for a 1D array, used by the neighbours and Z-Score pages
-shared/mark-bars.js            Marks as bars with the line x * k, used by both Z-Score pages
+shared/mark-bars.js            Marks as bars with the line x * k, used by the three Z-Score pages
 shared/max-product.js          Maximum product subarray triangle, used by its three pages, and the steps of the two slower ones
 .nojekyll                      Tells GitHub Pages to serve files as-is
 ```

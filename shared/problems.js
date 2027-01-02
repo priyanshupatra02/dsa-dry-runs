@@ -225,6 +225,7 @@ window.DRY_RUNS = [
             approaches: [
               { href: 'z-score-linear-search.html', label: 'Linear Search 1 (x up to max / k)', tab: 'Linear Search 1', time: 'O(n · max / k)' },
               { href: 'z-score.html', label: 'Linear Search 2 (x up to n)', tab: 'Linear Search 2', time: 'O(n²)' },
+              { href: 'z-score-binary-search.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n)' },
             ],
           },
         ],

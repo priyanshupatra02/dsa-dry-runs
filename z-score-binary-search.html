@@ -1,0 +1,97 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Z-Score (Binary Search)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script><script src="shared/mark-bars.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="z-score" data-prefix="zb">
+<h2 class="sr-only">Z-Score with sorting and binary search on x. First an observation view on [62, 69, 79, 85, 45] with k = 20: with the best marks first, one look at mark number x tells whether x works. Then a line-by-line dry run of the code on [45, 60, 70, 80, 90, 95] with k = 10, on Example 1 and on Example 2.</h2>
+</div>
+<script>
+const code=`#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+public:
+    // Function to calculate the maximum Z-score using binary search
+    int ZScore(vector<int>& marks, int k) {
+        int n = marks.size();
+        
+        // Sort the marks in descending order
+        sort(marks.begin(), marks.end(), greater<int>());
+
+        int left = 1, right = n, ans = 0;
+
+        // Binary search to find the maximum Z-score
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+
+            // Check if the current mid value satisfies the condition for Z-score
+            if (marks[mid - 1] >= mid * k) {
+                ans = mid;  // Update the answer
+                left = mid + 1;  // Try for a higher Z-score
+            } else {
+                right = mid - 1;  // Try for a smaller Z-score
+            }
+        }
+
+        return ans;  // Return the maximum Z-score found
+    }
+};`;
+const MAIN={marks:[45,60,70,80,90,95],k:10},EX1={marks:[62,69,79,85,45],k:20},EX2={marks:[93,64,91,85],k:45};
+let marks,K,n,order;
+// order: the original indexes, best mark first.
+function use(c){marks=c.marks;K=c.k;n=marks.length;order=marks.map((_,i)=>i).sort((a,b)=>marks[b]-marks[a]||a-b)}
+const list=a=>`[${a.join(', ')}]`,enough=x=>marks.filter(m=>m>=x*K).length,at=x=>marks[order[x-1]],s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`,works=x=>at(x)>=x*K;
+const OBS=[
+ {t:'Best first, one look is enough',d:'If mark number x reaches the line x * k, the x - 1 better ones before it do too. So x works.'},
+ {t:'It also tells when x fails',d:'If mark number x is below the line, all marks after it are too. Fewer than x reach it.'},
+ {t:'Works first, then fails',d:'A bigger x means a higher line and a smaller mark. Once an x fails, every bigger x fails too.'},
+ {t:'Halve the values of x',d:'x works: try bigger ones. x fails: try smaller ones. About log2(n) looks after sorting.'},
+];
+function observe(){use(EX1);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,sorted:true,...x});
+ O(undefined,`Marks in ${n} subjects and k = ${K}. The Z-Score is the biggest x for which at least x subjects have at least x * k marks. Linear search counts all marks again for every x. Can we do with fewer looks? Click an x to try it, or press Next for a guided tour.`,{sorted:false});
+ O(3,'Put the best marks first: 85, 79, 69, 62, 45. Now try x = 3, with the line at 60. Mark number 3 is 69 and reaches it, so 85 and 79 do too. At least 3 subjects, so 3 works. Observation 1: one look replaces counting.',{known:1,now:0});
+ O(4,'Try x = 4, with the line at 80. Mark number 4 is 62, below the line, and 45 after it is even smaller. So fewer than 4 reach it, and 4 fails. Observation 2: the same single look also shows when x fails.',{known:2,now:1});
+ O(5,'x = 5: the line goes up to 100 and mark number 5 is only 45. It fails, and that was clear after x = 4. Observation 3: going right, the line rises and the marks fall, so the values of x that work all come first.',{known:3,now:2});
+ O(3,'So start in the middle. x = 3 works: skip 1 and 2. Then x = 4 fails: skip 5. Nothing is left, and the last x that worked is 3, the Z-Score, after only 2 looks. Observation 4: this is binary search on x. Press Next to watch the code do it.',{known:4,now:3,all:true});
+ return S}
+function dry(c){use(c);const S=[],st={known:4,sorted:false};
+ const P=(lines,msg,x)=>S.push({...st,lines,msg,...x});
+ P([L('int ZScore(')],`marks = ${list(marks)} and k = ${K}. Find the biggest x for which at least x marks are x * ${K} or more.`);
+ st.n=n;P([L('int n = marks.size();')],`n = ${n} subjects, so the answer can be ${n} at most.`);
+ st.sorted=true;P([L('sort(marks.begin()')],`Sort marks with the best first: ${order.map(o=>marks[o]).join(', ')}. marks is passed by reference, so the caller's list gets sorted too.`);
+ st.lo=1;st.hi=n;st.top=0;P([L('int left = 1, right = n, ans = 0;')],`left = 1 and right = ${n}: every x is still possible. ans = 0: none has worked yet.`);
+ for(let it=1;;it++){const go=st.lo<=st.hi;st.k=undefined;
+  P([L('while (left <= right)')],go?`left = ${st.lo} <= right = ${st.hi}: ${s_(st.hi-st.lo+1,'value')} of x left to search.`:`left = ${st.lo} is more than right = ${st.hi}: no x is left, so the loop ends.`,{loop:[[`left &lt;= right → ${st.lo} &lt;= ${st.hi}`,go]],head:go});
+  if(!go)break;
+  const x=st.lo+Math.floor((st.hi-st.lo)/2),v=at(x),t=x*K,ok=works(x);st.k=x;
+  P([L('int mid = left')],`Iteration ${it}: mid = ${st.lo} + (${st.hi} - ${st.lo}) / 2 = ${x}. Does x = ${x} work? The line is at ${x} * ${K} = ${t}.`,{line:true});
+  P([L('if (marks[mid - 1] >= mid * k)')],ok?`Mark number ${x} is marks[${x-1}] = ${v}, and ${v} >= ${t}. The better marks before it reach the line too, so at least ${s_(x,'mark')} ${x===1?'does':'do'}: ${x} works.`:`Mark number ${x} is marks[${x-1}] = ${v}, below ${t}. The marks after it are not better, so fewer than ${x} reach the line: ${x} fails.`,{line:true,cmp:true});
+  if(ok){st.top=x;st.lo=x+1;P([L('ans = mid;'),L('left = mid + 1;')],`ans = ${x}, the best so far. Every smaller x is no longer needed: left = ${x} + 1 = ${st.lo}.`,{line:true,cmp:true})}
+  else{st.hi=x-1;P([L('} else {'),L('right = mid - 1;')],`Every bigger x fails as well: right = ${x} - 1 = ${st.hi}. ans stays ${st.top}.`,{line:true,cmp:true})}
+ }
+ const looks=new Set(S.filter(q=>q.cmp).map(q=>q.k)).size;
+ P([L('return ans;')],`return ans = ${st.top}, after ${looks} looks. Sorting takes O(n * log(n)) and the search only O(log(n)), so the time is O(n * log(n)) in total.`,{done:true,res:st.top,hit:st.top});
+ return S}
+function draw(s){const free=V.free,ids=s.sorted?order:marks.map((_,i)=>i),x=s.k;
+ return B({marks:ids.map(i=>marks[i]),k:K,last:n,s,ans:'ans',ids,look:s.sorted&&x!==undefined?x-1:undefined,name:free?`number ${x}`:'mid - 1',
+  row:{note:(v,known)=>known?`${at(v)} ${works(v)?'&gt;=':'&lt;'} ${v*K}`:'',legend:[['accent','reaches line'],['success','works'],['danger','fails']],words:['fails','works'],
+   ...(free?{}:{tone:v=>s.lo===undefined?'':v<s.lo?'success':v>s.hi?'danger':'',tags:[['left',s.lo,'var(--text-accent)'],['right',s.hi,'var(--text-accent)'],['mid',x,V.AMB],['ans',s.top||undefined,'var(--text-pro)']]})}})}
+function cond(s){const p=V.pill,x=s.k;
+ if(x===undefined||!V.free&&!s.cmp)return '<i>best marks first: does mark number x reach x * k?</i>';
+ if(V.free&&!s.sorted){const c=enough(x);return p(`count &gt;= x → ${c} &gt;= ${x}`,c>=x?'t':'w')+`<i>→ ${c>=x?'works':'fails'}</i>`}
+ return p(`${V.free?'mark number x &gt;= x * k':'marks[mid - 1] &gt;= mid * k'} → ${at(x)} &gt;= ${x*K}`,works(x)?'t':'w')+`<i>→ ${works(x)?'works, go bigger':'fails, go smaller'}</i>`}
+const V=Observe.create({prefix:'zb',code,observations:OBS,draw,cond,skip:{text:'Skip iteration',to:s=>s.head||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(MAIN),pace:2200},{key:'ex1',tab:'Example 1',build:()=>dry(EX1),pace:2200},{key:'ex2',tab:'Example 2',build:()=>dry(EX2),pace:2200}],
+ probe:(x,_,known)=>{const c=enough(x),t=x*K,end=works(x)?x<n&&works(x+1)?'Does a bigger x work too?':`The next x does not work, so ${x} is the Z-Score.`:`So the Z-Score is below ${x}.`;
+  return {msg:known?`x = ${x}: the line is at ${x} * ${K} = ${t}. Mark number ${x} is ${at(x)}, ${works(x)?`which reaches it, so ${x} works`:`below it, so ${x} fails`}. ${end}`:`x = ${x}: the line is at ${x} * ${K} = ${t}. Counting all ${n} marks: ${s_(c,'subject')} ${c===1?'reaches':'reach'} it, and ${x} ${x===1?'is':'are'} needed. ${end}`}},
+ vars:s=>V.free?[['x',s.k],['line x * k',s.k===undefined?undefined:s.k*K],s.sorted&&s.k!==undefined?[`mark number ${s.k}`,at(s.k)]:['count',s.k===undefined?undefined:enough(s.k)]]
+  :[['left',s.lo],['mid',s.k],['right',s.hi],['marks[mid - 1]',s.k===undefined?undefined:at(s.k)],['mid * k',s.k===undefined?undefined:s.k*K],['ans',s.top],['n',s.n]]});
+const L=V.line,B=markBars(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>
