@@ -223,8 +223,8 @@ window.DRY_RUNS = [
             name: 'Z-Score',
             input: 'marks = [45, 60, 70, 80, 90, 95], k = 10; [62, 69, 79, 85, 45], k = 20; [93, 64, 91, 85], k = 45',
             approaches: [
-              { href: 'z-score-linear-search.html', label: 'Brute Force Approach (Linear Search)', tab: 'Brute Force (Linear Search)', time: 'O(n · max / k)' },
-              { href: 'z-score.html', label: 'Optimal Approach (Try x up to n)', tab: 'Optimal (x up to n)', time: 'O(n²)' },
+              { href: 'z-score-linear-search.html', label: 'Linear Search 1 (x up to max / k)', tab: 'Linear Search 1', time: 'O(n · max / k)' },
+              { href: 'z-score.html', label: 'Linear Search 2 (x up to n)', tab: 'Linear Search 2', time: 'O(n²)' },
             ],
           },
         ],

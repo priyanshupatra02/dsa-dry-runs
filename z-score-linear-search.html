@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Z-Score (Linear Search)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script><script src="shared/mark-bars.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Z-Score (Linear Search 1)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/cells.js"></script><script src="shared/mark-bars.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
     <defs>
       <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
         <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -7,10 +7,10 @@
     </defs>
   </svg><div id="vis-container">
 <div class="ob" data-dry-run="z-score" data-prefix="zl">
-<h2 class="sr-only">Z-Score with a linear search up to the best mark divided by k. First an observation view on [62, 69, 79, 85, 45] with k = 20: the marks are bars, and a line at x times k rises across them until it passes the best mark. Then a line-by-line dry run of the code on [45, 60, 70, 80, 90, 95] with k = 10, on Example 1 and on Example 2.</h2>
+<h2 class="sr-only">Z-Score, linear search 1: try every x up to the best mark divided by k. First an observation view on [62, 69, 79, 85, 45] with k = 20: the marks are bars, and a line at x times k rises across them until it passes the best mark. Then a line-by-line dry run of the code on [45, 60, 70, 80, 90, 95] with k = 10, on Example 1 and on Example 2.</h2>
 </div>
 <script>
-const code=`//Linear search - O(n^2)
+const code=`//Linear search -1  - O(n^2)
 class Solution {
 public:
     int ZScore(vector<int>& marks, int k) {
@@ -40,7 +40,7 @@ const OBS=[
  {t:'x sets two things',d:'How many subjects are needed, and how high the line x * k is.'},
  {t:'A bigger x is harder twice',d:'More subjects needed, and a higher line to reach. Once an x fails, every bigger x fails too.'},
  {t:'The best mark is the limit',d:'A line above the best mark is reached by nobody. So x goes up to best mark / k, rounded down.'},
- {t:'The limit can be far too big',d:'With high marks and a small k it is much more than n, yet x can never pass n. The optimal approach stops there.'},
+ {t:'The limit can be far too big',d:'With high marks and a small k it is much more than n, yet x can never pass n. Linear search 2 stops there.'},
 ];
 function observe(){use(EX1,5);const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
  O(undefined,`Marks in ${n} subjects and k = ${K}. The Z-Score is the biggest x for which at least x subjects have at least x * k marks. The direct way: try 1, 2, 3 and so on. But where can we stop? Click an x to try it, or press Next for a guided tour.`);
