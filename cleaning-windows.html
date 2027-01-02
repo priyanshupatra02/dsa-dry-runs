@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-saved=""><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css" media="print" onload="this.media='all'"><noscript><link id="icon-font" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.42.0/dist/tabler-icons.min.css"></noscript><title>Cleaning Windows (Binary Search)</title><link rel="stylesheet" href="shared/theme.css"><link rel="stylesheet" href="shared/dry-run.css"><link rel="stylesheet" href="shared/observe.css"><link rel="stylesheet" href="shared/sprites.css"><script src="shared/sprites.js"></script><script src="shared/observe.js"></script><script src="shared/track.js"></script><script src="shared/stage.js"></script><script src="shared/window-floors.js"></script></head><body><svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </marker>
+    </defs>
+  </svg><div id="vis-container">
+<div class="ob" data-dry-run="cleaning-windows" data-prefix="cw">
+<h2 class="sr-only">Cleaning Windows with binary search on the speed. Floors with 5, 7, 1 and 8 windows and h = 8 hours, answer 4. First an observation view: try speeds, see the hours each one needs, and find why binary search works. Then a line-by-line dry run of the code, also for one hour per floor and for an input without an answer.</h2>
+</div>
+<script>
+const code=`//binary search
+class Solution {
+public:
+    int cleaningWindows(vector<int>& windows, int h) {
+        int low = 1;
+        int high = *max_element(windows.begin(), windows.end());
+        int ans = -1;
+        while(low <= high){
+            int mid = (low + high)/2;
+            int sum = 0;
+            //sum of each element with the low to high pointers in division
+            for(int j = 0; j < windows.size(); j++){
+                sum += ceil((double) windows[j] / (double) mid);
+            }
+            if(sum > h){
+                low = mid + 1;
+            }
+            else if(sum <= h){
+                ans = mid;
+                high = mid - 1;
+            } 
+        }
+        return ans;
+    }
+};`;
+const {CASES,hours,plus,most,speeds,best}=Cleaning,EX1=CASES.ex1,N=EX1.windows.length,MAXI=most(EX1),BEST=best(EX1);
+const list=a=>`[${a.join(', ')}]`,s_=(c,w)=>`${c} ${w}${c===1?'':'s'}`;
+const OBS=[
+ {t:'A speed is easy to test',d:'A floor with w windows takes w / k hours, rounded up. Add up all floors and compare with h.'},
+ {t:`Only 1 to ${MAXI} are worth trying`,d:'At the biggest floor, every floor takes one hour. Faster changes nothing. More floors than hours: -1.'},
+ {t:'The row flips only once',d:'A faster worker never needs more hours. So first all speeds are too slow, then all are in time.'},
+ {t:'So one test drops half',d:'In time: save it and try slower. Too slow: try faster.'},
+];
+function observe(){const S=[],O=(k,msg,x)=>S.push({k,lines:[],msg,known:S.length?S[S.length-1].known:0,...x});
+ O(undefined,`A building with ${N} floors: ${Observe.and(EX1.windows)} windows. The worker cleans k windows an hour and has h = ${EX1.h} hours. When a floor is finished early, the rest of that hour is lost. What is the smallest k that finishes in time? Click a speed to try it, or press Next for a guided tour.`);
+ O(3,`Try k = 3. Each frame is one hour. Floor 1 has 5 windows: 3 in the first hour, 2 in the second, so 2 hours. All floors: ${plus(EX1,3)} hours, 1 too many. Observation 1: for a fixed speed, the time is just a sum.`,{known:1,now:0});
+ O(MAXI,`Try k = ${MAXI}, the biggest floor. Every floor is done in one hour: ${N} floors, ${N} hours. A faster worker still can't do two floors in one hour. Observation 2: the answer is somewhere in 1 to ${MAXI}. And if there were more floors than hours, no speed would help: the answer is -1.`,{known:2,now:1});
+ O(undefined,`The hours for all speeds: ${speeds(EX1).map(k=>hours(EX1,k)).join(', ')}. They never go up, because a bigger k never makes a floor slower. Observation 3: 1 to ${BEST-1} are too slow, ${BEST} to ${MAXI} are in time. One flip, and the answer is the first speed after it.`,{known:3,now:2,all:true});
+ O(BEST,`We don't need the whole row to find the flip. Test the middle, k = ${BEST}: ${hours(EX1,BEST)} hours, in time. Then 5 to ${MAXI} are in time too, so drop them and look for something slower than ${BEST}. Observation 4: each test drops half. That is binary search on the speed. Press Next to watch the code do it.`,{known:4,now:3,all:true});
+ return S}
+function dry(c){const S=[],{windows,h}=c,n=windows.length,hi=most(c),st={known:4,c,parts:[]};
+ const P=(lines,msg,x)=>S.push({...st,lines,msg,...x}),left=()=>st.low>st.high?'Nothing is left to try.':`${s_(st.high-st.low+1,'speed')} left: [${st.low}, ${st.high}].`;
+ P([L('int cleaningWindows(')],`windows = ${list(windows)} and h = ${h}. Find the smallest speed that cleans all floors in at most ${s_(h,'hour')}.`);
+ st.low=1;P([L('int low = 1;')],'low = 1: the slowest speed that makes sense.');
+ st.high=hi;P([L('int high =')],`high = ${hi}, the biggest floor. At this speed every floor takes one hour, so going faster saves nothing.`);
+ st.ans=-1;P([L('int ans = -1;')],'ans = -1: no speed has worked yet.');
+ st.first=true;
+ for(let it=1;;it++){const go=st.low<=st.high;Object.assign(st,{k:undefined,sum:undefined,parts:[]});
+  P([L('while(low <= high)')],go?`low = ${st.low} <= high = ${st.high}: ${s_(st.high-st.low+1,'speed')} left to try.`:`low = ${st.low} is more than high = ${st.high}: no speed is left, so the loop ends.`,{chk:true,exit:!go});
+  if(!go){const tail=`${s_(it-1,'speed')} tested, each with ${n} floors. The time is O(n * log(max)), where max is the biggest floor, and the extra space is O(1).`;
+   if(st.ans<0)P([L('return ans;')],`return -1. Each of the ${n} floors takes at least one hour, even at speed ${hi}, and there are only ${s_(h,'hour')}. ${tail}`,{done:true,res:-1,k:hi,parts:Cleaning.spent(c,hi)});
+   else P([L('return ans;')],`return ${st.ans}: ${plus(c,st.ans)} hours, in time${st.ans>1?`, while speed ${st.ans-1} needs ${hours(c,st.ans-1)}`:''}. ${tail}`,{done:true,res:st.ans,k:st.ans,parts:Cleaning.spent(c,st.ans)});
+   return S}
+  const k=st.k=Math.floor((st.low+st.high)/2);st.sum=0;
+  P([L('int mid ='),L('int sum = 0;')],`Iteration ${it}: mid = (${st.low} + ${st.high}) / 2 = ${k}. Test ${s_(k,'window')} per hour. sum starts at 0.`);
+  Cleaning.floors(P,st,c,k,'mid',[L('for(int j = 0'),L('sum += ceil(')]);
+  const a=L('if(sum > h)');
+  if(st.sum>h){P([a],`sum = ${st.sum} is more than ${h}: speed ${k} is too slow${k>1?', and every slower one is too':''}.`,{cmp:true});
+   st.low=k+1;P([L('low = mid + 1;')],`low = ${k} + 1 = ${st.low}. ${left()}`,{cmp:true})}
+  else{P([a,L('else if(sum <= h)')],`sum = ${st.sum} <= ${h}: speed ${k} is in time${k<hi?', and every faster one is too':''}. A slower one might do as well.`,{cmp:true});
+   st.ans=k;st.high=k-1;P([L('ans = mid;'),L('high = mid - 1;')],`ans = ${k}, the smallest speed that works so far. high = ${k} - 1 = ${st.high}. ${left()}`,{cmp:true})}
+ }}
+function cond(s){const p=V.pill;if(V.free)return Cleaning.cond(V,EX1,s.k);
+ if(s.cmp)return s.sum>s.c.h?p(`sum &gt; h → ${s.sum} &gt; ${s.c.h}`,'d')+'<i>→ too slow, go faster</i>':p(`sum &lt;= h → ${s.sum} &lt;= ${s.c.h}`,'t')+'<i>→ in time, try slower</i>';
+ if(s.j!==undefined)return p(`ceil(${s.c.windows[s.j]} / ${s.k}) = ${s.parts[s.j]}`,'a')+p(`sum = ${s.sum}`);
+ return '<i>sum over h: go faster · sum within h: save mid, go slower</i>'}
+const V=Observe.create({prefix:'cw',code,observations:OBS,cond,draw:s=>B(s,V.free?EX1:s.c),skip:{text:'Skip iteration',to:s=>s.chk||s.done},
+ views:[{key:'observe',tab:'1. Observe',build:observe,pace:6500},{key:'code',tab:'2. Dry run',build:()=>dry(CASES.ex1),pace:2000},{key:'tight',tab:'One hour per floor',build:()=>dry(CASES.tight),pace:2000},{key:'none',tab:'No answer',build:()=>dry(CASES.none),pace:2000}],
+ probe:k=>Cleaning.probe(EX1,k),
+ vars:s=>V.free?[['k',s.k],['hours needed',s.k&&hours(EX1,s.k)],['h',EX1.h]]
+  :[['low',s.low],['mid',s.done?undefined:s.k],['high',s.high],['j',s.j],['windows[j]',s.j===undefined?undefined:s.c.windows[s.j]],['sum',s.sum],['h',s.c.h],['ans',s.ans]]});
+const L=V.line,B=Cleaning.draw(V);
+V.start();
+</script></div><script src="shared/problems.js"></script>
+<script src="shared/dry-run.js"></script>
+</body></html>

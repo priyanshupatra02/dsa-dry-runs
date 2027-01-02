@@ -228,6 +228,15 @@ window.DRY_RUNS = [
               { href: 'z-score-binary-search.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log n)' },
             ],
           },
+          {
+            id: 'cleaning-windows',
+            name: 'Cleaning Windows',
+            input: 'windows = [5, 7, 1, 8], h = 8; windows = [2, 4, 3], h = 3; windows = [2, 3, 1], h = 2',
+            approaches: [
+              { href: 'cleaning-windows-linear-search.html', label: 'Brute Force Approach (Linear Search)', tab: 'Brute Force (Linear Search)', time: 'O(n · max)' },
+              { href: 'cleaning-windows.html', label: 'Optimal Approach (Binary Search)', tab: 'Optimal (Binary Search)', time: 'O(n log(max))' },
+            ],
+          },
         ],
       },
       {
